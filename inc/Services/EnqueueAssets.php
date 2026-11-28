@@ -59,15 +59,45 @@ class EnqueueAssets
             ]
         ];
 
+        $h5ap_settings = array_merge($h5ap_settings, $this->plyrAssetUrls());
+
         wp_localize_script('h5ap-all', 'h5apPlayer', $h5ap_settings);
         wp_localize_script('h5ap-all', 'h5apAll', $h5ap_settings);
         // Also expose on the Plyr library script so window.h5apPlayer.ajaxUrl
         // (used to build the Google Drive proxy URL) is available wherever Plyr loads.
         wp_localize_script('bplugins-plyrio', 'h5apPlayer', $h5ap_settings);
 
+        // Plyr takes its icons and blank video from the plugin, not from cdn.plyr.io. The icons stay in the page (not
+        // referenced from the file), as before, because the player skins point at them with #plyr-play and so on.
+        wp_add_inline_script('bplugins-plyrio', '(function(){var c=window.h5apPlayer||{},p=window.Plyr;if(!p||!p.defaults){return;}if(c.plyrBlankVideo){p.defaults.blankVideo=c.plyrBlankVideo;}if(!c.plyrIconUrl){return;}p.defaults.loadSprite=false;var load=function(){if(!document.getElementById("sprite-plyr")){p.loadSprite(c.plyrIconUrl,"sprite-plyr");}};if(document.body){load();}else{document.addEventListener("DOMContentLoaded",load);}})();');
+
         if ( Functions::getSetting('h5ap_loading_spinner', true, true) ) {
             $this->loadingSpinner();
         }
+    }
+
+    /**
+     * Plyr loads its icon sprite and a blank video from cdn.plyr.io unless told otherwise. Both files are in the
+     * plugin, so visitors' browsers make no request to an outside server (GDPR, and WordPress.org does not allow
+     * files loaded from a third-party CDN). The filters let a site point them somewhere else.
+     */
+    protected function plyrAssetUrls() {
+        $base = H5AP_PLUGIN_DIR . 'assets/plyr/';
+        $urls = [
+            'plyrIconUrl'    => apply_filters('h5ap_plyr_icon_url', $base . 'plyr.svg'),
+            'plyrBlankVideo' => apply_filters('h5ap_plyr_blank_video', $base . 'blank.mp4'),
+        ];
+
+        // On the same site, use the path without the host: Plyr fetches the icons with JavaScript, and a path
+        // keeps that request on the page's own address even when a plugin rewrites asset URLs to a CDN host.
+        $home_host = wp_parse_url(home_url(), PHP_URL_HOST);
+        foreach ($urls as $key => $url) {
+            if (is_string($url) && wp_parse_url($url, PHP_URL_HOST) === $home_host) {
+                $urls[$key] = wp_make_link_relative($url);
+            }
+        }
+
+        return $urls;
     }
 
     /**

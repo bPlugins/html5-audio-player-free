@@ -22,6 +22,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof window.Plyr !== "undefined") {
       clearInterval(myInterval);
 
+      // Use the plugin's own icons and blank video, not cdn.plyr.io. The sprite goes into the page, as before (the skins point at it with #plyr-play and so on).
+      const assets = window.h5apPlayer || window.h5apAll || {};
+      if (window.Plyr.defaults) {
+        if (assets.plyrBlankVideo) window.Plyr.defaults.blankVideo = assets.plyrBlankVideo;
+        if (assets.plyrIconUrl) {
+          window.Plyr.defaults.loadSprite = false;
+          if (!document.getElementById("sprite-plyr")) window.Plyr.loadSprite(assets.plyrIconUrl, "sprite-plyr");
+        }
+      }
+
       const players = Plyr.setup(audios, window.h5apAll?.options);
 
       players?.forEach((player) => player.elements?.container?.classList?.add("h5ap_all"));

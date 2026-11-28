@@ -3,7 +3,7 @@ Contributors: bplugins, abuhayat, freemius, shamim10, farazi1
 Tags: mp3 player, audio, audio player, player, podcast
 Donate link: https://www.buymeacoffee.com/abuhayat/  
 Requires at least: 6.5
-Stable tag: 2.10.3
+Stable tag: 2.10.4
 Tested up to: 7.1
 Requires PHP: 7.1
 License: GPLv2 or later
@@ -234,6 +234,9 @@ e.g.
 
 
 == Changelog ==
+
+= 2.10.4 - 28 November, 2026 =
+* **Enhancement:** Player icons now load from your own site, not from cdn.plyr.io, so no outside request is made.
 
 = 2.10.3 - 17 Nov, 2026 =
 * **Enhancement:** Added Black Friday promotional campaign banner and special discount upgrade link.

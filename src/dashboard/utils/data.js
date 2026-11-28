@@ -344,6 +344,13 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
     },
     changelogs: [
         {
+            version: '2.10.4 - 28 November, 2026',
+            type: 'enhancement',
+            list: [
+                '<strong>Enhancement:</strong> Player icons now load from your own site, not from cdn.plyr.io, so no outside request is made.'
+            ]
+        },
+        {
             version: '2.10.3 - 17 Nov, 2026',
             type: 'enhancement',
             list: [

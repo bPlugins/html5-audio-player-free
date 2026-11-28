@@ -34,6 +34,7 @@ export const dashboardInfo = (info) => {
             docs: `https://bplugins.com/docs/${slug}/`,
             pricing: `https://bplugins.com/products/${slug}/pricing`,
             tutorial: 'https://www.youtube.com/watch?v=jR1IS1OLmIA',
+			featureRequest: `https://bplugins.com/products/${slug}/roadmap-and-ideas/`
         },
         freemius: {
             product_id: 14260,
@@ -348,13 +349,6 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
             type: 'enhancement',
             list: [
                 '<strong>Enhancement:</strong> Player icons now load from your own site, not from cdn.plyr.io, so no outside request is made.'
-            ]
-        },
-        {
-            version: '2.10.3 - 17 Nov, 2026',
-            type: 'enhancement',
-            list: [
-                '<strong>Enhancement:</strong> Added Black Friday promotional banner and campaign notices.'
             ]
         },
         {

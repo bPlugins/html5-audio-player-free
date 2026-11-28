@@ -238,9 +238,6 @@ e.g.
 = 2.10.4 - 28 November, 2026 =
 * **Enhancement:** Player icons now load from your own site, not from cdn.plyr.io, so no outside request is made.
 
-= 2.10.3 - 17 Nov, 2026 =
-* **Enhancement:** Added Black Friday promotional campaign banner and special discount upgrade link.
-
 = 2.10.2 - 11 November, 2026 =
 * **Fix:** Players and playlists on Elementor pages with Lazy Load were started many times and stopped playing.
 

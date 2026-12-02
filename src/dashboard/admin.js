@@ -1,17 +1,32 @@
 import './admin.scss';
+import DealPage from '../../../bpl-tools/Admin/DealPage';
 import App from './App';
-import { dashboardInfo } from './utils/data';
+import { dashboardInfo, dealPageInfo } from './utils/data';
 
-document.addEventListener('DOMContentLoaded', () => {
-	const dashboardEl = document.getElementById('h5apAdminDashboard');
-	// This script also loads on other plugin pages (e.g. Settings) that have no dashboard to mount.
-	if (!dashboardEl || !dashboardEl.dataset.info) {
+// Reads the JSON printed on the container, renders into it, then removes the attribute
+const mount = (id, render) => {
+	const el = document.getElementById(id);
+	// This script also loads on other plugin pages (e.g. Settings) that have no container to mount into.
+	if (!el || !el.dataset.info) {
 		return;
 	}
-	const info = JSON.parse(dashboardEl.dataset.info);
 
-	ReactDOM.createRoot(dashboardEl).render(<App {...dashboardInfo(info)} />);
+	let info = {};
+	try {
+		info = JSON.parse(el.dataset.info);
+	} catch (e) {
+		// eslint-disable-next-line no-console
+		console.warn('HTML5 Audio Player: Invalid data JSON', e);
+	}
 
-	dashboardEl.removeAttribute('data-info');
+	ReactDOM.createRoot(el).render(render(info));
+
+	el.removeAttribute('data-info');
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+	mount('h5apAdminDashboard', (info) => <App {...dashboardInfo(info)} />);
+
+	// The sale page, shown under its own submenu while a sale runs
+	mount('h5apDeal', (info) => <DealPage {...dealPageInfo(info)} />);
 });
-

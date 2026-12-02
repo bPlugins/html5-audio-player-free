@@ -3,7 +3,7 @@ Contributors: bplugins, abuhayat, freemius, shamim10, farazi1
 Tags: mp3 player, audio, audio player, player, podcast
 Donate link: https://www.buymeacoffee.com/abuhayat/  
 Requires at least: 6.5
-Stable tag: 2.10.4
+Stable tag: 2.10.5
 Tested up to: 7.1
 Requires PHP: 7.1
 License: GPLv2 or later

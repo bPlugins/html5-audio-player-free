@@ -109,7 +109,7 @@ class Analytics
 		$this->page_hook = add_submenu_page(
 			static::PARENT_SLUG,
 			__('Analytics', 'html5-audio-player'),
-			__('Analytics', 'html5-audio-player') . self::new_badge(),
+			__('Analytics', 'html5-audio-player'),
 			'manage_options',
 			self::MENU_SLUG,
 			[$this, 'render_page']

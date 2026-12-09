@@ -2,7 +2,7 @@ bPlugins hardening for the bundled Codestar Framework 2.3.1 (vendor/ is not trac
 Re-apply after replacing vendor/codestar-framework:  git apply scripts/codestar-framework-hardening.patch
 Also copy Font Awesome Free 5.15.4 (css/all.min.css, css/v4-shims.min.css, webfonts/*, LICENSE.txt)
 into vendor/codestar-framework/assets/vendor/fontawesome/ .
-Changes: capability + registered-option checks on export/import/reset/icons AJAX, wp_json_encode,
+Changes: edit_post check when a metabox is saved, capability + registered-option checks on export/import/reset/icons AJAX, wp_json_encode,
 local Font Awesome instead of cdn.jsdelivr.net, no Google Fonts / webfont / CodeMirror / Leaflet CDN loading.
 After applying, set the framework's text domain to the plugin slug (WordPress.org asks for one text domain):
   grep -rlE ",\s*'csf'\s*\)" --include=*.php vendor/codestar-framework | xargs sed -i -E "s/,(\s*)'csf'(\s*)\)/,\1'html5-audio-player'\2)/g"
@@ -254,3 +254,19 @@ diff -ruN '--exclude=fontawesome' a/vendor/codestar-framework/functions/actions.
      // Success
      delete_option( $unique );
  
+
+diff -ruN a/vendor/codestar-framework/classes/metabox-options.class.php b/vendor/codestar-framework/classes/metabox-options.class.php
+--- a/vendor/codestar-framework/classes/metabox-options.class.php
++++ b/vendor/codestar-framework/classes/metabox-options.class.php
+@@ -307,6 +307,11 @@
+         return $post_id;
+       }
+ 
++      // bPlugins: the nonce proves the form, not the user's right to change this post.
++      if ( ! current_user_can( 'edit_post', $post_id ) ) {
++        return $post_id;
++      }
++
+       // XSS ok.
+       // No worries, This "POST" requests is sanitizing in the below foreach.
+       $request = ( ! empty( $_POST[ $this->unique ] ) ) ? $_POST[ $this->unique ] : array();

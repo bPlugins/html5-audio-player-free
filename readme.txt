@@ -185,7 +185,7 @@ To show the song that is playing, your server connects to the radio stream addre
 If you set a podcast RSS feed URL in the Audio Playlist block, your server downloads that feed (through WordPress) to list the episodes, and visitors' browsers play the episodes from the podcast host. The feed address is chosen by you; the terms and privacy policy of that podcast host apply.
 
 = bPlugins product API =
-The plugin's "Help & Demos" page (admin only) loads the current Pro plans, prices and offers from api.bplugins.com (wp-json/bpl/v1/products) when you open its Pricing, Feature Comparison or deal page. The request contains only this plugin's product ID; no personal data or site data is sent.
+The plugin's "Help & Demos" page (admin only) loads the current Pro plans, prices and offers from api.bplugins.com (wp-json/bpl/v1/products) only after you click "Show plans and prices" on its Pricing, Feature Comparison or deal page. Nothing is requested when the page opens. The request contains only this plugin's product ID; no personal data or site data is sent.
 Terms: https://bplugins.com/terms-of-service/ – Privacy Policy: https://bplugins.com/privacy-policy/
 
 = Freemius =

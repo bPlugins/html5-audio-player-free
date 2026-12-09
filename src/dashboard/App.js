@@ -6,6 +6,7 @@ import Pricing from '../../../bpl-tools/Admin/Pricing';
 import FeatureCompare from '../../../bpl-tools/Admin/FeatureCompare';
 import OurPlugins from '../../../bpl-tools/Admin/OurPlugins';
 
+import LoadOnClick from './LoadOnClick';
 import Settings from './Settings';
 import Layout from './Layout';
 // import Welcome from './Welcome';
@@ -28,9 +29,9 @@ const App = (props) => {
 
 				<Route path='demos' element={<Demos demoInfo={demoInfo} {...props} />} />
 
-				<Route path='pricing' element={<Pricing pricingInfo={pricingInfo} options={{}} {...props} />} />
+				<Route path='pricing' element={<LoadOnClick><Pricing pricingInfo={pricingInfo} options={{}} {...props} /></LoadOnClick>} />
 
-				<Route path='feature-comparison' element={<FeatureCompare plans={['free', 'pro']} {...props} />} />
+				<Route path='feature-comparison' element={<LoadOnClick><FeatureCompare plans={['free', 'pro']} {...props} /></LoadOnClick>} />
 
 				<Route path='settings' element={<Settings {...props} />} />
 

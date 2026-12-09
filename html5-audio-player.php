@@ -84,13 +84,21 @@ if (function_exists('h5ap_fs')) {
 		H5APPlayer\Init::register_services();
 	}
 
-	if ( file_exists( __DIR__ . '/inc/class-h5ap-deal.php' ) ) {
-		require_once __DIR__ . '/inc/class-h5ap-deal.php';
-	}
-
-	if ( file_exists( __DIR__ . '/inc/class-h5ap-promo-banner.php' ) ) {
-		require_once __DIR__ . '/inc/class-h5ap-promo-banner.php';
-	}
+	// Pages that a caching plugin saved before this version still point to files and links of the older versions. The
+	// common caching plugins are asked to empty their cache once after an update, so visitors get fresh pages.
+	add_action('admin_init', function () {
+		if (!current_user_can('manage_options') || get_option('h5ap_cache_purged_for') === H5AP_VERSION) {
+			return;
+		}
+		update_option('h5ap_cache_purged_for', H5AP_VERSION, false);
+		foreach (array('litespeed_purge_all', 'w3tc_flush_all', 'rocket_clean_domain', 'wp_cache_clear_cache', 'sg_cachepress_purge_cache', 'wpfc_clear_all_cache', 'breeze_clear_all_cache', 'comet_cache_clear_all') as $h5ap_purge) {
+			if (strpos($h5ap_purge, 'litespeed') === 0) {
+				do_action('litespeed_purge_all');
+			} elseif (function_exists($h5ap_purge)) {
+				call_user_func($h5ap_purge);
+			}
+		}
+	});
 
 	add_action('plugins_loaded', function () {
 		require_once __DIR__ . '/shortcode/player.php';

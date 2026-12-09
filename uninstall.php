@@ -106,6 +106,8 @@ function h5ap_uninstall_plugin() {
 	$h5ap_options = array(
 		'h5ap_settings',
 		'h5ap-notice-import',
+		'h5ap_cache_purged_for',
+		'h5ap_analytics_legacy_days',
 		'h5ap_delete_data_on_uninstall', // The setting itself.
 	);
 

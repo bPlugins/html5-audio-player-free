@@ -82,30 +82,3 @@
     box-shadow: inset 0 0 0 2px #04a504 !important;
 }
 
-
-/* Black Friday sale item: the label and its "45% OFF" pill stay on one line, with the star icon */
-#adminmenu li[id^="toplevel_page_html5-audio-player"] ul.wp-submenu li a[href*="html5-audio-player-deal"] {
-    flex-wrap: nowrap !important;
-    gap: 5px !important;
-    padding: 8px 6px 8px 8px !important;
-    margin: 1px 8px !important;
-    white-space: nowrap !important;
-}
-
-#adminmenu li[id^="toplevel_page_html5-audio-player"] ul.wp-submenu li a[href*="html5-audio-player-deal"]::before {
-    content: "\f155" !important;
-    width: 14px !important;
-    margin-right: 0 !important;
-    flex: none;
-    color: #f5b942 !important;
-    opacity: 1 !important;
-}
-
-#adminmenu li[id^="toplevel_page_html5-audio-player"] ul.wp-submenu li a[href*="html5-audio-player-deal"] span {
-    flex: none;
-    margin-left: auto !important;
-    padding: 0 4px !important;
-    font-size: 8.5px !important;
-    line-height: 16px !important;
-    letter-spacing: 0 !important;
-}

@@ -345,7 +345,7 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
     },
     changelogs: [
         {
-            version: '2.11.0 - 8 December, 2026',
+            version: '2.11.0 - 9 December, 2026',
             type: 'enhancement',
             list: [
                 '<strong>Security:</strong> Google Drive and SoundCloud proxies play only links made by the plugin. Using a page cache? Clear it once after updating.',

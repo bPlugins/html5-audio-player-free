@@ -283,7 +283,7 @@ e.g.
 
 == Changelog ==
 
-= 2.11.0 - 8 December, 2026 =
+= 2.11.0 - 9 December, 2026 =
 * **Security:** Google Drive and SoundCloud proxies play only links made by the plugin. Using a page cache? Clear it once after updating.
 * **Security:** Admin actions check the user role and nonce. SoundCloud links must be on soundcloud.com.
 * **Security:** Safer radio "now playing" lookup: allowed hosts only, no local addresses, cached and rate limited.

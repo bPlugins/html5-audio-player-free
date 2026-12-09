@@ -289,3 +289,25 @@ if (!function_exists('h5ap_css_color')) {
         return $fallback;
     }
 }
+
+/**
+ * The block's colours, sizes and alignment are written into a <style> tag by the block's script, so a saved value
+ * must not be able to end the rule and add its own CSS. Values with a semicolon, braces, angle brackets, a backslash or a comment are emptied, which
+ * makes the block use its default. Normal values (colours, gradients, units, var()) are not changed.
+ */
+function h5ap_clean_style_attributes($attributes)
+{
+    if (!is_array($attributes)) {
+        return $attributes;
+    }
+    foreach ($attributes as $key => $value) {
+        if (is_array($value)) {
+            $attributes[$key] = h5ap_clean_style_attributes($value);
+        } elseif (is_string($value) && is_string($key) && preg_match('/color|background|width|radius|height|padding|margin|size|border|align/i', $key)) {
+            if (preg_match('#[;{}<>\\\\]|/\*|@import#i', $value)) {
+                $attributes[$key] = '';
+            }
+        }
+    }
+    return $attributes;
+}

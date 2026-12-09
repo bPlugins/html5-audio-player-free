@@ -11,6 +11,21 @@ class AudioPlayer
 
   public function register() {
     add_action('init', [$this, 'init'], 0);
+    add_filter('csf__h5ap_plyr_save', [$this, 'keep_saved_values'], 10, 2);
+  }
+
+  // Saving the Edit Player screen replaces the stored settings with the fields of this version. Values saved by an
+  // earlier version for fields that no longer exist are kept, so they are not lost when an old player is saved.
+  public function keep_saved_values($data, $post_id) {
+    $old = get_post_meta((int) $post_id, '_h5ap_plyr', true);
+    if (empty($data) || !is_array($data) || !is_array($old)) {
+      return $data;
+    }
+    // A player type this version no longer offers (the Playlist type) is submitted empty; keep the stored one.
+    if (isset($data['h5ap_player_type'], $old['h5ap_player_type']) && $data['h5ap_player_type'] === '') {
+      $data['h5ap_player_type'] = $old['h5ap_player_type'];
+    }
+    return $data + $old;
   }
 
   public function init(){

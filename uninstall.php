@@ -86,16 +86,16 @@ function h5ap_uninstall_plugin() {
 	foreach ( $h5ap_taxonomies as $taxonomy ) {
 		$term_ids = $wpdb->get_col(
 			$wpdb->prepare(
-				"SELECT term_id FROM {$wpdb->term_taxonomy} WHERE taxonomy = %s",
+				"SELECT term_taxonomy_id, term_id FROM {$wpdb->term_taxonomy} WHERE taxonomy = %s",
 				$taxonomy
 			)
 		);
 
 		if ( ! empty( $term_ids ) ) {
-			foreach ( $term_ids as $term_id ) {
-				$wpdb->delete( $wpdb->term_relationships, array( 'term_taxonomy_id' => (int) $term_id ) );
-				$wpdb->delete( $wpdb->term_taxonomy, array( 'term_taxonomy_id' => (int) $term_id ) );
-				$wpdb->delete( $wpdb->terms, array( 'term_id' => (int) $term_id ) );
+			foreach ( $term_ids as $term ) {
+				$wpdb->delete( $wpdb->term_relationships, array( 'term_taxonomy_id' => (int) $term->term_taxonomy_id ) );
+				$wpdb->delete( $wpdb->term_taxonomy, array( 'term_taxonomy_id' => (int) $term->term_taxonomy_id ) );
+				$wpdb->delete( $wpdb->terms, array( 'term_id' => (int) $term->term_id ) );
 			}
 		}
 	}

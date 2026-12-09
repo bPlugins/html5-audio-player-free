@@ -14,6 +14,7 @@ foreach (['title', 'subtitle', 'artist', 'statusText'] as $h5ap_text_key) {
 }
 
 // Only the value this file needs is read from the block attributes (copying all saved attributes into variables is not safe).
+$attributes = h5ap_clean_style_attributes($attributes);
 $loader = !empty($attributes['loader']);
 
 $uniqueId = wp_unique_id('h5ap-player-');

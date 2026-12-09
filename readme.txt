@@ -36,12 +36,10 @@ https://www.youtube.com/watch?v=jR1IS1OLmIA
 * **Subscribe Links**: Add customizable subscribe buttons to podcast playlists linking directly to Spotify, Apple Podcasts, Amazon Music, YouTube Podcasts, and custom RSS feeds.
 * **Podcast RSS Feed Import**: Easily import podcast channels from any RSS feed URL (fetch and play unlimited episodes with custom fetch limits).
 * **Modern Player Skins**: Select from Default, Fusion, Stamp, and Wave skins (Wave skin includes real-time jumping bars visualizer and SoundCloud-style static waveform).
-* **Google Drive & SoundCloud Support**: Play shared files directly from Google Drive or stream tracks via SoundCloud URLs using our built-in proxy.
+* **Google Drive & SoundCloud Support**: Play shared files directly from Google Drive or stream tracks via SoundCloud URLs. Google Drive files are played through a secure proxy on your own site.
 * **Lossless & Standard Formats**: Seamless playback of MP3, OGG, and FLAC audio files with native WordPress Media Library upload support.
 * **Gutenberg & Widget Ready**: Embed players instantly using the custom Gutenberg block or versatile shortcodes on posts, pages, and sidebar widgets.
 * **Autoplay & Browser Compliance**: Smart fallback rules to start streams muted if modern browsers block autoplay audio playback.
-* **HLS Live Streaming**: Stream live audio broadcasts seamlessly using modern HLS (m3u8) protocol integrations.
-* **Interactive Status Indicators**: Instant visual status updates including "Connecting...", "Buffering...", and "Offline" for live streams.
 * **Custom Styling & Metadata**: Easily customize player width, border radius, poster thumbnails, audio titles, and artist details.
 * **Cross-Browser & Responsive**: Fully responsive layout optimized for all modern browsers, smartphones, tablets, and iOS/Android devices.
 
@@ -195,7 +193,7 @@ Freemius handles the optional usage-data opt-in and the checkout for the Pro ver
 Terms: https://freemius.com/terms/ – Privacy Policy: https://freemius.com/privacy/
 
 = Demo pages and videos on the Help & Demos page =
-The admin-only "Help & Demos" page embeds the live demos from audioplayerwp.com and tutorial videos from YouTube. They load only when you open that page and view a demo or video; the demo site and YouTube receive your IP address and browser details.
+The admin-only "Help & Demos" page links to the live demos on audioplayerwp.com and to tutorial videos on YouTube. They open in a new tab only when you click them; the demo site and YouTube then receive your IP address and browser details.
 audioplayerwp.com is run by bPlugins: Terms https://bplugins.com/terms-of-service/ – Privacy https://bplugins.com/privacy-policy/
 YouTube: Terms https://www.youtube.com/t/terms – Privacy https://policies.google.com/privacy
 
@@ -232,10 +230,10 @@ Yes, you can adjust colors, skins, sizes, and more. The plugin includes options 
 Yes, you can enable autoplay for audio. Note that some browsers may restrict autoplay behavior based on user settings.
 
 = Can I restrict downloads of the audio file? =
-Yes, the plugin offers an option to enable or disable the download button.
+The download button is a Pro feature. The free player has no download button.
 
 = Can I show a preview or sample before full playback? =
-Yes, you can configure the player to show a sample or preview clip for digital products or paid content.
+Setting a start and end time to play only a clip is a Pro feature.
 
 = Can I use this plugin to sell audio files? =
 Yes, you can use the plugin to showcase previews and link to purchase/download pages. Integration with eCommerce plugins can be handled separately.
@@ -289,11 +287,11 @@ e.g.
 * **Security:** Safer radio "now playing" lookup: allowed hosts only, no local addresses, cached and rate limited.
 * **Security:** Analytics counting is rate limited, and [audio_player id] reads only posts the visitor can see.
 * **Privacy:** Audio Analytics is off on new installs and stores only plays and listening time.
-* **Privacy:** Nothing loads from other websites: icons, fonts and images come from the plugin, videos and checkout open in a new tab.
+* **Privacy:** Player icons, fonts and images come from the plugin, and demos, videos and checkout open in a new tab. Other connections are listed under External Services.
 * **Improvement:** Removed Pro-only code and locked controls from the free version. Old players keep working with the free defaults.
 * **Improvement:** Shorter plugin name: HTML5 Audio Player - Podcast & MP3 Player.
 * **Improvement:** New [h5ap_player] shortcode (same as [player], which still works).
-* **Improvement:** All texts can be translated.
+* **Improvement:** More texts can be translated.
 * **Improvement:** Readme links to the source code on GitHub and lists the third-party libraries, external services and privacy details.
 * **Improvement:** Updated Plyr to 3.8.5 and bpl-tools to 2.0.2. Cleaner code and removed unused files.
 * **Improvement:** Analytics chart values always visible, with a dot on every day with plays.
@@ -304,6 +302,12 @@ e.g.
 * **Fix:** The Transcript box follows the player alignment and width, also in the Audio Playlist block.
 * **Fix:** Plugin dashboard pages no longer hide WordPress notices.
 * **Fix:** No PHP 8.5 deprecation notices and no Google Drive proxy notice with WP_DEBUG.
+* **Fix:** Sites that already used Analytics keep counting, keep their history and their retention setting after updating.
+* **Fix:** A player with a transcript no longer leaves an open container in the page.
+* **Fix:** Saving an old player or the settings keeps the values saved by earlier versions. Players of the old Playlist type are no longer set back to draft.
+* **Fix:** The "HTML5 Audio Player - Insert" block of older versions works in the editor again. A player skin that is not in the free plugin shows the Default skin.
+* **Fix:** With Delete Data on uninstall, only the categories and tags of the audio players are removed.
+* **Security:** Block colours, sizes and alignment cannot add other CSS to the page.
 
 = 2.10.4 - 28 November, 2026 =
 * **Enhancement:** Player icons now load from your own site, not from cdn.plyr.io, so no outside request is made.

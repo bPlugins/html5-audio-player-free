@@ -8,6 +8,7 @@ wp_enqueue_style('h5ap-public');
 
 use H5APPlayer\Helper\LocalizeScript;
 
+$attributes = h5ap_clean_style_attributes($attributes);
 if (isset($attributes['source'])) {
     $attributes['source'] = h5ap_resolve_gdrive_url(h5ap_resolve_soundcloud_url($attributes['source']));
 }
@@ -106,4 +107,7 @@ $h5ap_group = !empty($h5ap_transcript) && empty($attributes['align']);
 </div><?php
 if (!empty($h5ap_transcript) && class_exists('\\H5APPlayer\\Helper\\Transcript')) {
     echo \H5APPlayer\Helper\Transcript::render($h5ap_transcript, $uniqueId, $h5ap_transcript_args); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside render().
+}
+if ($h5ap_group) {
+    echo '</div>';
 }

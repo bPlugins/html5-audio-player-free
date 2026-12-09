@@ -37,12 +37,10 @@ Everything you need to build a professional audio experience on your site:
 - **Redesigned Admin Shortcode Settings**: Organized Codestar options interface with clear section headings and detailed field descriptions for seamless player creation.
 - **Podcast RSS Feed Import**: Easily import podcast channels and playlists from any RSS feed URL (fetch and play unlimited episodes with custom fetch limits).
 - **Modern Player Skins**: Access clean and responsive skins including Default, Fusion, Stamp, and Wave (Wave skin includes real-time jumping bars and SoundCloud-style static waveform).
-- **Google Drive & SoundCloud Support**: Play shared files directly from Google Drive or stream tracks via SoundCloud URLs using our built-in bypass proxy.
+- **Google Drive & SoundCloud Support**: Play shared files directly from Google Drive or stream tracks via SoundCloud URLs Google Drive files are played through a secure proxy on your own site.
 - **Lossless & Standard Formats**: Seamless playback of MP3, OGG, and FLAC audio files with native WordPress Media Library upload support.
 - **Gutenberg & Widget Ready**: Embed players instantly using the custom Gutenberg block or versatile shortcodes on posts, pages, and sidebar widgets.
 - **Autoplay & Browser Policy Handling**: Smart fallback rules to start streams muted if modern browsers block autoplay audio playback.
-- **Live Streaming Support**: Stream live audio broadcasts seamlessly using HLS (m3u8) protocol integrations.
-- **Interactive Status Indicators**: Instant visual state updates including "Connecting...", "Buffering...", and "Offline" status notifications.
 - **Custom Styling & Metadata**: Easily customize player width, border radius, poster thumbnails, audio titles, and artist details.
 - **Cross-Browser & Responsive**: Fully responsive layout optimized for all modern browsers, smartphones, tablets, and iOS/Android devices.
 

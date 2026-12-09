@@ -4,8 +4,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 add_action('init', function () {
+    wp_register_script(
+        'h5ap-existing-editor',
+        plugins_url('existing.js', __FILE__),
+        array('wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-data', 'wp-i18n', 'wp-server-side-render'),
+        H5AP_VERSION,
+        true
+    );
     register_block_type('h5ap/existing', [
-        'editor_script'   => 'h5ap-audioplayer-editor-script',
+        'api_version'     => 3,
+        'attributes'      => [
+            'selectedPlayer' => ['type' => 'string', 'default' => 'empty'],
+            'contentAlign'   => ['type' => 'string', 'default' => 'left'],
+        ],
+        'editor_script'   => 'h5ap-existing-editor',
         'render_callback' => 'h5ap_pro_render_h5ap_block_free_existing',
     ]);
 });

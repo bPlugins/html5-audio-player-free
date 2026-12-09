@@ -232,10 +232,14 @@ class Analytics
 		if (!Installer::is_installed()) {
 			return;
 		}
+		Installer::migrate_legacy_site();
 		global $wpdb;
 		$listens = Installer::table('listens');
 		$daily = Installer::table('daily');
-		$cutoff = gmdate('Y-m-d H:i:s', time() - (Stats::DAYS + 1) * DAY_IN_SECONDS);
+		// Sites that ran analytics before keep their history (see Installer::migrate_legacy_site()).
+		$legacy_days = (int) get_option(Installer::LEGACY_DAYS_OPTION, 0);
+		$keep_days = $legacy_days > 0 ? $legacy_days : Stats::DAYS + 1;
+		$cutoff = gmdate('Y-m-d H:i:s', time() - $keep_days * DAY_IN_SECONDS);
 
 		for ($i = 0; $i < 50; $i++) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom analytics table, live stats must not be cached.
@@ -251,11 +255,20 @@ class Analytics
 
 		for ($i = 0; $i < 50; $i++) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom analytics table, live stats must not be cached.
-			$deleted = $wpdb->query($wpdb->prepare(
-				"DELETE FROM %i WHERE date < %s LIMIT 5000",
-				$daily,
-				gmdate('Y-m-d', time() - (Stats::DAYS + 1) * DAY_IN_SECONDS)
-			));
+			if ($legacy_days > 0) {
+				// Earlier versions kept daily totals and removed only old broken-audio flags.
+				$deleted = $wpdb->query($wpdb->prepare(
+					"DELETE FROM %i WHERE metric = 'error' AND date < %s LIMIT 5000",
+					$daily,
+					gmdate('Y-m-d', time() - 30 * DAY_IN_SECONDS)
+				));
+			} else {
+				$deleted = $wpdb->query($wpdb->prepare(
+					"DELETE FROM %i WHERE date < %s LIMIT 5000",
+					$daily,
+					gmdate('Y-m-d', time() - (Stats::DAYS + 1) * DAY_IN_SECONDS)
+				));
+			}
 			if (!$deleted) {
 				break;
 			}

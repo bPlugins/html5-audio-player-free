@@ -125,13 +125,13 @@ class AudioPlayer
         if (empty($_POST['post_ID']) || !isset($_POST['_h5ap_plyr']) || !is_array($_POST['_h5ap_plyr'])) {
             return $data;
         }
-        $fields = wp_unslash($_POST['_h5ap_plyr']); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only checked for an audio source, never saved here.
+        // Only two values are read, and neither is saved here: the player type and the audio source.
+        $type = isset($_POST['_h5ap_plyr']['h5ap_player_type']) ? sanitize_key(wp_unslash($_POST['_h5ap_plyr']['h5ap_player_type'])) : 'opt-1';
+        $audio = isset($_POST['_h5ap_plyr']['h5vp_default_audio']) ? wp_unslash($_POST['_h5ap_plyr']['h5vp_default_audio']) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only tested for being empty, never saved here.
         // phpcs:enable WordPress.Security.NonceVerification.Missing
-        $type = isset($fields['h5ap_player_type']) ? $fields['h5ap_player_type'] : 'opt-1';
         if (!in_array($type, ['opt-1', 'opt-3'], true)) {
             return $data;
         }
-        $audio = isset($fields['h5vp_default_audio']) ? $fields['h5vp_default_audio'] : '';
         if (is_array($audio)) {
             $audio = isset($audio['url']) ? $audio['url'] : '';
         }

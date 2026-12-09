@@ -93,9 +93,9 @@ if (function_exists('h5ap_fs')) {
 	}
 
 	add_action('plugins_loaded', function () {
-		require_once 'shortcode/player.php';
-		require_once 'inc/admin.php';
-		require_once('tinymce/ewic-tinymce.php');
+		require_once __DIR__ . '/shortcode/player.php';
+		require_once __DIR__ . '/inc/admin.php';
+		require_once __DIR__ . '/tinymce/ewic-tinymce.php';
 		require_once(__DIR__ . '/blocks.php');
 		require_once(__DIR__ . '/blocks/init.php');
 

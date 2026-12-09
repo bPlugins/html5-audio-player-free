@@ -199,7 +199,7 @@ const Settings = ({ attributes, siteUrl, setAttributes }) => {
         ]} />
       </BlockControls>
 
-      <AdvertiseCard planLink={pricingURL || 'https://bplugins.com/products/panorama/pricing'} />
+      <AdvertiseCard planLink={pricingURL || 'https://bplugins.com/products/html5-audio-player/pricing'} />
     </InspectorControls>
   );
 };

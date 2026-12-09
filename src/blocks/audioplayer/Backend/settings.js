@@ -26,6 +26,16 @@ const Settings = ({ attributes, setAttributes, siteUrl }) => {
     setAttributes({ controls: newControls });
   };
 
+  const controlLabels = {
+    "Play": __("Play", "html5-audio-player"),
+    "Progress": __("Progress", "html5-audio-player"),
+    "Mute": __("Mute", "html5-audio-player"),
+    "Volume": __("Volume", "html5-audio-player"),
+    "Duration": __("Duration", "html5-audio-player"),
+    "Current Time": __("Current Time", "html5-audio-player"),
+    "Settings": __("Settings", "html5-audio-player"),
+  };
+
   const controlSettings = ["Restart", "Rewind", "Play", "Fast Forward", "Progress", "Duration", "Current Time", "Mute", "Volume", "Settings", "Download"];
 
   const skins = ["Default", "Fusion", "Stamp", "Wave"];
@@ -206,7 +216,7 @@ const Settings = ({ attributes, setAttributes, siteUrl }) => {
                           <Fragment>
                             {controlSettings.filter((item) => ["Play", "Progress", "Mute", "Volume", "Duration", "Current Time", "Settings"].includes(item)).map((item) => {
                               const control = item.toLocaleLowerCase()?.replace(" ", "-");
-                              return <ToggleControl className="mb5" key={control} label={__(item, "html5-audio-player")} id={control} checked={controls[control]} onChange={() => handleControl(control)} />;
+                              return <ToggleControl className="mb5" key={control} label={controlLabels[item]} id={control} checked={controls[control]} onChange={() => handleControl(control)} />;
                             })}
 
                             <Notice status='premium' isIcon={true}>

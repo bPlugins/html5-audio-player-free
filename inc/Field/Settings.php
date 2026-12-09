@@ -16,6 +16,18 @@ class Settings
   {
 
     add_action('init', array($this, 'registerSettings'), 0);
+    add_filter('csf_h5ap_settings_save', array($this, 'keep_saved_values'));
+  }
+
+  // Saving Settings replaces the stored option with the fields of this version. Values saved by an earlier version for
+  // fields that no longer exist (the shortcode defaults, the analytics retention) are kept.
+  public function keep_saved_values($data)
+  {
+    $old = get_option($this->prefix);
+    if (empty($data) || !is_array($data) || !is_array($old)) {
+      return $data;
+    }
+    return $data + $old;
   }
 
   public function registerSettings()

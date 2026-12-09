@@ -25,6 +25,7 @@ function bundle() {
       "!pnpm-lock.yaml",
       "!readme.md",
       "!todo.txt",
+      "!languages/*en_US*",
       // The source code is on GitHub (linked in readme.txt), so it is not shipped in the zip.
       "!src/**",
       "!package.json",

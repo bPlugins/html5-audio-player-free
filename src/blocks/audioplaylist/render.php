@@ -10,6 +10,7 @@ use H5APPlayer\Helper\Functions;
 $uniqueId = wp_unique_id('h5ap-playlist-');
 $settings = h5ap_get_settings('h5ap_settings');
 
+$attributes = h5ap_clean_style_attributes($attributes);
 $attributes['multiple_audio'] = $settings('multipleAudio', false) === '1';
 $lazy_load_attr = isset($attributes['lazyLoad']) ? $attributes['lazyLoad'] : 'default';
 if ($lazy_load_attr === 'default') {

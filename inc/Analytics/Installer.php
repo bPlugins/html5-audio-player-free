@@ -23,10 +23,34 @@ class Installer
 		return get_option(self::VERSION_OPTION) === self::DB_VERSION;
 	}
 
+	const LEGACY_DAYS_OPTION = 'h5ap_analytics_legacy_days';
+
+	// A site that already ran analytics before this version (tables installed, "Enable Analytics" never saved) keeps counting
+	// and keeps its history: the old retention setting (default 90 days) still applies to listen records, and daily totals
+	// are not removed. Runs once; new installs and sites that chose a setting are not touched.
+	public static function migrate_legacy_site()
+	{
+		if (!self::is_installed() || get_option(self::LEGACY_DAYS_OPTION) !== false) {
+			return;
+		}
+		$settings = get_option(Options::OPTION);
+		$settings = is_array($settings) ? $settings : array();
+		if (array_key_exists('analytics_enable', $settings)) {
+			update_option(self::LEGACY_DAYS_OPTION, '0', false);
+			return;
+		}
+		$days = isset($settings['analytics_retention']) ? (int) $settings['analytics_retention'] : 90;
+		$days = max(30, min(730, $days));
+		update_option(self::LEGACY_DAYS_OPTION, (string) $days, false);
+		$settings['analytics_enable'] = '1';
+		update_option(Options::OPTION, $settings);
+	}
+
 	// Runs on admin_init only, so schema work never happens on a visitor's request.
 	public static function maybe_install()
 	{
 		if (self::is_installed()) {
+			self::migrate_legacy_site();
 			return;
 		}
 

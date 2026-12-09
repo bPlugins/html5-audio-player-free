@@ -21,7 +21,8 @@ const AudioPlayer = ({ attributes, id, isBackend = false }) => {
     }), [attributes, isBackend]);
     const { isSticky, skin, width, multiple_audio, stickyAfterScroll } = resolvedAttributes;
 
-    const SkinComponent = skins[skin] || null;
+    // A skin that is not in the free plugin (from a Pro player) shows the Default skin instead of nothing.
+    const SkinComponent = skins[skin] || skins.Default || null;
 
     // Only these skins can be sticky. In the editor the bar is always docked. On the site, the Sticky Player type
     // (stickyAfterScroll: false) is docked from the start; Enable Sticky docks once the visitor scrolls past the player.

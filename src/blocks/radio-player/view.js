@@ -1,4 +1,5 @@
 import { createRoot } from '@wordpress/element';
+import { registerProxySigs } from '../../utils/gDriveProxy';
 
 import './styles.scss'
 import RadioPlayer from './Common/RadioPlayer';
@@ -15,6 +16,7 @@ function initRadioPlayer() {
         block.dataset.h5apStarted = '1';
 
         const attributers = JSON.parse(block.dataset.attributes);
+        registerProxySigs(attributers.proxySigs);
         const id = block.dataset.id;
         const nonce = block.dataset.nonce;
         const renderPlayer = () => {

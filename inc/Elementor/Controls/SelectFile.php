@@ -1,5 +1,9 @@
 <?php
 namespace H5APPlayer\Elementor\Controls;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 /**
  * FileSelect control.
  *

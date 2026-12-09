@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { Button, PanelRow } from '@wordpress/components';
-import { ColorControl } from '../../../../../bpl-tools/Components';
+import '../../../../../bpl-tools/Components/style.scss';
+import { ColorControl } from '../../../../../bpl-tools/Components/ColorControl/ColorControl';
 
 // Colors of the transcript lines only (not the box). Same keys and CSS variables as Transcript::color_options() in PHP.
 // A color that is not set keeps the default look.

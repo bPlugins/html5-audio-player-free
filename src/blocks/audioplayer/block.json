@@ -12,7 +12,7 @@
     "Audio Player",
     "mp3 player"
   ],
-  "textdomain": "h5ap",
+  "textdomain": "html5-audio-player",
   "attributes": {
     "uniqueId": {
       "type": "string",
@@ -95,14 +95,6 @@
       "default": false
     },
     "loader": {
-      "type": "boolean",
-      "default": false
-    },
-    "saveState": {
-      "type": "boolean",
-      "default": false
-    },
-    "disablePause": {
       "type": "boolean",
       "default": false
     },
@@ -291,7 +283,6 @@
     }
   },
   "editorStyle": [
-    "file:./style-index.css",
     "file:./index.css",
     "bplugins-plyrio",
     "file:./view.css"

@@ -2,6 +2,10 @@
 
 namespace H5APPlayer\PostType;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 class AudioPlayer
 {
     protected static $_instance = null;
@@ -20,9 +24,14 @@ class AudioPlayer
             add_action('manage_audioplayer_posts_custom_column', [$this, 'h5ap_columns_content_only_audioplayer'], 10, 2);
             add_filter('post_updated_messages', [$this, 'h5ap_updated_messages']);
 
+            // A player without an audio file is kept as a draft, with a message.
+            add_filter('wp_insert_post_data', [$this, 'require_audio_source'], 99, 2);
+            add_filter('redirect_post_location', [$this, 'no_source_redirect'], 10, 2);
+            add_action('admin_notices', [$this, 'no_source_notice']);
+
             // duplicate audio player
             add_filter('post_row_actions', [$this, 'add_duplicate_post_link'], 10, 2);
-            add_action('admin_action_bp_duplicate_post_as_draft', [$this, 'duplicate_post_action']);
+            add_action('admin_action_h5ap_duplicate_post_as_draft', [$this, 'duplicate_post_action']);
         }
     }
 
@@ -100,6 +109,58 @@ class AudioPlayer
         }
     }
 
+    private static $blocked_for_no_source = false;
+
+    /**
+     * Publishing or updating a Standard or Sticky player without an audio file would show an empty player,
+     * so it is saved as a draft instead and the editor is told why.
+     */
+    public function require_audio_source($data, $postarr)
+    {
+        if (!is_array($data) || ($data['post_type'] ?? '') !== $this->post_type || !in_array($data['post_status'] ?? '', ['publish', 'future', 'private'], true)) {
+            return $data;
+        }
+        // Only when the Edit Player screen is saved. WordPress has already checked its nonce and the user's capability.
+        // phpcs:disable WordPress.Security.NonceVerification.Missing
+        if (empty($_POST['post_ID']) || !isset($_POST['_h5ap_plyr']) || !is_array($_POST['_h5ap_plyr'])) {
+            return $data;
+        }
+        $fields = wp_unslash($_POST['_h5ap_plyr']); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only checked for an audio source, never saved here.
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
+        $type = isset($fields['h5ap_player_type']) ? $fields['h5ap_player_type'] : 'opt-1';
+        if (!in_array($type, ['opt-1', 'opt-3'], true)) {
+            return $data;
+        }
+        $audio = isset($fields['h5vp_default_audio']) ? $fields['h5vp_default_audio'] : '';
+        if (is_array($audio)) {
+            $audio = isset($audio['url']) ? $audio['url'] : '';
+        }
+        if (is_string($audio) && trim($audio) !== '') {
+            return $data;
+        }
+        $data['post_status'] = 'draft';
+        self::$blocked_for_no_source = true;
+        return $data;
+    }
+
+    public function no_source_redirect($location, $post_id)
+    {
+        if (self::$blocked_for_no_source) {
+            $location = add_query_arg('h5ap_no_source', '1', remove_query_arg('message', $location));
+        }
+        return $location;
+    }
+
+    public function no_source_notice()
+    {
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only decides whether to show a notice.
+        if (!$screen || $screen->post_type !== $this->post_type || empty($_GET['h5ap_no_source'])) {
+            return;
+        }
+        echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('Add an audio file first. A player without an audio source cannot be published or updated, so it was saved as a draft.', 'html5-audio-player') . '</p></div>';
+    }
+
     function h5ap_updated_messages($messages)
     {
         $messages['audioplayer'][1] = __('Player updated ', 'html5-audio-player');
@@ -110,7 +171,7 @@ class AudioPlayer
     function add_duplicate_post_link($actions, $post)
     {
         if (current_user_can('edit_post', $post->ID) && $post->post_type == $this->post_type) {
-            $actions['duplicate'] = '<a href="' . wp_nonce_url('admin.php?action=bp_duplicate_post_as_draft&post=' . $post->ID, basename(__FILE__), 'duplicate_nonce') . '" title="Duplicate this item" rel="permalink">Duplicate</a>';
+            $actions['duplicate'] = '<a href="' . wp_nonce_url('admin.php?action=h5ap_duplicate_post_as_draft&post=' . $post->ID, basename(__FILE__), 'duplicate_nonce') . '" title="' . esc_attr__('Duplicate this item', 'html5-audio-player') . '" rel="permalink">' . esc_html__('Duplicate', 'html5-audio-player') . '</a>';
         }
         return $actions;
     }
@@ -119,7 +180,7 @@ class AudioPlayer
     function duplicate_post_action()
     {
         global $wpdb;
-        if (! (isset($_GET['post']) || isset($_POST['post'])  || (isset($_REQUEST['action']) && 'bp_duplicate_post_as_draft' == $_REQUEST['action']))) {
+        if (! (isset($_GET['post']) || isset($_POST['post'])  || (isset($_REQUEST['action']) && 'h5ap_duplicate_post_as_draft' == $_REQUEST['action']))) {
             wp_die('No post to duplicate has been supplied!');
         }
 

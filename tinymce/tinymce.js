@@ -3,7 +3,7 @@ jQuery(document).ready(function ($) {
 
   // END LOAD MEDIA
 
-  jQuery("body").delegate("#ewic_shortcode_button", "click", function () {
+  jQuery("body").delegate("#h5ap_tinymce_button", "click", function () {
     mg_H = 300;
     mg_W = 550;
     sliderList.find("option").remove();
@@ -50,9 +50,9 @@ jQuery(document).ready(function ($) {
     jQuery.ajax({
       url: ajaxurl,
       data: {
-        action: "ewic_grab_slider_list_ajax",
+        action: "h5ap_tinymce_player_list",
         grabslider: "yes",
-        nonce: ewic_ajax.nonce,
+        nonce: h5apTinymce.nonce,
       },
       dataType: "JSON",
       type: "POST",

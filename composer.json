@@ -7,11 +7,12 @@
   },
   "authors": [
     {
-      "name": "Md. Shamim Islam",
-      "email": "shamimbplugins@gmail.com"
+      "name": "bPlugins",
+      "homepage": "https://bplugins.com"
     }
   ],
   "require": {
     "freemius/wordpress-sdk": "^2.13.1"
-  }
+  },
+  "license": "GPL-2.0-or-later"
 }

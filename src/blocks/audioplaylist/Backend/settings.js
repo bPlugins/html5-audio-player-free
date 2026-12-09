@@ -5,8 +5,12 @@ import { useState } from "react";
 import { withSelect } from '@wordpress/data';
 import { compose } from '@wordpress/compose';
 
-import { ColorControl, InlineMediaUpload, ItemsPanel, Notice } from './../../../../../bpl-tools/Components'
-import { ProModal, AdvertiseCard, PremiumBadge, PremiumPanel } from './../../../../../bpl-tools/ProControls';
+import './../../../../../bpl-tools/Components/style.scss';
+import { ColorControl } from './../../../../../bpl-tools/Components/ColorControl/ColorControl';
+import { InlineMediaUpload } from './../../../../../bpl-tools/Components/MediaControl/MediaControl';
+import ItemsPanel from './../../../../../bpl-tools/Components/ItemsPanel/ItemsPanel';
+import Notice from './../../../../../bpl-tools/Components/Notice';
+import AdvertiseCard from './../../../../../bpl-tools/ProControls/AdvertiseCard';
 import NewBadge from '../../components/NewBadge/NewBadge.js';
 import { produce } from 'immer';
 import LabelWithHelp from '../../components/LabelWithHelp/LabelWithHelp.js';
@@ -17,11 +21,7 @@ const Settings = (props) => {
   const { attributes, setAttributes, clientId, siteUrl } = props;
   const { width, alignment, lazyLoad } = attributes;
   const { activeIndex, setActiveIndex } = useState(0);
-  const [isProModalOpen, setIsProModalOpen] = useState(false);
-
-  const isPremium = false; // Forced false in the Free project to lock advanced settings
   const pricingURL = siteUrl ? `${siteUrl}/wp-admin/admin.php?page=html5-audio-player-help-demo#/pricing` : 'https://bplugins.com/products/html5-audio-player/pricing';
-  const premiumProps = { isPremium, setIsProModalOpen };
 
   const tabController = () => {
     setTimeout(() => {
@@ -69,16 +69,16 @@ const Settings = (props) => {
               {tab.name == "content" && (
                 <span>
                   <Panel>
-                    <PanelBody className="bPlPanelBody" title={__("Tracks", 'html5-audio-player-pro')}>
+                    <PanelBody className="bPlPanelBody" title={__("Tracks", 'html5-audio-player')}>
                       <SelectControl
                         label={<LabelWithHelp label={<span style={{ display: 'flex', alignItems: 'center' }}>
-                            {__("Source Type", 'html5-audio-player-pro')}
+                            {__("Source Type", 'html5-audio-player')}
                             <NewBadge />
-                          </span>} help={__("Choose 'Self-Hosted Audio (Default)' for custom audio tracks or 'Podcast RSS Feed (NEW)' to automatically import episodes from an RSS feed.", 'html5-audio-player-pro')} />}
+                          </span>} help={__("Choose 'Self-Hosted Audio (Default)' for custom audio tracks or 'Podcast RSS Feed (NEW)' to automatically import episodes from an RSS feed.", 'html5-audio-player')} />}
                         value={attributes.sourceType || 'self-hosted'}
                         options={[
-                          { label: __('Self-Hosted Audio (Default)', 'html5-audio-player-pro'), value: 'self-hosted' },
-                          { label: __('Podcast RSS Feed (NEW)', 'html5-audio-player-pro'), value: 'podcast' },
+                          { label: __('Self-Hosted Audio (Default)', 'html5-audio-player'), value: 'self-hosted' },
+                          { label: __('Podcast RSS Feed (NEW)', 'html5-audio-player'), value: 'podcast' },
                         ]}
                         onChange={(sourceType) => {
                           if (sourceType === 'self-hosted' && (!Array.isArray(attributes.audios) || attributes.audios.length === 0)) {
@@ -95,19 +95,19 @@ const Settings = (props) => {
                             className="mt10"
                             label={
                               <span style={{ display: 'flex', alignItems: 'center' }}>
-                                {__("Podcast RSS Feed URL", 'html5-audio-player-pro')}
+                                {__("Podcast RSS Feed URL", 'html5-audio-player')}
                                 <NewBadge />
                               </span>
                             }
                             value={attributes.podcastRssUrl || ''}
                             onChange={(podcastRssUrl) => setAttributes({ podcastRssUrl })}
-                            placeholder={__("Enter podcast RSS feed URL...", 'html5-audio-player-pro')}
+                            placeholder={__("Enter podcast RSS feed URL...", 'html5-audio-player')}
                           />
                           <ToggleControl
                             className="mt10"
                             label={
                               <span style={{ display: 'flex', alignItems: 'center' }}>
-                                {__("Show Episode Date", 'html5-audio-player-pro')}
+                                {__("Show Episode Date", 'html5-audio-player')}
                                 <NewBadge />
                               </span>
                             }
@@ -118,7 +118,7 @@ const Settings = (props) => {
                             className="mt10"
                             label={
                               <span style={{ display: 'flex', alignItems: 'center' }}>
-                                {__("Show Episode Description", 'html5-audio-player-pro')}
+                                {__("Show Episode Description", 'html5-audio-player')}
                                 <NewBadge />
                               </span>
                             }
@@ -128,23 +128,23 @@ const Settings = (props) => {
                           <TextControl
                             className="mt10"
                             label={<LabelWithHelp label={<span style={{ display: 'flex', alignItems: 'center' }}>
-                                {__("Episode Fetch Limit", 'html5-audio-player-pro')}
+                                {__("Episode Fetch Limit", 'html5-audio-player')}
                                 <NewBadge />
-                              </span>} help={__("Set to 0 to load all episodes.", 'html5-audio-player-pro')} />}
+                              </span>} help={__("Set to 0 to load all episodes.", 'html5-audio-player')} />}
                             type="number"
                             value={attributes.podcastLimit || 0}
                             onChange={(podcastLimit) => setAttributes({ podcastLimit: parseInt(podcastLimit) || 0 })}
                           />
                           <div className="mt15" style={{ fontSize: '12.5px', color: '#b26a00', background: '#fff8e5', padding: '12px 14px', borderRadius: '6px', borderLeft: '4px solid #f59e0b', margin: '15px 0 0', lineHeight: '1.5' }}>
-                            <strong>{__('Unlock Podcast Pro Features:', 'html5-audio-player-pro')}</strong>
+                            <strong>{__('Unlock Podcast Pro Features:', 'html5-audio-player')}</strong>
                             <ul style={{ margin: '8px 0 0 16px', padding: 0, listStyleType: 'disc' }}>
-                              <li>{__('Enable Episode Search bar', 'html5-audio-player-pro')}</li>
-                              <li>{__('Enable Episode Filter & Sort', 'html5-audio-player-pro')}</li>
-                              <li>{__('Pagination & Load More settings', 'html5-audio-player-pro')}</li>
+                              <li>{__('Enable Episode Search bar', 'html5-audio-player')}</li>
+                              <li>{__('Enable Episode Filter & Sort', 'html5-audio-player')}</li>
+                              <li>{__('Pagination & Load More settings', 'html5-audio-player')}</li>
                             </ul>
                             <p style={{ margin: '10px 0 0' }}>
                               <a href={pricingURL} target="_blank" rel="noreferrer" style={{ color: '#d97706', fontWeight: 'bold', textDecoration: 'none' }}>
-                                {__('Upgrade to Pro →', 'html5-audio-player-pro')}
+                                {__('Upgrade to Pro →', 'html5-audio-player')}
                               </a>
                             </p>
                           </div>
@@ -154,32 +154,15 @@ const Settings = (props) => {
                       )}
                     </PanelBody>
                     {attributes.sourceType !== 'podcast' && (
-                      <PlaylistTranscriptPanel {...{ attributes, setAttributes, isPremium }} />
+                      <PlaylistTranscriptPanel {...{ attributes, setAttributes }} />
                     )}
 
-                    <PanelBody
-                      className='bPlPanelBody'
-                      initialOpen={false}
-                      title={<>
-                        {__("Playback Controls", "html5-audio-player-pro")}
-                        <PremiumBadge />
-                      </>}
-                    >
-                      <PremiumPanel
-                        title={__("Playback Controls", "html5-audio-player-pro")}
-                        description={__(
-                          "Playback Speed Control (0.5x - 2x), Skip Forward/Rewind Buttons, and Custom Skip Duration are available in the Pro version.",
-                          "html5-audio-player-pro"
-                        )}
-                        pricingUrl={pricingURL}
-                      />
-                    </PanelBody>
 
                     {attributes.sourceType === 'podcast' && (
                       <PanelBody
                         title={
                           <span style={{ display: 'inline-flex', alignItems: 'center' }}>
-                            {__("Subscribe Links", "html5-audio-player-pro")}
+                            {__("Subscribe Links", "html5-audio-player")}
                             <NewBadge />
                           </span>
                         }
@@ -188,7 +171,7 @@ const Settings = (props) => {
                       >
                         <ToggleControl
                           className='mt10'
-                          label={<LabelWithHelp label={__("Enable Subscribe Button", 'html5-audio-player-pro')} help={__("Show subscribe button on player to let users listen on Spotify, Apple Podcasts, etc.", 'html5-audio-player-pro')} />}
+                          label={<LabelWithHelp label={__("Enable Subscribe Button", 'html5-audio-player')} help={__("Show subscribe button on player to let users listen on Spotify, Apple Podcasts, etc.", 'html5-audio-player')} />}
                           checked={attributes.enableSubscribe === true}
                           onChange={(enableSubscribe) => setAttributes({ enableSubscribe })}
                         />
@@ -196,41 +179,41 @@ const Settings = (props) => {
                           <>
                             <TextControl
                               className="mt10"
-                              label={__("Button Title", 'html5-audio-player-pro')}
+                              label={__("Button Title", 'html5-audio-player')}
                               value={attributes.subscribeTitle || 'Subscribe'}
                               onChange={(subscribeTitle) => setAttributes({ subscribeTitle })}
                             />
                             <TextControl
                               className="mt10"
-                              label={__("Apple Podcasts URL", 'html5-audio-player-pro')}
+                              label={__("Apple Podcasts URL", 'html5-audio-player')}
                               placeholder="https://podcasts.apple.com/..."
                               value={attributes.applePodcastsUrl || ''}
                               onChange={(applePodcastsUrl) => setAttributes({ applePodcastsUrl })}
                             />
                             <TextControl
                               className="mt10"
-                              label={__("Spotify URL", 'html5-audio-player-pro')}
+                              label={__("Spotify URL", 'html5-audio-player')}
                               placeholder="https://open.spotify.com/show/..."
                               value={attributes.spotifyUrl || ''}
                               onChange={(spotifyUrl) => setAttributes({ spotifyUrl })}
                             />
                             <TextControl
                               className="mt10"
-                              label={__("Amazon Music URL", 'html5-audio-player-pro')}
+                              label={__("Amazon Music URL", 'html5-audio-player')}
                               placeholder="https://music.amazon.com/..."
                               value={attributes.amazonMusicUrl || ''}
                               onChange={(amazonMusicUrl) => setAttributes({ amazonMusicUrl })}
                             />
                             <TextControl
                               className="mt10"
-                              label={__("YouTube Podcasts URL", 'html5-audio-player-pro')}
+                              label={__("YouTube Podcasts URL", 'html5-audio-player')}
                               placeholder="https://youtube.com/..."
                               value={attributes.youtubePodcastsUrl || ''}
                               onChange={(youtubePodcastsUrl) => setAttributes({ youtubePodcastsUrl })}
                             />
                             <TextControl
                               className="mt10"
-                              label={__("RSS Feed URL", 'html5-audio-player-pro')}
+                              label={__("RSS Feed URL", 'html5-audio-player')}
                               placeholder="https://example.com/feed.xml"
                               value={attributes.rssFeedUrl || ''}
                               onChange={(rssFeedUrl) => setAttributes({ rssFeedUrl })}
@@ -240,20 +223,20 @@ const Settings = (props) => {
                       </PanelBody>
                     )}
 
-                    <PanelBody title={__("Options", "h5vp")} className='bPlPanelBody' initialOpen={false}>
+                    <PanelBody title={__("Options", "html5-audio-player")} className='bPlPanelBody' initialOpen={false}>
                       <SelectControl
                         className='mt10'
-                        label={<LabelWithHelp label={__("Lazy Load", 'html5-audio-player-pro')} help={__("Only load the player and audio resources when it enters the viewport.", "html5-audio-player-pro")} />}
+                        label={<LabelWithHelp label={__("Lazy Load", 'html5-audio-player')} help={__("Only load the player and audio resources when it enters the viewport.", "html5-audio-player")} />}
                         value={lazyLoad}
                         options={[
-                          { label: __('Inherit (Global Settings)', 'html5-audio-player-pro'), value: 'default' },
-                          { label: __('Enable', 'html5-audio-player-pro'), value: 'on' },
-                          { label: __('Disable', 'html5-audio-player-pro'), value: 'off' },
+                          { label: __('Inherit (Global Settings)', 'html5-audio-player'), value: 'default' },
+                          { label: __('Enable', 'html5-audio-player'), value: 'on' },
+                          { label: __('Disable', 'html5-audio-player'), value: 'off' },
                         ]}
                         onChange={(value) => setAttributes({ lazyLoad: value })}
                       />
                       <Notice status='premium' isIcon={true} className="mt15">
-                        {__("Hide Download Icon, Shuffle Playlist, and more features are available in the Pro version.", "html5-audio-player-pro")}
+                        {__("Playback Speed, Skip Forward/Rewind buttons, Hide Download Icon, Shuffle Playlist and more features are available in the Pro version.", "html5-audio-player")}
                       </Notice>
                     </PanelBody>
                   </Panel>
@@ -265,7 +248,7 @@ const Settings = (props) => {
                     <PanelBody className="bPlPanelBody">
                       <PanelRow>
                         <UnitControl
-                          label={__("Width", 'html5-audio-player-pro')}
+                          label={__("Width", 'html5-audio-player')}
                           labelPosition="side"
                           units={[
                             { value: "px", label: "px", default: 500 },
@@ -277,19 +260,19 @@ const Settings = (props) => {
                         />
                       </PanelRow>
                       <ColorControl
-                        label={__("Primary Color", 'html5-audio-player-pro')}
+                        label={__("Primary Color", 'html5-audio-player')}
                         onChange={(color) => setAttributes({ primaryColor: color })}
                         value={attributes.primaryColor}
                         defaultColor="rgb(245, 158, 11, var(--tw-bg-opacity, 1))"
                       />
                       <ColorControl
-                        label={__("Background Color", 'html5-audio-player-pro')}
+                        label={__("Background Color", 'html5-audio-player')}
                         onChange={(color) => setAttributes({ bgColor: color })}
                         value={attributes.bgColor}
                         defaultColor="rgb(245, 158, 11, var(--tw-bg-opacity, 1))"
                       />
                       <ColorControl
-                        label={__("Text Color", 'html5-audio-player-pro')}
+                        label={__("Text Color", 'html5-audio-player')}
                         onChange={(color) => setAttributes({ textColor: color })}
                         value={attributes.textColor}
                         defaultColor="rgb(245, 158, 11, var(--tw-bg-opacity, 1))"
@@ -304,25 +287,13 @@ const Settings = (props) => {
         }}
       </TabPanel>
       <BlockControls>
-        <AlignmentToolbar value={alignment} onChange={val => setAttributes({ alignment: val })} describedBy={__('Alignment')} alignmentControls={[
-          { title: __('Left', 'html5-audio-player-pro'), align: 'left', icon: 'align-left' },
-          { title: __('Center', 'html5-audio-player-pro'), align: 'center', icon: 'align-center' },
-          { title: __('Right', 'html5-audio-player-pro'), align: 'right', icon: 'align-right' }
+        <AlignmentToolbar value={alignment} onChange={val => setAttributes({ alignment: val })} describedBy={__('Alignment', 'html5-audio-player')} alignmentControls={[
+          { title: __('Left', 'html5-audio-player'), align: 'left', icon: 'align-left' },
+          { title: __('Center', 'html5-audio-player'), align: 'center', icon: 'align-center' },
+          { title: __('Right', 'html5-audio-player'), align: 'right', icon: 'align-right' }
         ]} />
       </BlockControls>
       <AdvertiseCard planLink={pricingURL || 'https://bplugins.com/products/html5-audio-player/pricing'} />
-      <ProModal isProModalOpen={isProModalOpen} setIsProModalOpen={setIsProModalOpen}
-        link={pricingURL || 'https://bplugins.com/products/html5-audio-player/pricing'}
-        title={__('Unlock More with<br/>HTML5 Audio Player Pro!')}
-        description={__(`The free or deactivated license of Plugin limits features—upgrade to PRO to unlock podcast RSS feeds, real-time search, and custom pagination.`)}
-        features={[
-          'Podcast RSS Feed URL import and auto-fetching.',
-          'Podcast episode search and real-time filtering.',
-          'Load More & Numbered Pagination for podcast episodes.',
-          'Custom episode fetch limit and batch count control.',
-          'Hide download button and full layout customization.'
-        ]}
-      />
     </InspectorControls>
   );
 };
@@ -355,8 +326,8 @@ export const ItemSettings = ({ attributes, arrKey, index, setAttributes }) => {
       onChange={(audio) => handleList("source", audio, index)}
       value={source}
       types={["audio"]}
-      placeholder={__("Audio Source", 'html5-audio-player-pro')}
-      label={__("Audio Source", 'html5-audio-player-pro')}
+      placeholder={__("Audio Source", 'html5-audio-player')}
+      label={__("Audio Source", 'html5-audio-player')}
       className="mb-0"
     />
 
@@ -365,15 +336,15 @@ export const ItemSettings = ({ attributes, arrKey, index, setAttributes }) => {
       onChange={(poster) => handleList("poster", poster, index)}
       value={poster}
       types={["image"]}
-      placeholder={__("Thumbnail", 'html5-audio-player-pro')}
-      label={__("Thumbnail", 'html5-audio-player-pro')}
+      placeholder={__("Thumbnail", 'html5-audio-player')}
+      label={__("Thumbnail", 'html5-audio-player')}
     />
 
     <PanelRow>
-      <TextControl label={__("Title", 'html5-audio-player-pro')} placeholder={__("Title", 'html5-audio-player-pro')} value={title} onChange={(title) => handleList("title", title, index)} />
+      <TextControl label={__("Title", 'html5-audio-player')} placeholder={__("Title", 'html5-audio-player')} value={title} onChange={(title) => handleList("title", title, index)} />
     </PanelRow>
     <PanelRow>
-      <TextControl label={__("Artist", 'html5-audio-player-pro')} placeholder={__("Artist", 'html5-audio-player-pro')} value={artist} onChange={(artist) => handleList("artist", artist, index)} />
+      <TextControl label={__("Artist", 'html5-audio-player')} placeholder={__("Artist", 'html5-audio-player')} value={artist} onChange={(artist) => handleList("artist", artist, index)} />
     </PanelRow>
     <TrackTranscript transcript={attributes[arrKey]?.[index]?.transcript} source={attributes[arrKey]?.[index]?.source} onChange={(cues) => handleList('transcript', cues, index)} />
   </>

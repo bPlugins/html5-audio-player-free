@@ -1,4 +1,5 @@
 import { createRoot } from '@wordpress/element';
+import { registerProxySigs } from '../../utils/gDriveProxy';
 
 import './styles.scss'
 import AudioPlayer from './Common/AudioPlayer';
@@ -16,6 +17,7 @@ function initAudioPlayers() {
         block.dataset.h5apStarted = '1';
 
         const attributers = JSON.parse(block.dataset.attributes);
+        registerProxySigs(attributers.proxySigs);
         const id = block.dataset.id;
 
         const renderPlayer = () => {

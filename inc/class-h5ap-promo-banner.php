@@ -11,8 +11,7 @@ if ( ! class_exists( __NAMESPACE__ . '\H5AP_PromoBanner' ) ) {
 
         public function __construct() {
             add_action( 'admin_notices',                     [ $this, 'render' ] );
-            add_action( 'admin_head',                        [ $this, 'enqueue_styles' ] );
-            add_action( 'admin_footer',                      [ $this, 'enqueue_scripts' ] );
+            add_action( 'admin_enqueue_scripts',             [ $this, 'enqueue_styles' ] );
             add_action( 'wp_ajax_h5ap_dismiss_promo_banner', [ $this, 'ajax_dismiss' ] );
 
             // Action links on plugins.php page
@@ -66,14 +65,14 @@ if ( ! class_exists( __NAMESPACE__ . '\H5AP_PromoBanner' ) ) {
             }
 
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-            if ( isset( $_GET['post_type'] ) && in_array( sanitize_key( $_GET['post_type'] ), [ 'audioplayer', 'radioplayer' ], true ) ) {
+            if ( isset( $_GET['post_type'] ) && in_array( sanitize_key( wp_unslash( $_GET['post_type'] ) ), [ 'audioplayer', 'radioplayer' ], true ) ) {
                 return true;
             }
 
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended
             if ( isset( $_GET['page'] ) ) {
                 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-                $page = sanitize_key( $_GET['page'] );
+                $page = sanitize_key( wp_unslash( $_GET['page'] ) );
                 if ( strpos( $page, 'audioplayer' ) !== false || strpos( $page, 'radioplayer' ) !== false || strpos( $page, 'html5-audio-player' ) !== false ) {
                     return true;
                 }
@@ -130,7 +129,7 @@ if ( ! class_exists( __NAMESPACE__ . '\H5AP_PromoBanner' ) ) {
             }
 
             $links['h5ap_bfcm'] = sprintf(
-                '<a href="%s" style="color: #d63638; font-weight: 700;">%s</a>',
+                '<a href="%s">%s</a>',
                 esc_url( Deal::url() ),
                 sprintf(
                     /* translators: %s: The discount, e.g. "45%" or "up to 60%". */
@@ -143,268 +142,19 @@ if ( ! class_exists( __NAMESPACE__ . '\H5AP_PromoBanner' ) ) {
         }
 
         /* ------------------------------------------------------------------ */
-        /*  Pro CSS Styles (Design 5 - Roboto Typo, Floating Card)            */
+        /*  Banner CSS and dismiss script (assets/css, assets/js)             */
         /* ------------------------------------------------------------------ */
 
         public function enqueue_styles(): void {
             if ( $this->should_skip() ) { return; }
-            ?>
-            <style id="h5ap-promo-banner-css">
-            #h5ap-promo-banner,
-            #h5ap-promo-banner * {
-                font-family: "Roboto", sans-serif !important;
-                box-sizing: border-box !important;
-            }
-
-            #h5ap-promo-banner {
-                --bpl-primary:        #04a504;
-                --bpl-primary-hover:  #038403;
-                --bpl-secondary:      #ff7a00;
-                --bpl-dark:           #070127;
-                --bpl-text:           #1b2e4b;
-                --bpl-muted:          #475569;
-
-                background: #ffffff !important;
-                border: 1px solid #cbd5e1 !important;
-                border-left: 1px solid #cbd5e1 !important;
-                border-radius: 8px !important;
-                box-shadow: 0 4px 16px rgba(7, 1, 39, 0.06), 0 1px 3px rgba(7, 1, 39, 0.04) !important;
-                display: flex !important;
-                align-items: stretch !important;
-                min-height: 84px !important;
-                overflow: hidden !important;
-                position: relative !important;
-                top: auto !important;
-                left: auto !important;
-                width: auto !important;
-                max-width: 100% !important;
-                height: auto !important;
-                opacity: 1 !important;
-                visibility: visible !important;
-                margin: 16px 20px 20px 20px !important;
-                padding: 0 !important;
-                animation: h5apBannerSlide .3s ease both !important;
-                z-index: 10;
-            }
-            @keyframes h5apBannerSlide {
-                from { opacity: 0; transform: translateY(-6px); }
-                to   { opacity: 1; transform: translateY(0); }
-            }
-
-            /* Left Brand Ribbon Block */
-            #h5ap-promo-banner .h5ap-brand-ribbon {
-                width: 140px;
-                min-width: 140px;
-                background: linear-gradient(135deg, var(--bpl-primary) 0%, var(--bpl-dark) 100%);
-                color: #ffffff;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                padding: 12px 10px;
-                gap: 6px;
-                flex-shrink: 0;
-            }
-            #h5ap-promo-banner .h5ap-brand-ribbon img {
-                width: 38px;
-                height: 38px;
-                object-fit: contain;
-                border-radius: 6px;
-                filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
-            }
-            #h5ap-promo-banner .h5ap-brand-ribbon .h5ap-ribbon-title {
-                font-size: 10.5px;
-                font-weight: 800;
-                letter-spacing: .7px;
-                text-transform: uppercase;
-                color: #ffffff;
-                text-align: center;
-                line-height: 1.2;
-            }
-
-            /* Main Content Zone */
-            #h5ap-promo-banner .h5ap-content-zone {
-                flex: 1;
-                padding: 16px 24px;
-                display: flex;
-                flex-direction: row;
-                align-items: center;
-                justify-content: space-between;
-                gap: 24px;
-                padding-right: 48px;
-            }
-
-            /* Left Text Stack */
-            #h5ap-promo-banner .h5ap-text-stack {
-                display: flex;
-                flex-direction: column;
-                gap: 6px;
-                max-width: 960px;
-            }
-            #h5ap-promo-banner .h5ap-headline {
-                font-size: 17.5px;
-                font-weight: 700;
-                color: var(--bpl-dark);
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                margin: 0;
-                line-height: 1.35;
-            }
-            #h5ap-promo-banner .h5ap-desc {
-                font-size: 13.5px;
-                color: var(--bpl-muted);
-                line-height: 1.55;
-                margin: 0;
-                max-width: 900px;
-            }
-            #h5ap-promo-banner .h5ap-discount-chip {
-                background: #ffedd5;
-                color: #c2410c;
-                border: 1px solid #fed7aa;
-                font-size: 11px;
-                font-weight: 700;
-                padding: 2px 8px;
-                border-radius: 12px;
-                letter-spacing: .2px;
-            }
-
-            /* Feature Checklist */
-            #h5ap-promo-banner .h5ap-feature-chips {
-                display: flex;
-                align-items: center;
-                gap: 16px;
-                font-size: 13px;
-                color: var(--bpl-muted);
-                flex-wrap: wrap;
-                margin-top: 2px;
-            }
-            #h5ap-promo-banner .h5ap-feature-chips span {
-                display: inline-flex;
-                align-items: center;
-                gap: 5px;
-            }
-            #h5ap-promo-banner .h5ap-feature-chips .check-icon {
-                color: #10b981;
-                font-weight: 800;
-                font-size: 13.5px;
-            }
-
-            /* CTA Action Button */
-            #h5ap-promo-banner .h5ap-btn-cta {
-                background: var(--bpl-primary) !important;
-                color: #ffffff !important;
-                padding: 10px 22px !important;
-                border-radius: 6px !important;
-                font-size: 13.5px !important;
-                font-weight: 600 !important;
-                text-decoration: none !important;
-                box-shadow: 0 2px 8px rgba(4, 165, 4, 0.32) !important;
-                transition: background-color .15s ease, transform .15s ease, box-shadow .15s ease !important;
-                white-space: nowrap !important;
-                display: inline-flex !important;
-                align-items: center !important;
-                gap: 6px !important;
-                line-height: 1.2 !important;
-                margin: 0 !important;
-                flex-shrink: 0 !important;
-            }
-            #h5ap-promo-banner .h5ap-btn-cta:hover {
-                background: var(--bpl-primary-hover) !important;
-                transform: translateY(-1px) !important;
-                box-shadow: 0 4px 12px rgba(4, 165, 4, 0.45) !important;
-            }
-
-            /* Dismiss Button (×) */
-            #h5ap-promo-banner .h5ap-banner-dismiss-btn {
-                position: absolute;
-                top: 8px;
-                right: 8px;
-                background: none;
-                border: none;
-                cursor: pointer;
-                color: #94a3b8;
-                font-size: 20px;
-                line-height: 1;
-                padding: 6px;
-                transition: color .15s ease;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                z-index: 10;
-            }
-            #h5ap-promo-banner .h5ap-banner-dismiss-btn:hover {
-                color: var(--bpl-dark);
-            }
-
-            /* Responsive */
-            @media (max-width: 960px) {
-                #h5ap-promo-banner .h5ap-brand-ribbon {
-                    width: 110px;
-                    min-width: 110px;
-                }
-            }
-            @media (max-width: 900px) {
-                #h5ap-promo-banner .h5ap-desc-break {
-                    display: none;
-                }
-            }
-            @media (max-width: 782px) {
-                #h5ap-promo-banner {
-                    margin: 12px 10px 16px 10px !important;
-                    flex-direction: column;
-                    align-items: stretch;
-                }
-                #h5ap-promo-banner .h5ap-brand-ribbon {
-                    width: 100%;
-                    flex-direction: row;
-                    justify-content: flex-start;
-                    padding: 8px 16px;
-                }
-                #h5ap-promo-banner .h5ap-content-zone {
-                    flex-direction: column;
-                    align-items: flex-start;
-                    padding: 14px 16px;
-                }
-            }
-            </style>
-            <?php
-        }
-
-        /* ------------------------------------------------------------------ */
-        /*  Permanent Dismiss Script (AJAX + Animation)                       */
-        /* ------------------------------------------------------------------ */
-
-        public function enqueue_scripts(): void {
-            if ( $this->should_skip() ) { return; }
-            $dismiss_nonce = wp_create_nonce( 'h5ap_dismiss_promo' );
-            $ajax_url      = admin_url( 'admin-ajax.php' );
-            ?>
-            <script id="h5ap-promo-banner-js">
-            (function () {
-                var btn = document.getElementById('h5ap-banner-close');
-                if (!btn) return;
-                btn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    var banner = document.getElementById('h5ap-promo-banner');
-                    if (banner) {
-                        banner.style.transition = 'opacity .25s ease, transform .25s ease';
-                        banner.style.opacity    = '0';
-                        banner.style.transform  = 'translateY(-6px)';
-                        setTimeout(function() { banner.remove(); }, 260);
-                    }
-                    var fd = new FormData();
-                    fd.append('action', 'h5ap_dismiss_promo_banner');
-                    fd.append('nonce',  '<?php echo esc_js( $dismiss_nonce ); ?>');
-                    fetch('<?php echo esc_url( $ajax_url ); ?>', {
-                        method: 'POST',
-                        credentials: 'same-origin',
-                        body: fd
-                    });
-                });
-            })();
-            </script>
-            <?php
+            $base = plugin_dir_url( dirname( __DIR__ ) . '/html5-audio-player.php' );
+            $ver  = defined( 'H5AP_VERSION' ) ? H5AP_VERSION : false;
+            wp_enqueue_style( 'h5ap-promo-banner', $base . 'assets/css/promo-banner.css', [], $ver );
+            wp_enqueue_script( 'h5ap-promo-banner', $base . 'assets/js/promo-banner.js', [], $ver, true );
+            wp_localize_script( 'h5ap-promo-banner', 'h5apPromoBanner', [
+                'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+                'nonce'   => wp_create_nonce( 'h5ap_dismiss_promo' ),
+            ] );
         }
 
         /* ------------------------------------------------------------------ */
@@ -475,6 +225,10 @@ if ( ! class_exists( __NAMESPACE__ . '\H5AP_PromoBanner' ) ) {
 
         public function ajax_dismiss(): void {
             check_ajax_referer( 'h5ap_dismiss_promo', 'nonce' );
+            // The banner is shown only on the plugin's screens, which need edit_posts.
+            if ( ! current_user_can( 'edit_posts' ) ) {
+                wp_send_json_error( null, 403 );
+            }
             update_user_meta( get_current_user_id(), self::DISMISSED_KEY, 1 );
             wp_send_json_success();
         }

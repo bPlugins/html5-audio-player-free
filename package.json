@@ -1,6 +1,6 @@
 {
   "name": "html5-audio-player",
-  "version": "2.10.5",
+  "version": "2.11.0",
   "description": "Best audio player plugin with multiple playlist layouts, playlist shortcode, audio player widget, and 6 plus advanced feature.",
   "main": "src/player.js",
   "scripts": {
@@ -10,7 +10,7 @@
     "lint:css": "wp-scripts lint-style",
     "lint:js": "wp-scripts lint-js",
     "format": "wp-scripts format",
-    "i18n": "node scripts/i18n.js --pot=languages/h5ap.pot --po=languages/h5ap-en_US.po",
+    "i18n": "node scripts/i18n.js --pot=languages/html5-audio-player.pot --po=languages/html5-audio-player-en_US.po",
     "start:css": "NODE_ENV=production npx tailwindcss -o ./src/blocks/audioplayer/Common/output.css --watch",
     "build": "wp-scripts build --webpack-copy-php && (npm run i18n || node -e \"console.log('i18n failed')\") && gulp bundle && gulp zip && node -e \"require('fs').rmSync('bundled', { recursive: true, force: true })\""
   },

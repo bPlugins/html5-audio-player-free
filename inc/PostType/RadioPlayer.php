@@ -2,6 +2,10 @@
 
 namespace H5APPlayer\PostType;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 class RadioPlayer
 {
     protected static $_instance = null;
@@ -21,7 +25,7 @@ class RadioPlayer
 
             // duplicate audio player
             add_filter('post_row_actions', [$this, 'add_duplicate_post_link'], 10, 2);
-            add_action('admin_action_bp_duplicate_post_as_draft', [$this, 'duplicate_post_action']);
+            add_action('admin_action_h5ap_duplicate_post_as_draft', [$this, 'duplicate_post_action']);
 
 
             add_action('use_block_editor_for_post', [$this, 'forceGutenberg'], 10, 2);
@@ -70,17 +74,18 @@ class RadioPlayer
                 'supports' => array('title', 'editor'),
                 'show_in_rest' => true,
                 'show_in_menu' => 'html5-audio-player',
+                // A new radio post starts with the Radio Player block; it is not locked, so other blocks can be used too.
+                // [h5ap_radio_player] only renders the Radio Player block.
                 'template' => [
                     ['h5ap/radio-player']
                 ],
-                'template_lock' => 'all',
             )
         );
 
         h5ap_register_taxonomy('radioplayer-category', $this->post_type, true, 'Category');
         h5ap_register_taxonomy('radioplayer-tags', $this->post_type, false, 'Tag');
 
-        register_post_meta('', 'h5ap_radio_sources', [
+        register_post_meta('radioplayer', 'h5ap_radio_sources', [
             'type'              => 'object',
             'single'            => true,
             'sanitize_callback' => function ($value) {
@@ -145,7 +150,7 @@ class RadioPlayer
     function add_duplicate_post_link($actions, $post)
     {
         if (current_user_can('edit_post', $post->ID) && $post->post_type == $this->post_type) {
-            $actions['duplicate'] = '<a href="' . wp_nonce_url('admin.php?action=bp_duplicate_post_as_draft&post=' . $post->ID, basename(__FILE__), 'duplicate_nonce') . '" title="Duplicate this item" rel="permalink">Duplicate</a>';
+            $actions['duplicate'] = '<a href="' . wp_nonce_url('admin.php?action=h5ap_duplicate_post_as_draft&post=' . $post->ID, basename(__FILE__), 'duplicate_nonce') . '" title="' . esc_attr__('Duplicate this item', 'html5-audio-player') . '" rel="permalink">' . esc_html__('Duplicate', 'html5-audio-player') . '</a>';
         }
         return $actions;
     }
@@ -154,7 +159,7 @@ class RadioPlayer
     function duplicate_post_action()
     {
         global $wpdb;
-        if (! (isset($_GET['post']) || isset($_POST['post'])  || (isset($_REQUEST['action']) && 'bp_duplicate_post_as_draft' == $_REQUEST['action']))) {
+        if (! (isset($_GET['post']) || isset($_POST['post'])  || (isset($_REQUEST['action']) && 'h5ap_duplicate_post_as_draft' == $_REQUEST['action']))) {
             wp_die('No post to duplicate has been supplied!');
         }
 

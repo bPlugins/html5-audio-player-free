@@ -9,7 +9,6 @@ if (!defined('ABSPATH')) {
 class Options
 {
 	const OPTION = 'h5ap_settings';
-	const DEFAULT_RETENTION = 90;
 
 	private static function raw($key)
 	{
@@ -35,15 +34,6 @@ class Options
 	public static function exclude_admins()
 	{
 		return self::flag('analytics_exclude_admins', true);
-	}
-
-	public static function retention_days()
-	{
-		$days = (int) self::raw('analytics_retention');
-		if ($days <= 0) {
-			return self::DEFAULT_RETENTION;
-		}
-		return max(30, min(730, $days));
 	}
 
 	public static function section_title()
@@ -72,8 +62,8 @@ class Options
 					'id'      => 'analytics_enable',
 					'type'    => 'switcher',
 					'title'   => __('Enable Analytics', 'html5-audio-player'),
-					'desc'    => __('Count plays and listening time for every player. No cookies are used and IP addresses are never stored.', 'html5-audio-player'),
-					'default' => true,
+					'desc'    => __('Count plays and listening time for every player. No cookies are used and IP addresses are never stored. Data older than 7 days is removed automatically. Off until you turn it on.', 'html5-audio-player'),
+					'default' => false,
 				),
 				array(
 					'id'         => 'analytics_exclude_admins',
@@ -81,16 +71,6 @@ class Options
 					'title'      => __('Exclude administrators', 'html5-audio-player'),
 					'desc'       => __('Do not count plays from logged-in administrators.', 'html5-audio-player'),
 					'default'    => true,
-					'dependency' => array('analytics_enable', '==', 'true'),
-				),
-				array(
-					'id'         => 'analytics_retention',
-					'type'       => 'number',
-					'title'      => __('Delete old listen records after', 'html5-audio-player'),
-					'desc'       => __('Keeps the database small. Totals, charts and reports are never deleted. Between 30 and 730 days.', 'html5-audio-player'),
-					'unit'       => __('days', 'html5-audio-player'),
-					'default'    => self::DEFAULT_RETENTION,
-					'attributes' => array('min' => 30, 'max' => 730),
 					'dependency' => array('analytics_enable', '==', 'true'),
 				),
 			),

@@ -2,23 +2,36 @@
 
 namespace H5APPlayer\Base;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 class GlobalAction
 {
 
     public function register()
     {
-        add_action('wp_head', [$this, 'css_for_player']);
-        add_action('wp_footer', [$this, 'wp_footer']);
+        // Added through the enqueue API, after EnqueueAssets::publicAssets() enqueues 'h5ap-public' (priority 10).
+        add_action('wp_enqueue_scripts', [$this, 'css_for_player'], 20);
+        add_action('wp_enqueue_scripts', [$this, 'footer_script'], 20);
     }
 
     public function css_for_player()
     {
+        if (!wp_style_is('h5ap-public', 'enqueued')) {
+            return;
+        }
+
         $settings = h5ap_get_settings('h5ap_settings', []);
         $dimention = $settings('dimention', ['unit' => 'px', 'width' => '50']);
         $s_unit = isset($dimention['unit']) ? $dimention['unit'] : 'px';
         $s_width = isset($dimention['width']) ? $dimention['width'] : '50';
-?>
-        <style>
+
+        // Only a number and a CSS unit can reach the style sheet.
+        $s_width = is_numeric($s_width) ? (float) $s_width : 50;
+        $s_unit = in_array($s_unit, ['px', '%', 'em', 'rem', 'vw', 'vh'], true) ? $s_unit : 'px';
+
+        $css = '
             .mejs-container:has(.plyr) {
                 height: auto;
                 background: transparent
@@ -36,47 +49,17 @@ class GlobalAction
             }
 
             .h5ap_single_button {
-                height: <?php echo esc_attr($s_width . $s_unit) ?>;
-            }
-        </style>
-    <?php
+                height: ' . $s_width . $s_unit . ';
+            }';
+
+        wp_add_inline_style('h5ap-public', $css);
     }
 
-    function wp_footer()
+    /**
+     * Old iOS devices (12 and below): show the native controls of audio elements that Plyr did not take over.
+     */
+    public function footer_script()
     {
-    ?>
-        <script>
-            function isOldIOSDevice() {
-                const userAgent = navigator.userAgent || navigator.vendor || window.opera;
-
-                // Check if it's an iOS device
-                const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
-
-                if (!isIOS) return false;
-
-                // Extract iOS version from userAgent
-                const match = userAgent.match(/OS (\d+)_/);
-                if (match && match.length > 1) {
-                    const majorVersion = parseInt(match[1], 10);
-
-                    // Example: Consider iOS 12 and below as old
-                    return majorVersion <= 12;
-                }
-
-                // If version not found, assume not old
-                return false;
-            }
-            if (isOldIOSDevice()) {
-                document.addEventListener('DOMContentLoaded', function() {
-                    setTimeout(() => {
-                        document.querySelectorAll('audio:not(.plyr audio)').forEach(function(audio, index) {
-                            audio.setAttribute('controls', '')
-                        });
-                    }, 3000);
-                });
-            }
-            // ios old devices
-        </script>
-<?php
+        wp_enqueue_script('h5ap-legacy-ios', H5AP_PLUGIN_DIR . 'assets/js/legacy-ios.js', [], H5AP_VERSION, true);
     }
 }

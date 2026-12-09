@@ -13,7 +13,8 @@ foreach (['title', 'subtitle', 'artist', 'statusText'] as $h5ap_text_key) {
     }
 }
 
-extract($attributes);
+// Only the value this file needs is read from the block attributes (copying all saved attributes into variables is not safe).
+$loader = !empty($attributes['loader']);
 
 $uniqueId = wp_unique_id('h5ap-player-');
 $settings = h5ap_get_settings('h5ap_settings');
@@ -28,6 +29,12 @@ if ($lazy_load_attr === 'default') {
 $attributes['lazyLoad'] = $lazy_load;
 
 global $post_id;
+
+// Signatures for Google Drive / SoundCloud links, so the player script can use the audio proxy.
+$h5ap_proxy_sigs = h5ap_collect_proxy_sigs($attributes);
+if (!empty($h5ap_proxy_sigs)) {
+    $attributes['proxySigs'] = $h5ap_proxy_sigs;
+}
 
 $encoded_attributes = esc_attr(wp_json_encode($attributes, JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS));
 $wrapper_attributes = get_block_wrapper_attributes();

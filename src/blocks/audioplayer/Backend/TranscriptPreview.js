@@ -4,10 +4,14 @@ import { transcriptColorVars } from '../../components/Transcript/TranscriptColor
 
 // Editor-only preview. It uses the same markup and classes as render.php so it looks the same as the front end.
 const TranscriptPreview = ({ attributes }) => {
-  const { transcript = [], transcriptSearch, alignment = 'left', width, transcriptRadius = 0 } = attributes;
+  const { transcript = [], transcriptSearch, width, transcriptRadius = 0 } = attributes;
+  const alignment = { start: 'left', end: 'right', 'flex-start': 'left', 'flex-end': 'right' }[attributes.alignment] || attributes.alignment || 'left';
+
+  // The editor wrapper is a flex row, so the box is pushed to the player's side with auto margins.
+  const side = alignment === 'right' ? { marginLeft: 'auto', marginRight: 0 } : alignment === 'center' ? { marginLeft: 'auto', marginRight: 'auto' } : {};
 
   return (
-    <details className={`h5ap-transcript h5ap-transcript--${alignment}`} open style={{ width: typeof width === 'string' ? width : undefined, '--h5ap-tr-radius': `${transcriptRadius}px`, ...transcriptColorVars(attributes) }}>
+    <details className={`h5ap-transcript h5ap-transcript--${alignment}`} open style={{ ...side, width: typeof width === 'string' ? width : undefined, '--h5ap-tr-radius': `${transcriptRadius}px`, ...transcriptColorVars(attributes) }}>
       <summary className="h5ap-transcript__summary">{__('Transcript', 'html5-audio-player')}</summary>
       {transcriptSearch !== false && (
         <div className="h5ap-transcript__search">

@@ -3,7 +3,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { Modal, Notice, Spinner } from '@wordpress/components';
 import { getOverview, purgeData } from './api';
 import { formatDuration, formatNumber } from './format';
-import { average, clock, finish, lock, play, shield, trash } from './icons';
+import { clock, play, shield, trash } from './icons';
 import BrandBar from './components/BrandBar';
 import Overview from './components/Overview';
 import TracksTable from './components/TracksTable';
@@ -15,18 +15,10 @@ const OPEN_RANGES = [
 	{ key: '7d', label: __('7 days', 'html5-audio-player') },
 ];
 
-const LOCKED_RANGES = [
-	__('30 days', 'html5-audio-player'),
-	__('90 days', 'html5-audio-player'),
-	__('Custom', 'html5-audio-player'),
-];
-
-// The four numbers at the top of the overview panel.
+// The numbers at the top of the overview panel.
 const overviewStats = (cards) => [
 	{ metric: 'plays', icon: play, label: __('Total Plays', 'html5-audio-player'), value: formatNumber(cards.plays), note: __('Listened for at least 3 seconds', 'html5-audio-player') },
 	{ metric: 'seconds', icon: clock, label: __('Listening Time', 'html5-audio-player'), value: formatDuration(cards.seconds), note: __('Total time spent listening', 'html5-audio-player') },
-	{ icon: average, label: __('Avg. Listen Time', 'html5-audio-player'), locked: true, sample: '2m 14s' },
-	{ icon: finish, label: __('Completion Rate', 'html5-audio-player'), locked: true, sample: '64%' },
 ];
 
 export default function App({ settings }) {
@@ -67,7 +59,7 @@ export default function App({ settings }) {
 
 	return (
 		<div className="h5ap-an">
-			<BrandBar name={name} version={version} isPro={false} upgradeUrl={upgradeUrl} />
+			<BrandBar name={name} version={version} upgradeUrl={upgradeUrl} />
 
 			<main className="h5ap-an-main">
 				<section className="h5ap-an-hero h5ap-an-header">
@@ -103,11 +95,6 @@ export default function App({ settings }) {
 							{OPEN_RANGES.map((r) => (
 								<button key={r.key} type="button" aria-pressed={rangeKey === r.key} className={rangeKey === r.key ? 'is-active' : ''} onClick={() => setRangeKey(r.key)}>{r.label}</button>
 							))}
-							{LOCKED_RANGES.map((label) => (
-								<a key={label} className="is-locked" href={upgradeUrl} target="_blank" rel="noopener noreferrer" title={__('Available in Pro', 'html5-audio-player')}>
-									{lock}{label}
-								</a>
-							))}
 						</div>
 					</div>
 				</section>
@@ -131,7 +118,7 @@ export default function App({ settings }) {
 
 				{installed && overview && (
 					<div className="h5ap-an-stack">
-						<Broken count={overview.broken} upgradeUrl={upgradeUrl} />
+						<Broken count={overview.broken} />
 						<Overview stats={overviewStats(overview.cards)} series={overview.series} upgradeUrl={upgradeUrl} />
 						<TracksTable upgradeUrl={upgradeUrl} refreshKey={refreshKey} rangeKey={rangeKey} />
 					</div>

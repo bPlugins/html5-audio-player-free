@@ -25,8 +25,8 @@ class Ajax
         add_action('wp_ajax_nopriv_h5ap_soundcloud_stream', [$this, 'soundcloudStream']);
 
         // Podcast RSS feed parsing
+        // Editor preview only (the front end reads feeds on the server), so it is not open to visitors.
         add_action('wp_ajax_h5ap_parse_podcast_feed', [$this, 'parsePodcastFeed']);
-        add_action('wp_ajax_nopriv_h5ap_parse_podcast_feed', [$this, 'parsePodcastFeed']);
     }
 
     public function getStreamData()  {
@@ -53,23 +53,53 @@ class Ajax
         }
 
         $settings = get_option('h5ap_settings', []);
-        $allowed_domains = isset($settings['white_listed_stream_url']) ? $settings['white_listed_stream_url'] : [];
-        $allowed_domains = array_map(function($item){
-            return $item['url'];
-        }, $allowed_domains);
+        $allowed_list = is_array($settings) && isset($settings['white_listed_stream_url']) && is_array($settings['white_listed_stream_url']) ? $settings['white_listed_stream_url'] : [];
+        $allowed_domains = [];
+        foreach ($allowed_list as $item) {
+            if (is_array($item) && isset($item['url']) && is_string($item['url'])) {
+                $allowed_domains[] = $item['url'];
+            }
+        }
 
         if(!\H5APPlayer\Helper\Functions::isDomainAllowed($streamUrl, $allowed_domains)){
             wp_send_json_error('Domain not allowed');
         }
 
+        // The same stream is asked for by every visitor every 20 seconds: answer from a short cache.
+        $cache_key = 'h5ap_stream_' . md5($streamUrl);
+        $cached = get_transient($cache_key);
+        if (is_array($cached)) {
+            wp_send_json_success($cached);
+        }
+
+        // Each visitor can start a limited number of stream lookups per minute.
+        if (!self::streamLookupAllowed()) {
+            wp_send_json_error('Too many requests', 429);
+        }
+
         $stream = new Stream();
-        $streamData = $stream->getStreamData($streamUrl);
+        $streamData = $stream->getStreamData($streamUrl, $allowed_domains);
+        set_transient($cache_key, $streamData, 15);
 
         if ($streamData) {
             wp_send_json_success($streamData);
         }
 
         wp_send_json_success($streamUrl);
+    }
+
+    /**
+     * A simple per-visitor limit for the public stream lookup (30 a minute is more than any page needs).
+     */
+    private static function streamLookupAllowed() {
+        $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
+        $key = 'h5ap_stream_rl_' . md5($ip . wp_salt('nonce'));
+        $count = (int) get_transient($key);
+        if ($count >= 30) {
+            return false;
+        }
+        set_transient($key, $count + 1, MINUTE_IN_SECONDS);
+        return true;
     }
 
     public function saveUninstallOption() {
@@ -118,8 +148,8 @@ class Ajax
             return true;
         }
         // Allow Google Drive CDN / User Content domains (e.g. *.googleusercontent.com)
-        // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Host validation allowlist for Google Drive stream proxy, not offloaded plugin assets.
-        $gdrive_host = 'google' . 'user' . 'content' . '.com';
+        // Host allowlist for the Google Drive stream proxy (where Google redirects the file), not plugin assets.
+        $gdrive_host = 'googleusercontent.com'; // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- a host name compared against, nothing is loaded from it.
         if ($host === $gdrive_host || substr($host, -(strlen($gdrive_host) + 1)) === '.' . $gdrive_host) {
             return true;
         }
@@ -182,6 +212,12 @@ class Ajax
             exit;
         }
 
+        // Only audio the plugin printed on a page (signed URL) or an editor's preview can be streamed.
+        if (!h5ap_proxy_request_allowed($url)) {
+            status_header(403);
+            exit('Invalid or missing signature.');
+        }
+
         // Close session once before the loop to prevent session locking (which blocks subsequent requests)
         if (session_id()) {
             session_write_close();
@@ -191,6 +227,8 @@ class Ajax
         $max_redirects = 5;
         $redirect_count = 0;
 
+        // cURL is used on purpose: the audio has to be passed on to the visitor while it downloads (with the Range
+        // header for seeking), which the WordPress HTTP API cannot do. Only Google hosts are allowed (checked below).
         // phpcs:disable WordPress.WP.AlternativeFunctions
         while ($redirect_count < $max_redirects) {
             $parsed = wp_parse_url($current_url);
@@ -226,7 +264,10 @@ class Ajax
             curl_setopt($ch, CURLOPT_HEADER, false);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, false);
             curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false); // Handle manually!
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+            // Same CA bundle WordPress uses for its own HTTPS requests, so verification works on hosts without one.
+            curl_setopt($ch, CURLOPT_CAINFO, ABSPATH . WPINC . '/certificates/ca-bundle.crt');
 
             $status_code = 200;
             $redirect_url = '';
@@ -308,8 +349,11 @@ class Ajax
                 
                 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                 echo $data;
+                // Flush the output buffer first (only if there is one), then the server.
+                if (ob_get_level() > 0) {
+                    ob_flush();
+                }
                 flush();
-                ob_flush(); // Ensure output buffers are also flushed
                 
                 // If the browser closed the connection, abort the cURL download immediately
                 if (connection_aborted()) {
@@ -327,7 +371,9 @@ class Ajax
             
             $curl_error = curl_errno($ch);
             $curl_error_msg = curl_error($ch);
-            curl_close($ch);
+            if (PHP_VERSION_ID < 80000) {
+                curl_close($ch); // No-op since PHP 8.0 and deprecated in PHP 8.5.
+            }
 
             // If it is a redirect, follow manually
             if ($status_code >= 300 && $status_code < 400 && !empty($redirect_url)) {
@@ -386,7 +432,7 @@ class Ajax
         // Restrict proxy to soundcloud domains only for security
         $parsed = wp_parse_url($url);
         $host   = isset($parsed['host']) ? strtolower($parsed['host']) : '';
-        if (strpos($host, 'soundcloud.com') === false) {
+        if ($host !== 'soundcloud.com' && substr($host, -strlen('.soundcloud.com')) !== '.soundcloud.com') {
             status_header(403);
             exit('Only soundcloud.com URLs are allowed.');
         }
@@ -396,6 +442,11 @@ class Ajax
             header('Access-Control-Allow-Origin: *');
             header('Access-Control-Allow-Methods: GET, OPTIONS');
             exit;
+        }
+
+        if (!h5ap_proxy_request_allowed($url)) {
+            status_header(403);
+            exit('Invalid or missing signature.');
         }
 
         // Close session if open to prevent blocking other concurrent requests
@@ -408,7 +459,7 @@ class Ajax
         $client_id = h5ap_get_soundcloud_client_id();
 
         if (empty($prog_url)) {
-            $resolve_url = 'https://api-v2.soundcloud.com/resolve?url=' . urlencode($url) . '&client_id=' . $client_id;
+            $resolve_url = 'https://api-v2.soundcloud.com/resolve?url=' . rawurlencode($url) . '&client_id=' . $client_id;
             $response = wp_safe_remote_get($resolve_url, [
                 'timeout'    => 15,
                 'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36',
@@ -418,7 +469,7 @@ class Ajax
             if ($response_code === 401 || $response_code === 403) {
                 delete_transient('h5ap_soundcloud_client_id');
                 $client_id = h5ap_get_soundcloud_client_id();
-                $resolve_url = 'https://api-v2.soundcloud.com/resolve?url=' . urlencode($url) . '&client_id=' . $client_id;
+                $resolve_url = 'https://api-v2.soundcloud.com/resolve?url=' . rawurlencode($url) . '&client_id=' . $client_id;
                 $response = wp_safe_remote_get($resolve_url, [
                     'timeout'    => 15,
                     'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36',
@@ -485,14 +536,17 @@ class Ajax
 
     public function parsePodcastFeed()
     {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public endpoint for fetching podcast feed.
+        check_ajax_referer('h5ap_parse_podcast_feed', 'nonce');
+        if (!current_user_can('edit_posts')) {
+            wp_send_json_error('You are not allowed to do this.', 403);
+        }
+
         $url = isset($_POST['url']) ? esc_url_raw(wp_unslash($_POST['url'])) : '';
-        if (empty($url)) {
+        if (empty($url) || !wp_http_validate_url($url)) {
             wp_send_json_error('URL is empty');
         }
 
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public endpoint for fetching podcast feed.
-        $limit = isset($_POST['limit']) ? intval($_POST['limit']) : 0;
+        $limit = isset($_POST['limit']) ? max(0, intval($_POST['limit'])) : 0;
 
         $tracks = Podcast::parse_feed($url, $limit);
 

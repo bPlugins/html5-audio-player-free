@@ -1,14 +1,15 @@
 <?php
 /*
- * Plugin Name: HTML5 Audio Player - The Ultimate No-Code Podcast, MP3 & Audio Player
+ * Plugin Name: HTML5 Audio Player - Podcast & MP3 Player
  * Plugin URI:  https://bplugins.com/products/html5-audio-player/
  * Description: You can easily integrate html5 audio player in your WordPress website using this plugin.
- * Version: 2.10.5
+ * Version: 2.11.0
  * Requires at least: 6.5
  * Requires PHP: 7.1
  * Author: bPlugins
- * Author URI: http://bPlugins.com
+ * Author URI: https://bplugins.com
  * License: GPLv2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: html5-audio-player
  */
 
@@ -20,7 +21,12 @@ if (function_exists('h5ap_fs')) {
 	h5ap_fs()->set_basename(true, __FILE__);
 } else {
 	define('H5AP_PLUGIN_DIR', plugin_dir_url(__FILE__));
-	define('H5AP_VERSION', isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] === 'dev.local' ? time() : '2.10.5');
+	define('H5AP_VERSION', '2.11.0');
+
+	// The analytics cleanup is scheduled again on the next load after reactivation.
+	register_deactivation_hook(__FILE__, function () {
+		wp_clear_scheduled_hook('h5ap_analytics_daily');
+	});
 
 	if (file_exists(dirname(__FILE__) . '/vendor/autoload.php')) {
 		require_once(dirname(__FILE__) . '/vendor/autoload.php');
@@ -53,12 +59,14 @@ if (function_exists('h5ap_fs')) {
 					'has_premium_version' => true,
 					'has_addons'          => false,
 					'has_paid_plans'      => true,
-					'has_affiliation'     => 'selected',
+					'has_affiliation'     => false,
 					'menu'                => array(
 						'slug'           => 'html5-audio-player',
 						'support'        => false,
 						'contact'        => false,
 						'affiliation'      => false,
+						// Freemius's own pricing page loads remote scripts; the Help & Demos page has the pricing table.
+						'pricing'        => false,
 					),
 				));
 			}
@@ -106,7 +114,7 @@ if (function_exists('h5ap_fs')) {
 
 	function h5ap_add_help_demo_link( $links ) {
 
-		$help_link = '<a href="' . admin_url( 'admin.php?page=html5-audio-player-help-demo' ) . '" style="color:#FF7A00;font-weight:bold;">Help & Demos</a>';
+		$help_link = '<a href="' . esc_url( admin_url( 'admin.php?page=html5-audio-player-help-demo' ) ) . '">' . esc_html__( 'Help & Demos', 'html5-audio-player' ) . '</a>';
 
 		$links[] = $help_link;
 

@@ -13,22 +13,24 @@ function bundle() {
     .src([
       "**/*",
       "!node_modules/**",
-      "!src/**",
       "!scripts/**",
       "!zip/**",
       "!composer.lock",
       "!bundled/**",
       "!gulpfile.js",
-      "!package.json",
       "!package-lock.json",
-      "!tailwind.config.js",
-      "!webpack.config.js",
       "!.gitignore",
       "!**/*.map",
       "!.eslintrc.js",
       "!pnpm-lock.yaml",
       "!readme.md",
       "!todo.txt",
+      // The source code is on GitHub (linked in readme.txt), so it is not shipped in the zip.
+      "!src/**",
+      "!package.json",
+      "!webpack.config.js",
+      "!babel.config.js",
+      "!tailwind.config.js",
     ])
     .pipe(gulp.dest("bundled/html5-audio-player"));
 }

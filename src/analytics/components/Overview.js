@@ -1,7 +1,6 @@
 import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { formatDate, formatDuration, formatNumber } from '../format';
-import { lock } from '../icons';
 import Segment from './Segment';
 import TrendChart from './TrendChart';
 
@@ -17,19 +16,10 @@ const StatBody = ({ stat, upgradeUrl }) => (
 			<span className="h5ap-an-stat__icon">{stat.icon}</span>
 			{stat.label}
 		</span>
-		{stat.locked ? (
-			<>
-				<strong className="h5ap-an-stat__value is-blurred" aria-hidden="true">{stat.sample}</strong>
-				<a className="h5ap-an-unlock" href={upgradeUrl} target="_blank" rel="noopener noreferrer">{lock}{__('Available in Pro', 'html5-audio-player')}</a>
-			</>
-		) : (
-			<>
-				<strong className="h5ap-an-stat__value">{stat.value}</strong>
-				<span className="h5ap-an-stat__foot">
-					<span className="h5ap-an-stat__note">{stat.note}</span>
-				</span>
-			</>
-		)}
+		<strong className="h5ap-an-stat__value">{stat.value}</strong>
+		<span className="h5ap-an-stat__foot">
+			<span className="h5ap-an-stat__note">{stat.note}</span>
+		</span>
 	</>
 );
 
@@ -38,7 +28,7 @@ const StatBody = ({ stat, upgradeUrl }) => (
  * The tabs above the chart pick what it shows; clicking a number does the same.
  */
 export default function Overview({ stats, series, upgradeUrl }) {
-	const chartable = stats.filter((s) => s.metric && !s.locked && METRICS[s.metric]);
+	const chartable = stats.filter((s) => s.metric && METRICS[s.metric]);
 	const [metric, setMetric] = useState('plays');
 	const def = METRICS[metric];
 	const points = series.map((p) => ({ date: p.date, value: def.value(p) }));
@@ -50,7 +40,7 @@ export default function Overview({ stats, series, upgradeUrl }) {
 				{stats.map((stat) => {
 					if (!chartable.includes(stat)) {
 						return (
-							<div key={stat.label} className={`h5ap-an-stat${stat.locked ? ' is-locked' : ''}`}>
+							<div key={stat.label} className="h5ap-an-stat">
 								<StatBody stat={stat} upgradeUrl={upgradeUrl} />
 							</div>
 						);

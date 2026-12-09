@@ -9,7 +9,6 @@ if (!defined('ABSPATH')) {
 class Stats
 {
 	const DAYS = 7;
-	const TRACKS = 5;
 	const BROKEN_MIN_VISITORS = 3;
 
 	// Free offers Today and the last 7 days.
@@ -74,13 +73,11 @@ class Stats
 			WHERE d.date BETWEEN %s AND %s AND d.metric IN ('play', 'seconds')
 			GROUP BY t.id, t.title, t.source, t.type
 			HAVING plays > 0 OR seconds > 0
-			ORDER BY plays DESC, seconds DESC
-			LIMIT %d",
+			ORDER BY plays DESC, seconds DESC",
 			$daily,
 			$tracks,
 			$range['from'],
-			$range['to'],
-			self::TRACKS
+			$range['to']
 		));
 
 		$items = [];
@@ -95,7 +92,7 @@ class Stats
 			];
 		}
 
-		return ['items' => $items, 'total' => count($items), 'page' => 1, 'per_page' => self::TRACKS];
+		return ['items' => $items, 'total' => count($items), 'page' => 1, 'per_page' => count($items)];
 	}
 
 	public static function broken_count()

@@ -11,7 +11,7 @@
         "Media Player",
         "Audio Player"
     ],
-    "textdomain": "h5ap",
+    "textdomain": "html5-audio-player",
     "attributes": {
         "uniqueId": {
             "type": "string",
@@ -24,26 +24,26 @@
         "height": {
             "type": "string",
             "default": "auto"
-        },
-        "showTranscript": {
-          "type": "boolean",
-          "default": false
-        },
-        "transcriptSearch": {
-          "type": "boolean",
-          "default": true
-        },
-        "transcriptOpen": {
-          "type": "boolean",
-          "default": true
-        },
-        "transcriptRadius": {
-          "type": "number",
-          "default": 0
+        },
+        "showTranscript": {
+            "type": "boolean",
+            "default": false
+        },
+        "transcriptSearch": {
+            "type": "boolean",
+            "default": true
+        },
+        "transcriptOpen": {
+            "type": "boolean",
+            "default": true
+        },
+        "transcriptRadius": {
+            "type": "number",
+            "default": 0
         },
         "transcriptColors": {
-          "type": "object",
-          "default": {}
+            "type": "object",
+            "default": {}
         },
         "audios": {
             "type": "array",
@@ -61,7 +61,7 @@
         },
         "alignment": {
             "type": "string",
-            "default": "left"
+            "default": "center"
         },
         "skin": {
             "type": "string",
@@ -106,49 +106,9 @@
             "type": "boolean",
             "default": true
         },
-        "podcastSearch": {
-            "type": "boolean",
-            "default": false
-        },
-        "podcastLoadMore": {
-            "type": "boolean",
-            "default": false
-        },
         "podcastLimit": {
             "type": "number",
             "default": 0
-        },
-        "podcastFilter": {
-            "type": "boolean",
-            "default": false
-        },
-        "podcastPaginationType": {
-            "type": "string",
-            "default": "load_more"
-        },
-        "podcastPerPage": {
-            "type": "number",
-            "default": 5
-        },
-        "hideDownload": {
-            "type": "boolean",
-            "default": false
-        },
-        "shuffle": {
-            "type": "boolean",
-            "default": false
-        },
-        "episodeSkip": {
-            "type": "boolean",
-            "default": false
-        },
-        "skipTime": {
-            "type": "number",
-            "default": 15
-        },
-        "enableSpeed": {
-            "type": "boolean",
-            "default": false
         },
         "enableSubscribe": {
             "type": "boolean",
@@ -195,7 +155,6 @@
     "editorStyle": [
         "file:./index.css",
         "bplugins-plyrio",
-        "file:./style-view.css",
         "file:./view.css"
     ],
     "editorScript": [
@@ -215,7 +174,6 @@
     ],
     "style": [
         "file:./view.css",
-        "file:./style-view.css",
         "bplugins-plyrio"
     ],
     "render": "file:./render.php"

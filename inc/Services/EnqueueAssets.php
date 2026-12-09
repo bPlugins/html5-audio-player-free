@@ -2,6 +2,10 @@
 
 namespace H5APPlayer\Services;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 use H5APPlayer\Helper\LocalizeScript;
 use H5APPlayer\Helper\Functions;
 
@@ -35,31 +39,31 @@ class EnqueueAssets
      */
     public function publicAssets() {
         wp_enqueue_style('h5ap-public', H5AP_PLUGIN_DIR . 'assets/css/style.css', array(), H5AP_VERSION);
-        wp_register_script('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/js/plyr-v3.7.2.js', array('jquery'), H5AP_VERSION, false);
+        wp_register_script('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/js/plyr.min.js', array('jquery'), H5AP_VERSION, false);
 
         wp_register_script('h5ap-all', H5AP_PLUGIN_DIR . 'build/h5ap-all.js', array(), H5AP_VERSION, true);
 
         // Transcript script/style: registered here, enqueued only when a transcript is shown.
         \H5APPlayer\Helper\Transcript::register_assets();
 
-        wp_enqueue_style('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/css/plyr-v3.7.2.css', array(), H5AP_VERSION, 'all');
+        wp_enqueue_style('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/css/plyr.css', array(), H5AP_VERSION, 'all');
 
         $h5ap_settings = [
             'speed' => explode(',', Functions::getSetting('speed', '0.5, 1, 1.5, 2.0, 2.5')),
             'multipleAudio' => (bool) Functions::getSetting('multipleAudio', false),
             'lazyLoad' => (bool) Functions::getSetting('h5ap_lazy_load', false),
-            'plyrio_js' => H5AP_PLUGIN_DIR . 'assets/js/plyr-v3.7.2.js',
-            'plyrio_css' => H5AP_PLUGIN_DIR . 'assets/css/plyr-v3.7.2.css',
+            'plyrio_js' => H5AP_PLUGIN_DIR . 'assets/js/plyr.min.js',
+            'plyrio_css' => H5AP_PLUGIN_DIR . 'assets/css/plyr.css',
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'options' => [
                 'controls' => Functions::getSetting('h5ap_controls', []),
                 'preload' => Functions::getSetting('h5ap_preload', 'metadata'),
-                'seekTime' => (int) Functions::getSetting('h5ap_seektime', 10),
+                'seekTime' => 10,
                 'loop' => ['active' => Functions::getSetting('h5ap_repeat', false) === '1'],
             ]
         ];
 
-        $h5ap_settings = array_merge($h5ap_settings, $this->plyrAssetUrls());
+        $h5ap_settings = array_merge($h5ap_settings, self::plyrAssetUrls());
 
         wp_localize_script('h5ap-all', 'h5apPlayer', $h5ap_settings);
         wp_localize_script('h5ap-all', 'h5apAll', $h5ap_settings);
@@ -69,7 +73,7 @@ class EnqueueAssets
 
         // Plyr takes its icons and blank video from the plugin, not from cdn.plyr.io. The icons stay in the page (not
         // referenced from the file), as before, because the player skins point at them with #plyr-play and so on.
-        wp_add_inline_script('bplugins-plyrio', '(function(){var c=window.h5apPlayer||{},p=window.Plyr;if(!p||!p.defaults){return;}if(c.plyrBlankVideo){p.defaults.blankVideo=c.plyrBlankVideo;}if(!c.plyrIconUrl){return;}p.defaults.loadSprite=false;var load=function(){if(!document.getElementById("sprite-plyr")){p.loadSprite(c.plyrIconUrl,"sprite-plyr");}};if(document.body){load();}else{document.addEventListener("DOMContentLoaded",load);}})();');
+        wp_add_inline_script('bplugins-plyrio', self::plyrDefaultsScript('h5apPlayer'));
 
         if ( Functions::getSetting('h5ap_loading_spinner', true, true) ) {
             $this->loadingSpinner();
@@ -81,7 +85,16 @@ class EnqueueAssets
      * plugin, so visitors' browsers make no request to an outside server (GDPR, and WordPress.org does not allow
      * files loaded from a third-party CDN). The filters let a site point them somewhere else.
      */
-    protected function plyrAssetUrls() {
+    /**
+     * Inline script that makes Plyr use the plugin's icons and blank video. $object is the name of the
+     * localized JS object that holds plyrIconUrl and plyrBlankVideo (see plyrAssetUrls()).
+     */
+    public static function plyrDefaultsScript($object) {
+        // The URLs are also written into the script itself, because the block editor's iframe gets the inline script but not the localized object.
+        return '(function(){var c=window.' . $object . '||' . wp_json_encode(self::plyrAssetUrls()) . ',p=window.Plyr;if(!p||!p.defaults){return;}if(c.plyrBlankVideo){p.defaults.blankVideo=c.plyrBlankVideo;}if(!c.plyrIconUrl){return;}p.defaults.loadSprite=false;var load=function(){if(!document.getElementById("sprite-plyr")){p.loadSprite(c.plyrIconUrl,"sprite-plyr");}};if(document.body){load();}else{document.addEventListener("DOMContentLoaded",load);}})();';
+    }
+
+    public static function plyrAssetUrls() {
         $base = H5AP_PLUGIN_DIR . 'assets/plyr/';
         $urls = [
             'plyrIconUrl'    => apply_filters('h5ap_plyr_icon_url', $base . 'plyr.svg'),
@@ -144,25 +157,34 @@ class EnqueueAssets
 
         // Enqueue custom sidebar navigation menu styles globally in admin
         $menu_css_path = dirname(dirname(__DIR__)) . '/assets/css/admin-menu.css';
-        $menu_css_version = file_exists($menu_css_path) ? filemtime($menu_css_path) . '-' . time() : H5AP_VERSION;
+        $menu_css_version = H5AP_VERSION;
         wp_enqueue_style('h5ap-admin-menu', H5AP_PLUGIN_DIR . 'assets/css/admin-menu.css', array(), $menu_css_version);
 
         // Menu colour theme on top of admin-menu.css. Return false from this filter (or delete the file) to get the previous look back.
         $menu_theme_path = dirname(dirname(__DIR__)) . '/assets/css/admin-menu-theme.css';
         if (apply_filters('h5ap_admin_menu_theme', true) && file_exists($menu_theme_path)) {
-            wp_enqueue_style('h5ap-admin-menu-theme', H5AP_PLUGIN_DIR . 'assets/css/admin-menu-theme.css', array('h5ap-admin-menu'), filemtime($menu_theme_path));
+            wp_enqueue_style('h5ap-admin-menu-theme', H5AP_PLUGIN_DIR . 'assets/css/admin-menu-theme.css', array('h5ap-admin-menu'), H5AP_VERSION);
         }
 
-        if (strpos($screen, 'html5-audio-player') !== false || (isset($current_screen->post_type) && ($current_screen->post_type === 'audioplayer' || $current_screen->post_type === 'radioplayer')) || $screen === 'plugins.php') {
+        if (strpos($screen, 'html5-audio-player') !== false || (isset($current_screen->post_type) && ($current_screen->post_type === 'audioplayer' || $current_screen->post_type === 'radioplayer'))) {
             wp_enqueue_style('h5ap-admin', H5AP_PLUGIN_DIR . 'assets/css/style.css', array(), H5AP_VERSION);
+            wp_enqueue_style('h5ap-metabox-fields', H5AP_PLUGIN_DIR . 'assets/css/metabox-fields.css', array('h5ap-admin'), H5AP_VERSION);
+            wp_enqueue_script('h5ap-autoplay-mute', H5AP_PLUGIN_DIR . 'assets/js/autoplay-mute.js', array('jquery'), H5AP_VERSION, true);
             
             // player assets for preview and sticky player logic
-            wp_enqueue_style('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/css/plyr-v3.7.2.css', array(), H5AP_VERSION);
+            wp_enqueue_style('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/css/plyr.css', array(), H5AP_VERSION);
             wp_enqueue_style('h5ap-player', H5AP_PLUGIN_DIR . 'build/player.css', array(), H5AP_VERSION);
 
             wp_enqueue_script('h5ap-admin',  H5AP_PLUGIN_DIR . 'build/admin.js', array('jquery'), H5AP_VERSION, true);
-            wp_enqueue_script('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/js/plyr-v3.7.2.js', array('jquery'), H5AP_VERSION, false);
+            wp_enqueue_script('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/js/plyr.min.js', array('jquery'), H5AP_VERSION, false);
             wp_enqueue_script('h5ap-player', H5AP_PLUGIN_DIR . 'build/player.js', array('jquery', 'bplugins-plyrio'), H5AP_VERSION, true);
+
+            // Here too, Plyr takes its icons and blank video from the plugin, not from cdn.plyr.io (once, if the block editor has not done it).
+            $plyr_data = wp_scripts()->get_data('bplugins-plyrio', 'data');
+            if (!is_string($plyr_data) || strpos($plyr_data, 'h5apPlyrAssets') === false) {
+                wp_localize_script('bplugins-plyrio', 'h5apPlyrAssets', self::plyrAssetUrls());
+                wp_add_inline_script('bplugins-plyrio', self::plyrDefaultsScript('h5apPlyrAssets'));
+            }
 
             wp_localize_script('h5ap-admin', 'h5apAdmin', array(
                 'ajaxUrl' => admin_url('admin-ajax.php'),
@@ -172,8 +194,8 @@ class EnqueueAssets
                     'tooBig'   => __('This file is larger than 2 MB. Please choose a smaller SRT or VTT file.', 'html5-audio-player'),
                     'imported' => __('Imported. Click Update to save.', 'html5-audio-player'),
                     'proUrl'   => \H5APPlayer\Helper\Transcript::pro_url(),
-                    'aiLocked' => __('Generate with AI', 'html5-audio-player'),
-                    'aiLockedHelp' => __('Write the transcript from the audio automatically. Available in Pro.', 'html5-audio-player'),
+                    'aiNote'     => __('Writing the transcript from the audio with AI is available in the Pro version.', 'html5-audio-player'),
+                    'aiNoteLink' => __('Learn more', 'html5-audio-player'),
                 ),
             ));
 
@@ -203,8 +225,8 @@ class EnqueueAssets
             $plugin_path = dirname(dirname(__DIR__));
             $chip_css = $plugin_path . '/assets/css/shortcode-chip.css';
             $chip_js = $plugin_path . '/assets/js/shortcode-chip.js';
-            wp_enqueue_style('h5ap-shortcode-chip', H5AP_PLUGIN_DIR . 'assets/css/shortcode-chip.css', array(), file_exists($chip_css) ? filemtime($chip_css) : H5AP_VERSION);
-            wp_enqueue_script('h5ap-shortcode-chip', H5AP_PLUGIN_DIR . 'assets/js/shortcode-chip.js', array(), file_exists($chip_js) ? filemtime($chip_js) : H5AP_VERSION, true);
+            wp_enqueue_style('h5ap-shortcode-chip', H5AP_PLUGIN_DIR . 'assets/css/shortcode-chip.css', array(), H5AP_VERSION);
+            wp_enqueue_script('h5ap-shortcode-chip', H5AP_PLUGIN_DIR . 'assets/js/shortcode-chip.js', array(), H5AP_VERSION, true);
         }
 
         $settings = get_option('h5ap_settings', []);

@@ -1,7 +1,8 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { createInterpolateElement } from '@wordpress/element';
 import { PanelBody, ToggleControl, PanelRow, __experimentalUnitControl as UnitControl } from '@wordpress/components';
-import { Notice } from '../../../../../bpl-tools/Components';
+import '../../../../../bpl-tools/Components/style.scss';
+import Notice from '../../../../../bpl-tools/Components/Notice';
 import NewBadge from '../NewBadge/NewBadge.js';
 import LabelWithHelp from '../LabelWithHelp/LabelWithHelp.js';
 import TranscriptColors from './TranscriptColors.js';
@@ -11,8 +12,8 @@ const countTracks = (audios) => (Array.isArray(audios) ? audios : []).filter((tr
 /**
  * Playlist blocks: the "Transcript" panel (Content tab). The text itself is added per track, in Tracks.
  */
-const PlaylistTranscriptPanel = ({ attributes, setAttributes, isPremium }) => {
-  const { audios = [], showTranscript, transcriptSearch, transcriptOpen, transcriptDownload } = attributes;
+const PlaylistTranscriptPanel = ({ attributes, setAttributes }) => {
+  const { audios = [], showTranscript, transcriptSearch, transcriptOpen } = attributes;
   const withText = countTracks(audios);
   const total = Array.isArray(audios) ? audios.length : 0;
 
@@ -55,25 +56,15 @@ const PlaylistTranscriptPanel = ({ attributes, setAttributes, isPremium }) => {
             checked={transcriptOpen !== false}
             onChange={(value) => setAttributes({ transcriptOpen: value })}
           />
-          {isPremium && (
-            <ToggleControl
-              __nextHasNoMarginBottom
-              label={<LabelWithHelp label={__('Download button', 'html5-audio-player')} help={__('Let visitors download the transcript as .vtt or .txt.', 'html5-audio-player')} />}
-              checked={!!transcriptDownload}
-              onChange={(value) => setAttributes({ transcriptDownload: value })}
-            />
-          )}
         </div>
       </div>
 
-      {!isPremium && (
-        <Notice status='premium' isIcon={true} className="h5ap-transcript-panel__pro">
+      <Notice status='premium' isIcon={true} className="h5ap-transcript-panel__pro">
           {createInterpolateElement(
             __('Features like <ai>AI Transcript Generator</ai> and <dl>Transcript Download (.vtt / .txt)</dl> are available in the Pro version.', 'html5-audio-player'),
             { ai: <strong className="h5ap-transcript-panel__highlight" />, dl: <strong /> }
           )}
-        </Notice>
-      )}
+      </Notice>
     </PanelBody>
   );
 };

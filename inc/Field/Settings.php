@@ -2,6 +2,10 @@
 
 namespace H5APPlayer\Field;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 use H5APPlayer\Helper\Functions;
 
 class Settings
@@ -21,8 +25,8 @@ class Settings
     }
 
     \CSF::createOptions($this->prefix, array(
-      'framework_title' => 'Html5 Audio Player Settings',
-      'menu_title' => 'Settings',
+      'framework_title' => \__('Html5 Audio Player Settings', 'html5-audio-player'),
+      'menu_title' => \__('Settings', 'html5-audio-player'),
       'menu_slug'  => 'html5-audio-player-settings',
       'menu_parent' => 'html5-audio-player',
       'menu_type' => 'submenu',
@@ -38,21 +42,21 @@ class Settings
   public function performance_settings()
   {
     \CSF::createSection($this->prefix, array(
-      'title' => 'Performance',
+      'title' => \__('Performance', 'html5-audio-player'),
       'fields' => array(
         array(
           'id'      => 'h5ap_lazy_load',
           'type'    => 'switcher',
-          'title'   => 'Enable Lazy Load',
+          'title'   => \__('Enable Lazy Load', 'html5-audio-player'),
           'default' => false,
-          'desc'    => 'Enable this to only initialize and load the player and its resources when it enters the viewport.'
+          'desc'    => \__('Enable this to only initialize and load the player and its resources when it enters the viewport.', 'html5-audio-player')
         ),
         array(
           'id'      => 'h5ap_loading_spinner',
           'type'    => 'switcher',
-          'title'   => 'Loading spinner <span class="h5ap-an-new-badge">New</span>',
+          'title'   => \__('Loading spinner <span class="h5ap-an-new-badge">New</span>', 'html5-audio-player'),
           'default' => true,
-          'desc'    => 'Show a spinner on the play button while the audio is loading after play is pressed (for example a large file or a Google Drive link).'
+          'desc'    => \__('Show a spinner on the play button while the audio is loading after play is pressed (for example a large file or a Google Drive link).', 'html5-audio-player')
         ),
       )
     ));
@@ -61,7 +65,7 @@ class Settings
   public function white_listed_stream_url()
   {
     \CSF::createSection($this->prefix, array(
-      'title' => 'White List Stream URL',
+      'title' => \__('White List Stream URL', 'html5-audio-player'),
       'fields' => array(
         array(
           'type'    => 'content',
@@ -90,12 +94,23 @@ class Settings
           'id' => 'white_listed_stream_url',
           'title' => '',
           'type' => 'group',
+          // Keep only the hostname of each entry, as the help text says.
+          'sanitize' => function ($rows) {
+            $clean = [];
+            foreach (is_array($rows) ? $rows : [] as $row) {
+              $host = is_array($row) && isset($row['url']) ? Functions::streamHost($row['url']) : '';
+              if ($host !== '') {
+                $clean[] = ['url' => $host];
+              }
+            }
+            return $clean;
+          },
           'fields' => array(
             array(
               'id' => 'url',
               'type' => 'text',              
-              'desc' => 'Enter the stream URL or hostname. Protocols (http/https) and paths will be automatically removed.',
-              'title' => 'Stream URL / Hostname',
+              'desc' => \__('Enter the stream URL or hostname. Protocols (http/https) and paths will be automatically removed.', 'html5-audio-player'),
+              'title' => \__('Stream URL / Hostname', 'html5-audio-player'),
             ),
           )
         ),

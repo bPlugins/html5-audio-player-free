@@ -41,7 +41,8 @@ foreach (['title', 'subtitle', 'artist', 'statusText'] as $h5ap_text_key) {
     }
 }
 
-extract($attributes);
+// Only the value this file needs is read from the block attributes (copying all saved attributes into variables is not safe).
+$loader = !empty($attributes['loader']);
 
 $uniqueId = wp_unique_id('h5ap-player-');
 $settings = h5ap_get_settings('h5ap_settings');
@@ -56,8 +57,8 @@ if ($lazy_load_attr === 'default') {
     $lazy_load = $lazy_load_attr === 'on';
 }
 $attributes['lazyLoad'] = $lazy_load;
-if (!isset($attributes['bgColor']) && !isset($attributes['textColor']) && isset($attributes['skin'], $attributes['defaultValue'][$skin])) {
-    $attributes = wp_parse_args($attributes['defaultValue'][$skin], $attributes);
+if (!isset($attributes['bgColor']) && !isset($attributes['textColor']) && isset($attributes['skin'], $attributes['defaultValue'][$attributes['skin']])) {
+    $attributes = wp_parse_args($attributes['defaultValue'][$attributes['skin']], $attributes);
 }
 
 // The transcript is printed as HTML below the player (readable by search engines), so the JS player doesn't need it.
@@ -74,10 +75,22 @@ $h5ap_transcript_args = [
 ];
 unset($attributes['transcript'], $attributes['showTranscript'], $attributes['transcriptSearch'], $attributes['transcriptOpen'], $attributes['transcriptRadius'], $attributes['transcriptColors']);
 
+// Signatures for Google Drive / SoundCloud links, so the player script can use the audio proxy.
+$h5ap_proxy_sigs = h5ap_collect_proxy_sigs($attributes);
+if (!empty($h5ap_proxy_sigs)) {
+    $attributes['proxySigs'] = $h5ap_proxy_sigs;
+}
+
 $encoded_attributes = esc_attr(wp_json_encode($attributes, JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS));
 $wrapper_attributes = get_block_wrapper_attributes(['class' => 'wp-block-h5ap-tailwind']);
 
+// With a transcript, the player and its transcript share one wrapper, so the transcript is as wide as the player's
+// column and follows the player's alignment (a block theme would otherwise center it on its own).
+// A wide or full-width block keeps its own layout.
+$h5ap_group = !empty($h5ap_transcript) && empty($attributes['align']);
+
 ?>
+<?php if ($h5ap_group) { ?><div class="h5ap-transcript-group"><?php } ?>
 <div
     id="<?php echo esc_attr($uniqueId); ?>"
     data-id="<?php echo esc_attr($uniqueId); ?>"

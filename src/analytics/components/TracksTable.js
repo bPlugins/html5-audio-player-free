@@ -2,14 +2,8 @@ import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { getTracks } from '../api';
 import { formatDuration, formatNumber, sourceHost } from '../format';
-import { arrow, lock, music, radio } from '../icons';
+import { arrow, music, radio } from '../icons';
 import { RowsSkeleton } from './Skeleton';
-
-const ProCell = ({ upgradeUrl }) => (
-	<a className="h5ap-an-lock-cell" href={upgradeUrl} target="_blank" rel="noopener noreferrer" title={__('Available in Pro', 'html5-audio-player')}>
-		{lock}{__('Pro', 'html5-audio-player')}
-	</a>
-);
 
 export default function TracksTable({ upgradeUrl, refreshKey, rangeKey = '7d' }) {
 	const [data, setData] = useState(null);
@@ -33,7 +27,7 @@ export default function TracksTable({ upgradeUrl, refreshKey, rangeKey = '7d' })
 			<header className="h5ap-an-panel__head">
 				<div>
 					<h2>{__('Top Tracks', 'html5-audio-player')}</h2>
-					<p>{__('Your 5 most played tracks in this period.', 'html5-audio-player')}</p>
+					<p>{__('Every track played in this period, most played first.', 'html5-audio-player')}</p>
 				</div>
 			</header>
 
@@ -57,8 +51,6 @@ export default function TracksTable({ upgradeUrl, refreshKey, rangeKey = '7d' })
 								<th>{__('Track', 'html5-audio-player')}</th>
 								<th className="num">{__('Plays', 'html5-audio-player')}</th>
 								<th className="num">{__('Listening time', 'html5-audio-player')}</th>
-								<th className="num">{__('Avg. listen', 'html5-audio-player')}</th>
-								<th className="num">{__('Completion', 'html5-audio-player')}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -78,8 +70,6 @@ export default function TracksTable({ upgradeUrl, refreshKey, rangeKey = '7d' })
 									</td>
 									<td className="num strong">{formatNumber(item.plays)}</td>
 									<td className="num">{formatDuration(item.seconds)}</td>
-									<td className="num"><ProCell upgradeUrl={upgradeUrl} /></td>
-									<td className="num"><ProCell upgradeUrl={upgradeUrl} /></td>
 								</tr>
 							))}
 						</tbody>
@@ -89,7 +79,7 @@ export default function TracksTable({ upgradeUrl, refreshKey, rangeKey = '7d' })
 
 			{data && (
 				<div className="h5ap-an-upsell">
-					<p>{__('See every track (including each track inside playlists), sort by listening time or completion, and open detailed reports with Pro.', 'html5-audio-player')}</p>
+					<p>{__('See each track inside playlists, sort by listening time or completion, and open detailed reports with Pro.', 'html5-audio-player')}</p>
 					<a className="h5ap-an-btn" href={upgradeUrl} target="_blank" rel="noopener noreferrer">{__('Upgrade to Pro', 'html5-audio-player')}{arrow}</a>
 				</div>
 			)}

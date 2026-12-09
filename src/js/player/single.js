@@ -1,5 +1,5 @@
-import toHHMMSS from "../../../../utils/toHHMMSS";
-import { generateKeyFromUrl } from "../utils";
+import toHHMMSS from "../../utils/toHHMMSS";
+import { startAutoplay } from '../../utils/autoplay';
 import handleWave from "../../blocks/audioplayer/Common/players/wave/handleWave";
 import bindExtraSeekButtons from "../../utils/bindExtraSeekButtons";
 import trackPlayer from "../../utils/h5apAnalytics";
@@ -15,7 +15,7 @@ class H5AP {
     if (typeof h5ap_i18n != "undefined") {
       options.i18n = h5ap_i18n;
     }
-    let { controls, seekTime, i18n, title, artist, disablePause, poster, muted, autoplay, startTime, source, skin, disableDownload, fusionDownload, color, background, repeat, primaryColor, saveState = false, waveType, preload } = options;
+    let { controls, seekTime, i18n, title, artist, poster, muted, autoplay, startTime, source, skin, disableDownload, fusionDownload, color, background, repeat, primaryColor, waveType, preload } = options;
 
     // Google Drive proxy: googleapis.com/drive, drive.google.com, docs.google.com URLs cannot be streamed directly in the browser
     // due to CORS/Range-request limitations. Route them through the WordPress proxy endpoint.
@@ -89,7 +89,7 @@ class H5AP {
     });
 
     const isMuted = muted === "true" || muted === true;
-    const effectiveMuted = (autoplay === "true" || autoplay === true) ? true : isMuted;
+    const effectiveMuted = isMuted || !!autoplay;
 
     //initialize player
     if (Array.isArray(controls)) {
@@ -183,22 +183,16 @@ class H5AP {
       updateDuration();
     }
 
-    const key = generateKeyFromUrl(player.source);
-    this.handleSaveState(player, saveState, key);
-
     player.on("ready", function () {
-      const state = localStorage.getItem(key);
-      if (!saveState || !state) {
-        const currentTime = parseInt(startTime);
-        player.currentTime = currentTime;
-        const interval = setInterval(() => {
-          if (currentTime > player.currentTime) {
-            player.currentTime = currentTime;
-          } else {
-            clearInterval(interval);
-          }
-        }, 50);
-      }
+      const currentTime = parseInt(startTime);
+      player.currentTime = currentTime;
+      const interval = setInterval(() => {
+        if (currentTime > player.currentTime) {
+          player.currentTime = currentTime;
+        } else {
+          clearInterval(interval);
+        }
+      }, 50);
     });
 
     if (skin != "default") {
@@ -206,7 +200,7 @@ class H5AP {
     }
 
     if (autoplay) {
-      player.play();
+      startAutoplay(player);
     }
 
     if (skin === "wave" && player) {
@@ -218,10 +212,6 @@ class H5AP {
     }
     if (skin === "card-2" && player) {
       this.cardTwo(audioPlayer, player, poster);
-    }
-
-    if (disablePause) {
-      this.disablePause(player);
     }
 
     //apply stamp player style
@@ -346,7 +336,7 @@ class H5AP {
     });
 
     if (autoplay) {
-      player.play();
+      startAutoplay(player);
     }
 
 
@@ -365,7 +355,7 @@ class H5AP {
     const source = $(stickyPlayer).data("source");
     const title = $(stickyPlayer).data("title");
     const options = $(stickyPlayer).data("options");
-    const { initialVolume, skin, background, saveState } = options;
+    const { initialVolume, skin, background } = options;
     const otherControls = {};
 
     if (options?.stickyDownload === true) {
@@ -410,30 +400,13 @@ class H5AP {
 
     player.speed = 1;
 
-    const key = generateKeyFromUrl(player.source);
-    const state = localStorage.getItem(key);
-    // if (!saveState || !state) {
     if (storage != "false") {
-      if (!saveState || !state) {
-        storage = JSON.parse(storage);
-        setTimeout(() => {
-          player.volume = 0.5;
-          player.currentTime = storage?.time;
-        }, 100);
-        player.play();
-      }
-    }
-
-    if (saveState) {
-      if (state) {
-        player.on("loadeddata", () => {
-          const { currentTime } = JSON.parse(state);
-          player.currentTime = currentTime;
-        });
-      }
-      player.on("timeupdate", function () {
-        localStorage.setItem(key, JSON.stringify({ currentTime: player.currentTime, playing: player.playing }));
-      });
+      storage = JSON.parse(storage);
+      setTimeout(() => {
+        player.volume = 0.5;
+        player.currentTime = storage?.time;
+      }, 100);
+      player.play();
     }
 
     // setTimeout(() => {
@@ -523,7 +496,7 @@ class H5AP {
     const source = $(wrapper).data("source");
     const title = $(wrapper).data("title");
     // const options = $(stickyPlayer).data("options");
-    const { initialVolume, skin, background, saveState } = options;
+    const { initialVolume, skin, background } = options;
     const otherControls = {};
 
     // remove attributes
@@ -576,20 +549,6 @@ class H5AP {
 
 
 
-    const key = generateKeyFromUrl(player.source);
-    const state = localStorage.getItem(key);
-
-    if (saveState) {
-      if (state) {
-        player.on("loadeddata", () => {
-          const { currentTime } = JSON.parse(state);
-          player.currentTime = currentTime;
-        });
-      }
-      player.on("timeupdate", function () {
-        localStorage.setItem(key, JSON.stringify({ currentTime: player.currentTime, playing: player.playing }));
-      });
-    }
 
     //close player
     btnClose.on("click", function () {
@@ -969,14 +928,6 @@ class H5AP {
     </div>`;
   }
 
-  disablePause(player) {
-    player.on("pause", function () {
-      if (!player.ended) {
-        player.play();
-      }
-    });
-  }
-
   getDetectorData(wrapper, data = {}) {
     let mediaElement = null;
     let { options, infos, initializer, selector } = data;
@@ -1079,23 +1030,6 @@ class H5AP {
     }
   }
 
-  // save player time/ player state
-  handleSaveState(player, saveState, key) {
-    if (saveState) {
-      const state = localStorage.getItem(key);
-      if (state) {
-        player.on("ready", () => {
-          const { currentTime } = JSON.parse(state);
-          setTimeout(() => {
-            player.currentTime = currentTime;
-          }, 100);
-        });
-      }
-      player.on("timeupdate", function () {
-        localStorage.setItem(key, JSON.stringify({ currentTime: player.currentTime, playing: player.playing }));
-      });
-    }
-  }
 }
 
 export default H5AP;

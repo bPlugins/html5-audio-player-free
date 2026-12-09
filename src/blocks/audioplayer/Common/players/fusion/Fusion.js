@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { startAutoplay } from '../../../../../utils/autoplay';
 
 import skinFusion from "./skinFusion";
 import "./fusion.scss";
@@ -10,11 +11,12 @@ import { resolveAudioSrc } from "../../../../../utils/gDriveProxy";
 
 function Fusion(props) {
     const { attributes, containerRef, className } = props;
-    const { source: rawSource, title, poster, hideThumbnail, download, repeat, autoplay, muted, seekTime, disablePause, startTime, saveState, preload, options = {} } = attributes;
+    const { source: rawSource, title, poster, hideThumbnail, download, repeat, autoplay, muted, seekTime, startTime, preload, options = {} } = attributes;
     const { volume } = options;
     const source = resolveAudioSrc(rawSource);
     const isMuted = Boolean(muted === true || muted === 'true');
-    const effectiveMuted = autoplay ? true : isMuted;
+    // Autoplay starts muted, so browsers allow it. The editor shows Muted as on whenever AutoPlay is on.
+    const effectiveMuted = isMuted || !!autoplay;
 
     useEffect(() => {
         if (!containerRef.current) {
@@ -33,17 +35,10 @@ function Fusion(props) {
 
         player.muted = effectiveMuted;
 
-        new PlyrExtend(player, { source, title: attributes.title, disablePause, startTime, saveState, muted: effectiveMuted });
+        new PlyrExtend(player, { source, title: attributes.title, startTime, muted: effectiveMuted });
 
         if (autoplay) {
-            try {
-                const playPromise = player.play();
-                if (playPromise && playPromise.catch) {
-                    playPromise.catch(e => console.log('Autoplay blocked by browser in editor preview:', e));
-                }
-            } catch (e) {
-                console.log('Autoplay failed:', e);
-            }
+            startAutoplay(player);
         }
 
         player.on('ready', () => {

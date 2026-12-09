@@ -1,5 +1,6 @@
 
 import { createRoot } from '@wordpress/element';
+import { registerProxySigs } from '../../utils/gDriveProxy';
 
 import './../tailwind.scss'
 import Playlist from './Common/Playlist';
@@ -17,6 +18,7 @@ function initAudioPlaylist() {
         block.dataset.h5apStarted = '1';
 
         const attributers = JSON.parse(block.dataset.attributes);
+        registerProxySigs(attributers.proxySigs);
         const id = block.dataset.id;
         const renderPlayer = () => {
             createRoot(block).render(<Playlist attributes={attributers} id={id} />);

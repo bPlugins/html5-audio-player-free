@@ -1,0 +1,256 @@
+bPlugins hardening for the bundled Codestar Framework 2.3.1 (vendor/ is not tracked by git).
+Re-apply after replacing vendor/codestar-framework:  git apply scripts/codestar-framework-hardening.patch
+Also copy Font Awesome Free 5.15.4 (css/all.min.css, css/v4-shims.min.css, webfonts/*, LICENSE.txt)
+into vendor/codestar-framework/assets/vendor/fontawesome/ .
+Changes: capability + registered-option checks on export/import/reset/icons AJAX, wp_json_encode,
+local Font Awesome instead of cdn.jsdelivr.net, no Google Fonts / webfont / CodeMirror / Leaflet CDN loading.
+After applying, set the framework's text domain to the plugin slug (WordPress.org asks for one text domain):
+  grep -rlE ",\s*'csf'\s*\)" --include=*.php vendor/codestar-framework | xargs sed -i -E "s/,(\s*)'csf'(\s*)\)/,\1'html5-audio-player'\2)/g"
+Then delete the 7 Premium classes this plugin does not use (customize, nav-menu, profile, shortcode, taxonomy, widget, comment in classes/) and their include lines in classes/setup.class.php; only classes/metabox-options.class.php stays.
+Then delete the framework's demo files, which this plugin never loads (only the framework's own welcome page,
+shown when Codestar is installed as its own plugin, includes them):  rm -rf vendor/codestar-framework/samples
+
+diff -ruN '--exclude=fontawesome' a/vendor/codestar-framework/classes/setup.class.php b/vendor/codestar-framework/classes/setup.class.php
+--- a/vendor/codestar-framework/classes/setup.class.php	2026-12-05 10:23:51.058191000 +0600
++++ b/vendor/codestar-framework/classes/setup.class.php	2026-12-05 10:23:52.151187900 +0600
+@@ -306,20 +306,10 @@
+     // Set directory constants
+     public static function constants() {
+ 
+-      // We need this path-finder code for set URL of framework
+-      $dirname        = str_replace( '//', '/', wp_normalize_path( dirname( dirname( self::$file ) ) ) );
+-      $theme_dir      = str_replace( '//', '/', wp_normalize_path( get_parent_theme_file_path() ) );
+-      $plugin_dir     = str_replace( '//', '/', wp_normalize_path( WP_PLUGIN_DIR ) );
+-      $plugin_dir     = str_replace( '/opt/bitnami', '/bitnami', $plugin_dir );
+-      $located_plugin = ( preg_match( '#'. self::sanitize_dirname( $plugin_dir ) .'#', self::sanitize_dirname( $dirname ) ) ) ? true : false;
+-      $directory      = ( $located_plugin ) ? $plugin_dir : $theme_dir;
+-      $directory_uri  = ( $located_plugin ) ? WP_PLUGIN_URL : get_parent_theme_file_uri();
+-      $foldername     = str_replace( $directory, '', $dirname );
+-      $protocol_uri   = ( is_ssl() ) ? 'https' : 'http';
+-      $directory_uri  = set_url_scheme( $directory_uri, $protocol_uri );
+-
+-      self::$dir = $dirname;
+-      self::$url = $directory_uri . $foldername;
++      // bPlugins: build the URL with plugins_url() instead of guessing it from WP_PLUGIN_DIR and hardcoded host paths.
++      // This copy of the framework always lives inside the plugin (vendor/codestar-framework).
++      self::$dir = str_replace( '//', '/', wp_normalize_path( dirname( dirname( self::$file ) ) ) );
++      self::$url = untrailingslashit( plugins_url( '', dirname( self::$file ) ) );
+ 
+     }
+ 
+@@ -577,12 +567,12 @@
+       wp_enqueue_script( 'wp-color-picker' );
+ 
+       // Font awesome 4 and 5 loader
+-      if ( apply_filters( 'csf_fa4', false ) ) {
+-        wp_enqueue_style( 'csf-fa', 'https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css', array(), '4.7.0', 'all' );
+-      } else {
+-        wp_enqueue_style( 'csf-fa5', 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css', array(), '5.15.5', 'all' );
+-        wp_enqueue_style( 'csf-fa5-v4-shims', 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/v4-shims.min.css', array(), '5.15.5', 'all' );
+-      }
++      // bPlugins: Font Awesome 5.15.4 (Free, CSS MIT / fonts OFL) is bundled locally instead of loaded from a CDN.
++      // The v4 shims keep Font Awesome 4 class names working, so the csf_fa4 filter needs no remote file either.
++      // The URL is built from this file, not self::$url: another plugin's copy of the framework can call
++      // CSF_Setup::init() again and point self::$url at a folder that has no bundled Font Awesome.
++      wp_enqueue_style( 'csf-fa5', plugins_url( 'assets/vendor/fontawesome/css/all.min.css', __DIR__ ), array(), '5.15.4', 'all' );
++      wp_enqueue_style( 'csf-fa5-v4-shims', plugins_url( 'assets/vendor/fontawesome/css/v4-shims.min.css', __DIR__ ), array(), '5.15.4', 'all' );
+ 
+       // Check for developer mode
+       $min = ( self::$premium && SCRIPT_DEBUG ) ? '' : '.min';
+@@ -632,50 +622,11 @@
+ 
+     }
+ 
+-    // Add typography enqueue styles to front page
++    // Add typography enqueue styles to front page.
++    // bPlugins: disabled. It loaded fonts from fonts.googleapis.com / ajax.googleapis.com without the visitor's consent,
++    // and this plugin has no typography fields.
+     public static function add_typography_enqueue_styles() {
+-
+-      if ( ! empty( self::$webfonts ) ) {
+-
+-        if ( ! empty( self::$webfonts['enqueue'] ) ) {
+-
+-          $query = array();
+-          $fonts = array();
+-
+-          foreach ( self::$webfonts['enqueue'] as $family => $styles ) {
+-            $fonts[] = $family . ( ( ! empty( $styles ) ) ? ':'. implode( ',', $styles ) : '' );
+-          }
+-
+-          if ( ! empty( $fonts ) ) {
+-            $query['family'] = implode( '%7C', $fonts );
+-          }
+-
+-          if ( ! empty( self::$subsets ) ) {
+-            $query['subset'] = implode( ',', self::$subsets );
+-          }
+-
+-          $query['display'] = 'swap';
+-
+-          wp_enqueue_style( 'csf-google-web-fonts', esc_url( add_query_arg( $query, '//fonts.googleapis.com/css' ) ), array(), null );
+-
+-        }
+-
+-        if ( ! empty( self::$webfonts['async'] ) ) {
+-
+-          $fonts = array();
+-
+-          foreach ( self::$webfonts['async'] as $family => $styles ) {
+-            $fonts[] = $family . ( ( ! empty( $styles ) ) ? ':'. implode( ',', $styles ) : '' );
+-          }
+-
+-          wp_enqueue_script( 'csf-google-web-fonts', esc_url( '//ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js' ), array(), null );
+-
+-          wp_localize_script( 'csf-google-web-fonts', 'WebFontConfig', array( 'google' => array( 'families' => $fonts ) ) );
+-
+-        }
+-
+-      }
+-
++      return;
+     }
+ 
+     // Add admin body class
+diff -ruN '--exclude=fontawesome' a/vendor/codestar-framework/fields/code_editor/code_editor.php b/vendor/codestar-framework/fields/code_editor/code_editor.php
+--- a/vendor/codestar-framework/fields/code_editor/code_editor.php	2026-12-05 10:23:50.741943800 +0600
++++ b/vendor/codestar-framework/fields/code_editor/code_editor.php	2026-12-05 10:23:52.310004700 +0600
+@@ -11,7 +11,7 @@
+   class CSF_Field_code_editor extends CSF_Fields {
+ 
+     public $version = '6.65.7';
+-    public $cdn_url = 'https://cdn.jsdelivr.net/npm/codemirror@';
++    public $cdn_url = ''; // bPlugins: this plugin does not use this field and must not load files from a CDN.
+ 
+     public function __construct( $field, $value = '', $unique = '', $where = '', $parent = '' ) {
+       parent::__construct( $field, $value, $unique, $where, $parent );
+@@ -38,6 +38,8 @@
+ 
+     public function enqueue() {
+ 
++      if ( empty( $this->cdn_url ) ) { return; }
++
+       $page = ( ! empty( $_GET[ 'page' ] ) ) ? sanitize_text_field( wp_unslash( $_GET[ 'page' ] ) ) : '';
+ 
+       // Do not loads CodeMirror in revslider page.
+diff -ruN '--exclude=fontawesome' a/vendor/codestar-framework/fields/link/link.php b/vendor/codestar-framework/fields/link/link.php
+--- a/vendor/codestar-framework/fields/link/link.php	2026-12-05 10:23:50.651861800 +0600
++++ b/vendor/codestar-framework/fields/link/link.php	2026-12-05 10:23:52.356774000 +0600
+@@ -68,8 +68,9 @@
+ 
+     public function add_wp_link_dialog() {
+ 
+-      if ( ! class_exists( '_WP_Editors' ) ) {
+-        require_once ABSPATH . WPINC .'/class-wp-editor.php';
++      // bPlugins: no direct core include; wp_enqueue_editor() loads the editor class itself.
++      if ( ! class_exists( '_WP_Editors', false ) ) {
++        wp_enqueue_editor();
+       }
+ 
+       wp_print_styles( 'editor-buttons' );
+diff -ruN '--exclude=fontawesome' a/vendor/codestar-framework/fields/map/map.php b/vendor/codestar-framework/fields/map/map.php
+--- a/vendor/codestar-framework/fields/map/map.php	2026-12-05 10:23:50.799721500 +0600
++++ b/vendor/codestar-framework/fields/map/map.php	2026-12-05 10:23:52.306468300 +0600
+@@ -11,7 +11,7 @@
+   class CSF_Field_map extends CSF_Fields {
+ 
+     public $version = '1.9.4';
+-    public $cdn_url = 'https://cdn.jsdelivr.net/npm/leaflet@';
++    public $cdn_url = ''; // bPlugins: this plugin does not use this field and must not load files from a CDN.
+ 
+     public function __construct( $field, $value = '', $unique = '', $where = '', $parent = '' ) {
+       parent::__construct( $field, $value, $unique, $where, $parent );
+@@ -80,6 +80,8 @@
+ 
+     public function enqueue() {
+ 
++      if ( empty( $this->cdn_url ) ) { return; }
++
+       if ( ! wp_script_is( 'csf-leaflet' ) ) {
+         wp_enqueue_script( 'csf-leaflet', esc_url( $this->cdn_url . $this->version .'/dist/leaflet.js' ), array( 'csf' ), $this->version, true );
+       }
+diff -ruN '--exclude=fontawesome' a/vendor/codestar-framework/fields/typography/typography.php b/vendor/codestar-framework/fields/typography/typography.php
+--- a/vendor/codestar-framework/fields/typography/typography.php	2026-12-05 10:23:50.512755100 +0600
++++ b/vendor/codestar-framework/fields/typography/typography.php	2026-12-05 10:23:52.299285300 +0600
+@@ -351,7 +351,7 @@
+ 
+         CSF::include_plugin_file( 'fields/typography/google-fonts.php' );
+ 
+-        wp_enqueue_script( 'csf-webfontloader', 'https://cdn.jsdelivr.net/npm/webfontloader@1.6.28/webfontloader.min.js', array( 'csf' ), '1.6.28', true );
++        // bPlugins: the web font loader is not loaded from a CDN (this plugin has no typography fields).
+ 
+         $webfonts = array();
+ 
+diff -ruN '--exclude=fontawesome' a/vendor/codestar-framework/functions/actions.php b/vendor/codestar-framework/functions/actions.php
+--- a/vendor/codestar-framework/functions/actions.php	2026-12-05 10:23:50.155770300 +0600
++++ b/vendor/codestar-framework/functions/actions.php	2026-12-05 10:23:52.161225700 +0600
+@@ -1,6 +1,20 @@
+ <?php if ( ! defined( 'ABSPATH' ) ) { die; } // Cannot access directly.
+ /**
+  *
++ * Only a registered options panel of this site, edited by someone allowed to manage options.
++ * (bPlugins hardening: the stock framework only checked the nonce and accepted any option name.)
++ *
++ */
++if ( ! function_exists( 'csf_can_manage_unique' ) ) {
++  function csf_can_manage_unique( $unique ) {
++    if ( ! current_user_can( 'manage_options' ) ) {
++      return false;
++    }
++    return ! empty( $unique ) && class_exists( 'CSF' ) && isset( CSF::$args['admin_options'][ $unique ] );
++  }
++}
++/**
++ *
+  * Get icons from admin ajax
+  *
+  * @since 1.0.0
+@@ -16,6 +30,10 @@
+       wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid nonce verification.', 'csf' ) ) );
+     }
+ 
++    if ( ! current_user_can( 'edit_posts' ) ) {
++      wp_send_json_error( array( 'error' => esc_html__( 'Error: You are not allowed to do this.', 'csf' ) ) );
++    }
++
+     ob_start();
+ 
+     $icon_library = ( apply_filters( 'csf_fa4', false ) ) ? 'fa4' : 'fa5';
+@@ -68,7 +86,7 @@
+       die( esc_html__( 'Error: Invalid nonce verification.', 'csf' ) );
+     }
+ 
+-    if ( empty( $unique ) ) {
++    if ( ! csf_can_manage_unique( $unique ) ) {
+       die( esc_html__( 'Error: Invalid key.', 'csf' ) );
+     }
+ 
+@@ -79,7 +97,7 @@
+     header('Pragma: no-cache');
+     header('Expires: 0');
+ 
+-    echo json_encode( get_option( $unique ) );
++    echo wp_json_encode( get_option( $unique ) );
+ 
+     die();
+ 
+@@ -106,7 +124,7 @@
+       wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid nonce verification.', 'csf' ) ) );
+     }
+ 
+-    if ( empty( $unique ) ) {
++    if ( ! csf_can_manage_unique( $unique ) ) {
+       wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid key.', 'csf' ) ) );
+     }
+ 
+@@ -141,6 +159,10 @@
+       wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid nonce verification.', 'csf' ) ) );
+     }
+ 
++    if ( ! csf_can_manage_unique( $unique ) ) {
++      wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid key.', 'csf' ) ) );
++    }
++
+     // Success
+     delete_option( $unique );
+ 

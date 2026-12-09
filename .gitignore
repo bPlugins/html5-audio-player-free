@@ -11,3 +11,9 @@ bplugins_sdk_working
 /vendor/
 languages/
 todo/
+# Secrets: never commit (Freemius deploy keys, env files, private keys)
+fs-config.json
+.env
+.env.*
+*.pem
+*.key

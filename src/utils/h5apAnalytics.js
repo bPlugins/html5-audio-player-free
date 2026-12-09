@@ -68,8 +68,6 @@ function send(useBeacon) {
 		const body = JSON.stringify({
 			sk: rt.session,
 			pid: cfg.pid || 0,
-			pt: cfg.pt || 'other',
-			ref: document.referrer || '',
 			ev: rt.queue.splice(0, BATCH_SIZE),
 		});
 
@@ -135,7 +133,6 @@ export default function trackPlayer(player, getInfo, options = {}) {
 function attach(player, getInfo, options) {
 	const rt = runtime();
 	const kind = options.kind === 'radio' ? 'radio' : 'audio';
-	const surface = options.surface || 'player';
 	const container = options.container || (player.elements && player.elements.container);
 	let ref = 0;
 	if (container && container.closest) {
@@ -157,7 +154,7 @@ function attach(player, getInfo, options) {
 		return { src, title: cleanTitle(info && info.title) };
 	};
 
-	const base = (src, title) => ({ s: src, n: title, k: kind, u: surface, r: ref });
+	const base = (src, title) => ({ s: src, n: title, k: kind, r: ref });
 
 	const flushCurrent = () => {
 		if (!current || !current.dirty) {
@@ -166,9 +163,8 @@ function attach(player, getInfo, options) {
 		// Rounded, with the difference carried into the next batch, so totals don't drift low.
 		const whole = Math.max(0, Math.round(current.sec));
 		current.sec -= whole;
-		enqueue({ t: 'beat', ...base(current.src, current.title), sec: whole, pct: current.pct, end: current.end });
+		enqueue({ t: 'beat', ...base(current.src, current.title), sec: whole });
 		current.dirty = false;
-		current.end = false;
 	};
 
 	const ensureCurrent = () => {
@@ -178,7 +174,7 @@ function attach(player, getInfo, options) {
 		}
 		if (!current || current.src !== info.src) {
 			flushCurrent();
-			current = { src: info.src, title: info.title, sec: 0, pct: 0, end: false, dirty: false };
+			current = { src: info.src, title: info.title, sec: 0, dirty: false };
 		}
 		return current;
 	};
@@ -193,29 +189,6 @@ function attach(player, getInfo, options) {
 			}
 		}
 		lastTick = now;
-
-		// Live streams have no end, so progress is only tracked for regular audio.
-		const duration = player.duration;
-		if (current && kind !== 'radio' && Number.isFinite(duration) && duration > 0) {
-			const pct = Math.min(100, Math.floor((player.currentTime / duration) * 100));
-			if (pct > current.pct) {
-				current.pct = pct;
-				current.dirty = true;
-			}
-		}
-	};
-
-	const impression = () => {
-		const info = readInfo();
-		if (!info.src) {
-			return;
-		}
-		const key = `imp|${ref}|${info.src}`;
-		if (rt.sent.has(key)) {
-			return;
-		}
-		rt.sent.add(key);
-		enqueue({ t: 'imp', ...base(info.src, info.title) });
 	};
 
 	const safe = (fn) => (...args) => {
@@ -225,9 +198,6 @@ function attach(player, getInfo, options) {
 			// ignore
 		}
 	};
-
-	player.on('ready', safe(impression));
-	player.on('loadedmetadata', safe(impression));
 
 	player.on('playing', safe(() => {
 		ensureCurrent();
@@ -257,8 +227,6 @@ function attach(player, getInfo, options) {
 	player.on('ended', safe(() => {
 		if (current) {
 			tick();
-			current.end = kind !== 'radio';
-			current.dirty = true;
 		}
 		lastTick = null;
 		flushCurrent();
@@ -285,7 +253,6 @@ function attach(player, getInfo, options) {
 		media.addEventListener('error', onError);
 	}
 
-	safe(impression)();
 	rt.flushers.add(flushCurrent);
 
 	return () => {

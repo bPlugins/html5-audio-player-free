@@ -2,6 +2,10 @@
 
 namespace H5APPlayer\Services;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 use H5APPlayer\Helper\Functions;
 
 class Shortcode
@@ -38,14 +42,24 @@ class Shortcode
      * [audio_player] shotcode
      */
     public function audioPlayer($atts) {
-        extract(shortcode_atts($this->audio_player_attrs(), $atts));
+        $h5ap_atts = shortcode_atts($this->audio_player_attrs(), $atts);
+        $id        = $h5ap_atts['id'];
+        $file      = $h5ap_atts['file'];
+        $src       = $h5ap_atts['src'];
+        $width     = $h5ap_atts['width'];
+        $controls  = $h5ap_atts['controls'];
+        $preload   = $h5ap_atts['preload'];
+        $repeat    = $h5ap_atts['repeat'];
+        $shuffle   = $h5ap_atts['shuffle'];
+        $lazy_load = $h5ap_atts['lazy_load'];
+        $start_time = $h5ap_atts['start_time'];
 
-        if (empty($id)) {
-            $id = uniqid();
-        }
-
-        if (empty($file)) {
-            $file = get_post_meta($id, '_ahp_quick-audio-file', true);
+        if (empty($file) && absint($id)) {
+            // The audio file saved on a post: only from a post the visitor is allowed to see.
+            $source_post = get_post(absint($id));
+            if ($source_post && !post_password_required($source_post) && ($source_post->post_status === 'publish' || current_user_can('read_post', $source_post->ID))) {
+                $file = get_post_meta($source_post->ID, '_ahp_quick-audio-file', true);
+            }
         }
 
         $width = $width ? $width : Functions::settings('h5ap_player_width', ['width' => '100', 'unit' => '%']);
@@ -53,7 +67,8 @@ class Shortcode
         $autoplay = Functions::settings('h5ap_autoplay', '0') === '1';
         $muted = Functions::settings('h5ap_muted', '0') === '1';
         $preload = $preload ? $preload : Functions::settings('h5ap_preload', 'metadata');
-        $stime = (int)Functions::settings('h5ap_seektime', '10');
+        // Seek time has no setting in the free version.
+        $stime = 10;
 
         if (isset($lazy_load) && $lazy_load !== '') {
             if ($lazy_load === 'on' || $lazy_load === 'true' || $lazy_load === '1' || $lazy_load === 1 || $lazy_load === true) {
@@ -156,12 +171,13 @@ class Shortcode
      */
     public function radio_player($atts)
     {
-        extract(shortcode_atts(array(
+        $h5ap_atts = shortcode_atts(array(
             'id' => null,
-        ), $atts));
+        ), $atts);
+        $id = $h5ap_atts['id'];
 
-        $post_id = esc_html($atts['id']);
-        $post = get_post($id);
+        $post_id = absint($id);
+        $post = $post_id ? get_post($post_id) : null;
         if (!$post) {
             return '';
         }
@@ -174,26 +190,32 @@ class Shortcode
             return get_the_password_form($post);
         }
 
-        $content = $post->post_content ?? ' ';
-        $blocks = parse_blocks($content);
-        if (!empty($blocks[0]['blockName'])) {
-            $blocks[0]['attrs']['analyticsRef'] = (int) $post->ID;
+        // Render only this plugin's Radio Player block from the saved post, never any other block.
+        $radio_block = null;
+        foreach (parse_blocks((string) $post->post_content) as $parsed) {
+            if (isset($parsed['blockName']) && $parsed['blockName'] === 'h5ap/radio-player') {
+                $radio_block = $parsed;
+                break;
+            }
         }
-
+        if (!$radio_block) {
+            return '';
+        }
+        $radio_block['attrs']['analyticsRef'] = (int) $post->ID;
 
         switch ($post->post_status) {
             case 'publish':
-                return render_block($blocks[0]);
+                return render_block($radio_block);
             case 'private':
-                if (current_user_can('read_private_posts')) {
-                    return render_block($blocks[0]);
+                if (current_user_can('read_post', $post_id)) {
+                    return render_block($radio_block);
                 }
                 return '';
             case 'draft':
             case 'pending':
             case 'future':
                 if (current_user_can('edit_post', $post_id)) {
-                    return render_block($blocks[0]);
+                    return render_block($radio_block);
                 }
                 return '';
             default:

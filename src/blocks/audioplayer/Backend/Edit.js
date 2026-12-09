@@ -37,7 +37,12 @@ const Edit = (props) => {
       <div {...blockProps}>
         <OnlyBackend />
         <AudioPlayer {...{ attributes, containerRef, id: `block-${clientId}`, isBackend: true }} />
-        {hasTranscript && <TranscriptPreview attributes={attributes} />}
+        {hasTranscript && (
+          // Own full-width line under the player; the box sits on the same side as the player.
+          <div style={{ flex: '0 0 100%', display: 'flex', justifyContent: ['right', 'end', 'flex-end'].includes(attributes.alignment) ? 'flex-end' : attributes.alignment === 'center' ? 'center' : 'flex-start' }}>
+            <TranscriptPreview attributes={attributes} />
+          </div>
+        )}
       </div>
     </Fragment>
   );

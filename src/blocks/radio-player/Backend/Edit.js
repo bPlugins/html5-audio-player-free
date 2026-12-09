@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import { useBlockProps } from '@wordpress/block-editor';
 import { withSelect } from '@wordpress/data';
 
@@ -10,7 +10,6 @@ import ShortCode from './ShortCode/ShortCode';
 const Edit = (props) => {
   const { attributes, setAttributes, clientId, postType, postId } = props;
   const { skin, defaultValue, uniqueId } = attributes;
-  const [isPremium] = useState(window.h5apPlayer?.isPipe);
   const containerRef = useRef(null);
   const isSkinMounted = useRef(false);
 
@@ -34,7 +33,7 @@ const Edit = (props) => {
 
   return (
     <Fragment>
-      <Settings {...props} isPremium={isPremium} />
+      <Settings {...props} />
 
       {postType == "radioplayer" && (
         <ShortCode shortCode={`[h5ap_radio_player id=${postId}]`} />

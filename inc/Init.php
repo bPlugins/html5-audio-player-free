@@ -2,6 +2,10 @@
 
 namespace H5APPlayer;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 class Init {
 
     public static function get_services() {

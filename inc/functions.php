@@ -152,6 +152,74 @@ if (!function_exists('h5ap_get_soundcloud_client_id')) {
     }
 }
 
+if (!function_exists('h5ap_proxy_canonical')) {
+    /**
+     * The Google Drive and SoundCloud proxies stream audio through this site. So that only audio the plugin itself
+     * printed on a page can be streamed (and the site cannot be used as a free download proxy), every proxied URL
+     * carries a signature made with the site's secret key. Signed and checked on this canonical form of the URL.
+     */
+    function h5ap_proxy_canonical($url)
+    {
+        return html_entity_decode(esc_url_raw(trim((string) $url)));
+    }
+}
+
+if (!function_exists('h5ap_proxy_sig')) {
+    function h5ap_proxy_sig($url)
+    {
+        return substr(hash_hmac('sha256', h5ap_proxy_canonical($url), wp_salt('auth')), 0, 32);
+    }
+}
+
+if (!function_exists('h5ap_proxy_request_allowed')) {
+    /**
+     * A proxy request is allowed with a valid signature, or for a logged-in user who can edit posts (editor preview).
+     */
+    function h5ap_proxy_request_allowed($url)
+    {
+        if (current_user_can('edit_posts')) {
+            return true;
+        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a signature of the URL is checked below instead of a nonce (the URL sits in cached pages, where a nonce would expire).
+        $sig = isset($_GET['sig']) ? sanitize_text_field(wp_unslash($_GET['sig'])) : '';
+        return $sig !== '' && hash_equals(h5ap_proxy_sig($url), $sig);
+    }
+}
+
+if (!function_exists('h5ap_collect_proxy_sigs')) {
+    /**
+     * Walks the block attributes and returns [url => signature] for every Google Drive / SoundCloud link in them,
+     * so the player script can add the signature when it builds the proxy URL.
+     */
+    function h5ap_collect_proxy_sigs($value, &$sigs = [])
+    {
+        if (is_array($value)) {
+            foreach ($value as $item) {
+                h5ap_collect_proxy_sigs($item, $sigs);
+            }
+            return $sigs;
+        }
+        if (!is_string($value) || stripos($value, 'http') !== 0 || strlen($value) > 2000) {
+            return $sigs;
+        }
+        $url  = trim($value);
+        $host = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
+        $is_drive = ($host === 'drive.google.com' || $host === 'docs.google.com' || substr($host, -strlen('googleapis.com')) === 'googleapis.com');
+        $is_sc    = ($host === 'soundcloud.com' || substr($host, -strlen('.soundcloud.com')) === '.soundcloud.com') && $host !== 'api.soundcloud.com';
+        if ($is_drive) {
+            // Same normalising the player script does before it builds the proxy URL.
+            $url = trim(h5ap_resolve_gdrive_url($url));
+            if (stripos($url, 'docs.google.com/uc') === false && stripos($url, 'drive.google.com/uc') === false && stripos($url, 'googleapis.com/drive') === false) {
+                return $sigs;
+            }
+        } elseif (!$is_sc || stripos($url, 'h5ap_soundcloud_stream') !== false) {
+            return $sigs;
+        }
+        $sigs[$url] = h5ap_proxy_sig($url);
+        return $sigs;
+    }
+}
+
 if (!function_exists('h5ap_resolve_soundcloud_url')) {
     function h5ap_resolve_soundcloud_url($url)
     {
@@ -162,7 +230,7 @@ if (!function_exists('h5ap_resolve_soundcloud_url')) {
         $url = trim($url);
 
         if (stripos($url, 'soundcloud.com') !== false && stripos($url, 'api.soundcloud.com') === false && stripos($url, 'h5ap_soundcloud_stream') === false) {
-            return admin_url('admin-ajax.php?action=h5ap_soundcloud_stream&sc_url=' . urlencode($url));
+            return admin_url('admin-ajax.php?action=h5ap_soundcloud_stream&sc_url=' . rawurlencode($url) . '&sig=' . h5ap_proxy_sig($url));
         }
 
         return $url;
@@ -202,3 +270,22 @@ if (!function_exists('h5ap_resolve_gdrive_url')) {
     }
 }
 
+if (!function_exists('h5ap_css_color')) {
+    /**
+     * A saved color goes into the player's CSS, so only real color values are kept (no CSS injection).
+     * Accepts #hex, rgb()/rgba()/hsl()/hsla() and color names; anything else returns $fallback.
+     */
+    function h5ap_css_color($value, $fallback = '')
+    {
+        $value = is_string($value) ? trim($value) : '';
+        if ($value === '') {
+            return $fallback;
+        }
+        if (preg_match('/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $value)
+            || preg_match('/^(rgb|rgba|hsl|hsla)\(\s*[0-9.%,\s\/deg+-]+\)$/i', $value)
+            || preg_match('/^[a-z]{3,30}$/i', $value)) {
+            return $value;
+        }
+        return $fallback;
+    }
+}

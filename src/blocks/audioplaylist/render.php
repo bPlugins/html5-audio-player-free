@@ -7,7 +7,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use H5APPlayer\Helper\Functions;
 
-extract($attributes);
 $uniqueId = wp_unique_id('h5ap-playlist-');
 $settings = h5ap_get_settings('h5ap_settings');
 
@@ -39,7 +38,7 @@ if (is_array($h5ap_transcript_width)) {
     $h5ap_transcript_width = isset($h5ap_transcript_width['number'], $h5ap_transcript_width['unit']) ? $h5ap_transcript_width['number'] . $h5ap_transcript_width['unit'] : '100%';
 }
 $h5ap_transcript_args = [
-    'align'  => $attributes['alignment'] ?? 'left',
+    'align'  => $attributes['alignment'] ?? 'center',
     'width'  => is_string($h5ap_transcript_width) ? $h5ap_transcript_width : '100%',
     'search' => ($attributes['transcriptSearch'] ?? true) !== false,
     'open'   => ($attributes['transcriptOpen'] ?? true) !== false,
@@ -51,10 +50,20 @@ if (isset($attributes['audios'])) {
 }
 unset($attributes['showTranscript'], $attributes['transcriptSearch'], $attributes['transcriptOpen'], $attributes['transcriptRadius'], $attributes['transcriptColors']);
 
+// Signatures for Google Drive / SoundCloud links, so the player script can use the audio proxy.
+$h5ap_proxy_sigs = h5ap_collect_proxy_sigs($attributes);
+if (!empty($h5ap_proxy_sigs)) {
+    $attributes['proxySigs'] = $h5ap_proxy_sigs;
+}
+
 $encoded_attributes = esc_attr(wp_json_encode($attributes, JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS));
 $wrapper_attributes = get_block_wrapper_attributes(['class' => 'wp-block-h5ap-tailwind']);
 
+// With a transcript, the player and its transcript share one wrapper, so the box is as wide as the player's column.
+$h5ap_group = !empty($h5ap_transcript_tracks) && !in_array($attributes['align'] ?? '', ['wide', 'full'], true);
+
 ?>
+<?php if ($h5ap_group) { ?><div class="h5ap-transcript-group"><?php } ?>
 <div
     id="<?php echo esc_attr($uniqueId); ?>"
     data-id="<?php echo esc_attr($uniqueId); ?>"
@@ -65,4 +74,7 @@ $wrapper_attributes = get_block_wrapper_attributes(['class' => 'wp-block-h5ap-ta
 <?php
 if ($h5ap_transcript_tracks) {
     echo \H5APPlayer\Helper\Transcript::render_playlist($h5ap_transcript_tracks, $uniqueId, $h5ap_transcript_args); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside render().
+}
+if ($h5ap_group) {
+    echo '</div>';
 }

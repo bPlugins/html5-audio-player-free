@@ -2,6 +2,10 @@
 
 namespace H5APPlayer\Model;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 use H5APPlayer\Helper\Functions;
 use H5APPlayer\Model\Pipe;
 
@@ -15,12 +19,13 @@ class GlobalChanges
 	public function register()
 	{
 		add_action('wp_footer', [$this, 'h5ap_wp_head']);
-		add_action('wp_head', [$this, 'addCSS']);
+		// Scripts and styles go through the enqueue API (after EnqueueAssets enqueues 'h5ap-public' at priority 10).
+		add_action('wp_enqueue_scripts', [$this, 'addCSS'], 20);
+		add_action('wp_enqueue_scripts', [$this, 'single_button_script'], 20);
 
 		add_action('admin_footer', [$this, 'h5ap_wp_head']);
 		if (is_admin()) {
-			add_action('admin_head-post.php', [$this, 'h5ap_hide_publishing_actions']);
-			add_action('admin_head-post-new.php', [$this, 'h5ap_hide_publishing_actions']);
+			add_action('admin_enqueue_scripts', [$this, 'h5ap_hide_publishing_actions']);
 		}
 	}
 
@@ -46,43 +51,6 @@ class GlobalChanges
 				<path d="M472.897 329.069l-.03-.03-.017.017-68.267-68.267c-6.78-6.548-17.584-6.36-24.132.42-6.388 6.614-6.388 17.099 0 23.712l39.151 39.151h-95.334a85.209 85.209 0 01-56.9-21.726c-7.081-6.222-17.864-5.525-24.086 1.555-6.14 6.988-5.553 17.605 1.319 23.874a119.28 119.28 0 0079.667 30.43h95.334l-39.134 39.134c-6.78 6.548-6.968 17.352-.42 24.132 6.548 6.78 17.352 6.968 24.132.42.142-.138.282-.277.42-.42l68.267-68.267c6.673-6.656 6.686-17.462.03-24.135zM199.134 149.702a119.28 119.28 0 00-79.667-30.43h-102.4C7.641 119.272 0 126.913 0 136.339s7.641 17.067 17.067 17.067h102.4a85.209 85.209 0 0156.9 21.726c7.081 6.222 17.864 5.525 24.086-1.555 6.14-6.989 5.553-17.606-1.319-23.875z"></path>
 			</symbol>
 		</svg>
-		<script>
-			const single_player = document.querySelectorAll(".h5ap_single_button");
-			single_player.forEach(item => {
-				const audio = item.querySelector("audio");
-				audio.volume = 0.6;
-				item.querySelector('.play').addEventListener("click", function() {
-					single_player.forEach(player => {
-						player.querySelector("audio")?.pause();
-					})
-					setTimeout(() => {
-						audio.currentTime = 0;
-						audio.play();
-					}, 0);
-
-				});
-
-				item.querySelector('.pause').style.display = 'none';
-				item.querySelector('.pause').addEventListener("click", function() {
-					audio.pause();
-				});
-
-				audio.addEventListener("ended", () => {
-					item.querySelector(".play").style.display = 'inline-block';
-					item.querySelector(".pause").style.display = 'none';
-				});
-
-				audio.addEventListener("pause", () => {
-					item.querySelector(".play").style.display = 'inline-block';
-					item.querySelector(".pause").style.display = 'none';
-				});
-				audio.addEventListener("play", () => {
-					item.querySelector(".play").style.display = 'none';
-					item.querySelector(".pause").style.display = 'inline-block';
-				});
-
-			})
-		</script>
 	<?php
 	}
 
@@ -91,12 +59,17 @@ class GlobalChanges
 	 */
 	public function addCSS()
 	{
+		if (!wp_style_is('h5ap-public', 'enqueued')) {
+			return;
+		}
 
-		$primary_color = Functions::getSetting('h5ap_primary_color', '#4f5b5f');
-		$hover_color = Functions::getSetting('h5ap_hover_color', '#1aafff');
-		$bg_color = Functions::getSetting('h5ap_background_color', '#f5f5f5');
-	?>
-		<style>
+		$primary_color = self::css_color(Functions::getSetting('h5ap_primary_color', '#4f5b5f'), '#4f5b5f');
+		$hover_color = self::css_color(Functions::getSetting('h5ap_hover_color', '#1aafff'), '#1aafff');
+		$bg_color = self::css_color(Functions::getSetting('h5ap_background_color', '#f5f5f5'), '#f5f5f5');
+		// Custom CSS comes from the settings page (manage_options); HTML tags are removed so it can't leave the style tag.
+		$custom_css = wp_strip_all_tags((string) Functions::getSetting('h5ap_custom_css', ''));
+
+		$css = '
 			span.h5ap_single_button {
 				display: inline-flex;
 				justify-content: center;
@@ -113,46 +86,61 @@ class GlobalChanges
 
 			#skin_default .plyr__control,
 			#skin_default .plyr__time {
-				color: <?php echo esc_html($primary_color); ?>
+				color: ' . $primary_color . '
 			}
 
 			#skin_default .plyr__control:hover {
-				background: <?php echo esc_html($hover_color); ?>;
-				color: <?php echo esc_html($bg_color); ?>
+				background: ' . $hover_color . ';
+				color: ' . $bg_color . '
 			}
 
 			#skin_default .plyr__controls {
-				background: <?php echo esc_html($bg_color); ?>
+				background: ' . $bg_color . '
 			}
 
 			#skin_default .plyr__controls__item input {
-				color: <?php echo esc_html($hover_color); ?>
+				color: ' . $hover_color . '
 			}
 
 			.plyr {
-				--plyr-color-main: <?php echo esc_html($primary_color); ?>
+				--plyr-color-main: ' . $primary_color . '
 			}
 
 			/* Custom Css */
-			<?php echo esc_html(Functions::getSetting('h5ap_custom_css')); ?>
-		</style>
-<?php
+			' . $custom_css;
+
+		wp_add_inline_style('h5ap-public', $css);
+	}
+
+	/**
+	 * Only a colour value (hex, rgb/rgba, hsl/hsla or a colour name) can reach the style sheet.
+	 */
+	private static function css_color($value, $fallback)
+	{
+		$value = trim((string) $value);
+		return preg_match('/^[#a-zA-Z0-9(),.%\s-]{1,64}$/', $value) ? $value : $fallback;
+	}
+
+	/**
+	 * Play/pause behaviour of the single play buttons on the front end.
+	 */
+	public function single_button_script()
+	{
+		wp_enqueue_script('h5ap-single-button', H5AP_PLUGIN_DIR . 'assets/js/single-button.js', [], H5AP_VERSION, true);
 	}
 
 	// HIDE everything in PUBLISH metabox except Move to Trash & PUBLISH button
-	function h5ap_hide_publishing_actions()
+	function h5ap_hide_publishing_actions($hook)
 	{
-		$my_post_type = 'audioplayer';
-		global $post;
-		if ($post->post_type == $my_post_type or $post->post_type == 'quick_audio_player' || $post->post_type === 'audiolist') {
-			echo '
-                <style type="text/css">
-                    #misc-publishing-actions,
-                    #minor-publishing-actions{
-                        display:none;
-                    }
-                </style>
-            ';
+		if ('post.php' !== $hook && 'post-new.php' !== $hook) {
+			return;
 		}
+		$screen = function_exists('get_current_screen') ? get_current_screen() : null;
+		if (!$screen || !in_array($screen->post_type, ['audioplayer', 'quick_audio_player', 'audiolist'], true)) {
+			return;
+		}
+		wp_register_style('h5ap-publish-box', false, [], H5AP_VERSION);
+		wp_enqueue_style('h5ap-publish-box');
+		wp_add_inline_style('h5ap-publish-box', '#misc-publishing-actions, #minor-publishing-actions { display: none; }');
 	}
 }

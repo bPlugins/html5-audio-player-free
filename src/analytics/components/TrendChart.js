@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from '@wordpress/element';
 import { formatDate } from '../format';
 
 const HEIGHT = 230;
-const PAD = { top: 16, right: 16, bottom: 30, left: 48 };
+const PAD = { top: 36, right: 16, bottom: 30, left: 48 };
 
 const niceMax = (value) => {
 	if (value <= 4) {
@@ -54,6 +54,10 @@ export default function TrendChart({ points, format, label }) {
 	// The last day always gets a label, so drop a regular label that would sit on top of it.
 	const showLabel = (i) => i === last || (i % labelEvery === 0 && last - i >= labelEvery * 0.6);
 
+	// Values are printed on the chart itself, so they can be read without hovering: every day with data on short ranges, the busiest day and the last day on long ones.
+	const peak = values.indexOf(Math.max(...values, 0));
+	const showValue = (i) => points[i].value > 0 && (points.length <= 14 || i === peak || i === last);
+
 	const onMove = (event) => {
 		if (!points.length) {
 			return;
@@ -86,7 +90,13 @@ export default function TrendChart({ points, format, label }) {
 				{area && <path d={area} fill="url(#h5apAnFill)" />}
 				{line && <path d={line} className="h5ap-an-line" fill="none" />}
 				{/* On longer ranges a dot marks each day that has data, so single days are easy to spot. */}
-				{points.length > 7 && points.map((p, i) => (p.value > 0 ? <circle key={`pt-${p.date}`} cx={x(i)} cy={y(p.value)} r="3" className="h5ap-an-point" /> : null))}
+				{points.map((p, i) => (p.value > 0 ? <circle key={`pt-${p.date}`} cx={x(i)} cy={y(p.value)} r={points.length > 7 ? 3 : 5} className="h5ap-an-point" /> : null))}
+				{points.map((p, i) => (showValue(i) ? (
+					<g key={`val-${p.date}`} className="h5ap-an-value">
+						<rect x={x(i) - (String(format(p.value)).length * 4 + 8)} y={Math.max(2, y(p.value) - 30)} width={String(format(p.value)).length * 8 + 16} height="20" rx="4" />
+						<text x={x(i)} y={Math.max(2, y(p.value) - 30) + 14} textAnchor="middle">{format(p.value)}</text>
+					</g>
+				) : null))}
 				{hover !== null && points[hover] && (
 					<g>
 						<line className="h5ap-an-cursor" x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + innerH} />

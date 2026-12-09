@@ -29,12 +29,6 @@ class Analytics
 		add_action(self::CRON_HOOK, [$this, 'cleanup']);
 	}
 
-	// The free plugin only ships the free reports.
-	public static function is_pro()
-	{
-		return false;
-	}
-
 	public static function asset_url($path)
 	{
 		return H5AP_PLUGIN_DIR . $path;
@@ -85,20 +79,9 @@ class Analytics
 			return;
 		}
 
-		if (is_singular()) {
-			$page_type = 'single';
-		} elseif (is_front_page() || is_home()) {
-			$page_type = 'home';
-		} elseif (is_archive() || is_search()) {
-			$page_type = 'archive';
-		} else {
-			$page_type = 'other';
-		}
-
 		$config = [
 			'endpoint' => esc_url_raw(rest_url(Rest::NAMESPACE_V1 . '/listen')),
 			'pid'      => is_singular() ? (int) get_queried_object_id() : 0,
-			'pt'       => $page_type,
 		];
 
 		wp_add_inline_script('bplugins-plyrio', 'window.h5apAnalytics = ' . wp_json_encode($config) . ';', 'before');
@@ -150,11 +133,9 @@ class Analytics
 						<span class="h5ap-an-version">v<?php echo esc_html($data['version']); ?></span>
 					<?php endif; ?>
 				</div>
-				<?php if (!$data['isPro']) : ?>
 					<div class="h5ap-an-bar__actions">
 						<a class="h5ap-an-btn is-gradient" href="<?php echo esc_url($data['upgradeUrl']); ?>" target="_blank" rel="noopener noreferrer"><?php echo $icon('<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"></path>'); ?><?php esc_html_e('Upgrade to Pro', 'html5-audio-player'); ?></a>
 					</div>
-				<?php endif; ?>
 			</div></div>
 
 			<main class="h5ap-an-main">
@@ -162,10 +143,10 @@ class Analytics
 					<div class="h5ap-an-hero__text">
 						<div class="h5ap-an-tags">
 							<span class="h5ap-an-tag <?php echo $data['enabled'] ? 'is-live' : 'is-off'; ?>"><i aria-hidden="true"></i><?php echo $data['enabled'] ? esc_html__('Tracking on', 'html5-audio-player') : esc_html__('Tracking paused', 'html5-audio-player'); ?></span>
-							<span class="h5ap-an-tag is-solid"><?php echo $data['isPro'] ? esc_html__('Pro plan', 'html5-audio-player') : esc_html__('Free plan', 'html5-audio-player'); ?></span>
+							<span class="h5ap-an-tag is-solid"><?php esc_html_e('Free plan', 'html5-audio-player'); ?></span>
 						</div>
 						<h1><?php esc_html_e('Audio Analytics', 'html5-audio-player'); ?></h1>
-						<p><?php esc_html_e('See how your audio and radio players perform: plays, listening time and where people stop.', 'html5-audio-player'); ?></p>
+						<p><?php esc_html_e('See how your audio and radio players perform: plays and listening time.', 'html5-audio-player'); ?></p>
 					</div>
 					<div class="h5ap-an-range"><?php echo $bone('360px', '42px'); ?></div>
 				</section>
@@ -175,7 +156,7 @@ class Analytics
 						<span class="screen-reader-text" role="status"><?php esc_html_e('Loading analytics…', 'html5-audio-player'); ?></span>
 						<section class="h5ap-an-overview">
 							<div class="h5ap-an-stats">
-								<?php for ($i = 0; $i < 4; $i++) : ?>
+								<?php for ($i = 0; $i < 2; $i++) : ?>
 									<div class="h5ap-an-stat"><?php echo $bone('50%', '14px') . $bone('60%', '34px') . $bone('75%', '14px'); ?></div>
 								<?php endfor; ?>
 							</div>
@@ -224,10 +205,8 @@ class Analytics
 		return [
 			'name'        => 'HTML5 Audio Player',
 			'version'     => defined('H5AP_VERSION') ? (string) H5AP_VERSION : '',
-			'isPro'       => self::is_pro(),
 			'enabled'     => Options::enabled(),
 			'installed'   => Installer::is_installed(),
-			'retention'   => Options::retention_days(),
 			'today'       => current_time('Y-m-d'),
 			'settingsUrl' => admin_url('admin.php?page=html5-audio-player-settings'),
 			'analyticsSettingsUrl' => Options::settings_url(),
@@ -247,7 +226,7 @@ class Analytics
 		}
 	}
 
-	// Removes detailed rows older than the retention window. Daily totals stay, so charts keep their history.
+	// The free dashboard shows Today and the last 7 days, so nothing older is kept: listen records and daily totals older than that are removed.
 	public function cleanup()
 	{
 		if (!Installer::is_installed()) {
@@ -256,7 +235,7 @@ class Analytics
 		global $wpdb;
 		$listens = Installer::table('listens');
 		$daily = Installer::table('daily');
-		$cutoff = gmdate('Y-m-d H:i:s', time() - Options::retention_days() * DAY_IN_SECONDS);
+		$cutoff = gmdate('Y-m-d H:i:s', time() - (Stats::DAYS + 1) * DAY_IN_SECONDS);
 
 		for ($i = 0; $i < 50; $i++) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom analytics table, live stats must not be cached.
@@ -270,21 +249,25 @@ class Analytics
 			}
 		}
 
-		// Error rows hold one row per visitor and are only needed for the recent broken-audio check.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom analytics table, live stats must not be cached.
-		$wpdb->query($wpdb->prepare(
-			"DELETE FROM %i WHERE metric = 'error' AND date < %s",
-			$daily,
-			gmdate('Y-m-d', time() - 30 * DAY_IN_SECONDS)
-		));
+		for ($i = 0; $i < 50; $i++) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom analytics table, live stats must not be cached.
+			$deleted = $wpdb->query($wpdb->prepare(
+				"DELETE FROM %i WHERE date < %s LIMIT 5000",
+				$daily,
+				gmdate('Y-m-d', time() - (Stats::DAYS + 1) * DAY_IN_SECONDS)
+			));
+			if (!$deleted) {
+				break;
+			}
+		}
 	}
 
 	public function privacy_policy()
 	{
-		if (!function_exists('wp_add_privacy_policy_content')) {
+		if (!function_exists('wp_add_privacy_policy_content') || !Options::enabled()) {
 			return;
 		}
-		$content = '<p>' . __('This site counts how often audio and radio players are played and for how long, using the HTML5 Audio Player plugin. No cookies are set and IP addresses are not stored. A short identifier is derived from the IP address and browser and changes every day, so visitors cannot be followed over time. The page, device type, browser and referring website are recorded together with listening time.', 'html5-audio-player') . '</p>';
+		$content = '<p>' . __('This site counts how often audio and radio players are played and for how long, using the HTML5 Audio Player plugin. No cookies are set and IP addresses are not stored. A short identifier is derived from the IP address and browser and changes every day, so visitors cannot be followed over time. The page and the listening time are recorded and kept for 7 days.', 'html5-audio-player') . '</p>';
 		wp_add_privacy_policy_content('HTML5 Audio Player', wp_kses_post($content));
 	}
 }

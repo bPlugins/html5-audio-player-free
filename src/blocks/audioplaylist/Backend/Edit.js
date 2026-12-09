@@ -30,6 +30,7 @@ const Edit = (props) => {
     formData.append('action', 'h5ap_parse_podcast_feed');
     formData.append('url', attributes.podcastRssUrl);
     formData.append('limit', attributes.podcastLimit || 0);
+    formData.append('nonce', window.h5apPlayer?.podcastNonce || '');
 
     fetch(ajaxurl, {
       method: 'POST',
@@ -52,9 +53,12 @@ const Edit = (props) => {
       });
   }, [attributes.sourceType, attributes.podcastRssUrl, attributes.podcastLimit]);
 
-  const blockProps = useBlockProps({ 
+  // The player wrapper is a flex row; let the transcript preview wrap onto its own line.
+  const hasTranscript = !!attributes.showTranscript && Array.isArray(attributes.audios) && attributes.audios.some((audio) => audio?.transcript?.length > 0);
+  const blockProps = useBlockProps({
     className: 'wp-block-h5ap-tailwind',
-    id: `block-${clientId}`
+    id: `block-${clientId}`,
+    style: hasTranscript ? { flexWrap: 'wrap' } : undefined
   });
 
   const effectiveAttributes = {
@@ -69,7 +73,9 @@ const Edit = (props) => {
       <div {...blockProps}>
         <OnlyBackend />
         <Playlist {...{ attributes: effectiveAttributes, id: `block-${clientId}` }} />
-        <PlaylistTranscriptPreview attributes={attributes} />
+        <div style={{ flex: '0 0 100%', display: 'flex', justifyContent: attributes.alignment === 'right' ? 'flex-end' : attributes.alignment === 'left' ? 'flex-start' : 'center' }}>
+          <PlaylistTranscriptPreview attributes={attributes} />
+        </div>
       </div>
     </Fragment>
   );

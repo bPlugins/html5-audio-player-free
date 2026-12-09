@@ -1,6 +1,10 @@
 import { __ } from '@wordpress/i18n';
 import { Fragment } from 'react'
-import { ColorControl, ColorsControl, SolidBackground, Notice } from './../../../../../../bpl-tools/Components'
+import './../../../../../../bpl-tools/Components/style.scss';
+import { ColorControl } from './../../../../../../bpl-tools/Components/ColorControl/ColorControl';
+import ColorsControl from './../../../../../../bpl-tools/Components/ColorsControl/ColorsControl';
+import SolidBackground from './../../../../../../bpl-tools/Components/SolidBackground/SolidBackground';
+import Notice from './../../../../../../bpl-tools/Components/Notice';
 import { Panel, PanelBody, PanelRow, __experimentalUnitControl as UnitControl } from '@wordpress/components';
 import { produce } from 'immer';
 
@@ -36,7 +40,7 @@ const Style = ({ attributes, setAttributes }) => {
             <PanelBody className="bplPanelBody">
                 <PanelRow>
                     <UnitControl
-                        label={__("Width", "h5ap")}
+                        label={__("Width", "html5-audio-player")}
                         labelPosition="side"
                         units={[
                             { value: "px", label: "px", default: 500 },
@@ -49,26 +53,26 @@ const Style = ({ attributes, setAttributes }) => {
                 </PanelRow>
 
                 <SolidBackground
-                    label={__("Main Background", "h5ap")}
+                    label={__("Main Background", "html5-audio-player")}
                     className="mt15"
                     value={styles.background}
                     onChange={(background) => updateStyles('background', background)}
                 />
                 {["DashboardStyle"].includes(skin) && (
                     <Fragment>
-                        <SolidBackground label={__("Secondary Background", "h5ap")} value={secondaryBackground} onChange={(secondaryBackground) => updateStyles('secondaryBackground', secondaryBackground)} />
+                        <SolidBackground label={__("Secondary Background", "html5-audio-player")} value={secondaryBackground} onChange={(secondaryBackground) => updateStyles('secondaryBackground', secondaryBackground)} />
                     </Fragment>
                 )}
 
                 <hr />
 
-                {sourceType === "stream" && <ColorsControl label={__("Status Text Color:", "h5ap")} value={statusText}
+                {sourceType === "stream" && <ColorsControl label={__("Status Text Color:", "html5-audio-player")} value={statusText}
                     onChange={(statusText) => updateStyles('statusText', statusText)} />}
 
-                <ColorControl label={__("Title Color", "h5ap")} default="#333" value={title?.color} onChange={(color) => updateStyles('title', { ...title, color })} />
+                <ColorControl label={__("Title Color", "html5-audio-player")} default="#333" value={title?.color} onChange={(color) => updateStyles('title', { ...title, color })} />
 
                 {sourceType === "stream" && skin !== "CompactHorizontal" && (
-                    <ColorControl label={__("Track Color", "h5ap")} value={track?.color || {}} onChange={(color) => updateStyles('track', { ...track, color })} />
+                    <ColorControl label={__("Track Color", "html5-audio-player")} value={track?.color || {}} onChange={(color) => updateStyles('track', { ...track, color })} />
                 )}
 
                 <hr />

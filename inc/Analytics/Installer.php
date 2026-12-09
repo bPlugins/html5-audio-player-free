@@ -30,6 +30,10 @@ class Installer
 			return;
 		}
 
+		// A site that never had the analytics tables has not chosen to be counted, so analytics starts switched off there.
+		// Sites that already run analytics keep their setting.
+		$first_install = get_option(self::VERSION_OPTION) === false;
+
 		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
@@ -37,6 +41,12 @@ class Installer
 		$tracks = self::table('tracks');
 		$listens = self::table('listens');
 		$daily = self::table('daily');
+
+		// Tables already in the database mean analytics ran here before, so its setting is left alone.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own analytics table.
+		if ($first_install && $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($tracks))) === $tracks) {
+			$first_install = false;
+		}
 
 		// Version 1 had the listen key without player_ref. dbDelta never changes an existing index, so drop it and let dbDelta add the new one.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own analytics tables.
@@ -105,6 +115,15 @@ class Installer
 			}
 		}
 		update_option(self::VERSION_OPTION, self::DB_VERSION, false);
+
+		if ($first_install) {
+			$settings = get_option(Options::OPTION);
+			$settings = is_array($settings) ? $settings : array();
+			if (!array_key_exists('analytics_enable', $settings)) {
+				$settings['analytics_enable'] = '0';
+				update_option(Options::OPTION, $settings);
+			}
+		}
 	}
 
 	public static function purge_data()

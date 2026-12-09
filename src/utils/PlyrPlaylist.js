@@ -15,7 +15,6 @@ class PlyrPlaylist {
         }));
         if (!player.elements.container) return;
 
-        this.shuffle = options.shuffle || false;
         this.thumb = options.thumb || "";
         this.repeat = false;
 
@@ -28,7 +27,6 @@ class PlyrPlaylist {
         this.nextButton = player.elements.container.querySelector('[data-plyr="next"]');
         this.prevButton = player.elements.container.querySelector('[data-plyr="prev"]');
         this.seeMoreButton = player.elements.container.querySelector('[data-plyr="see-more"]');
-        this.shuffleButton = player.elements.container.querySelector('[data-plyr="shuffle"]');
         this.repeatButton = player.elements.container.querySelector('[data-plyr="repeat"]');
         this.currentIndex = 0;
         this.multipleAudio = options.multipleAudio ?? false;
@@ -117,22 +115,6 @@ class PlyrPlaylist {
 
         // handle repeat
         this.handleRepeat();
-        // handle shuffle
-        this.handleShuffle();
-        if (this.shuffle && this.shuffleButton) {
-            this.shuffleButton.classList.add('active');
-        }
-    }
-
-    handleShuffle() {
-        this.shuffleButton?.addEventListener('click', () => {
-            this.shuffle = !this.shuffle;
-            if (this.shuffle) {
-                this.shuffleButton.classList.add('active');
-            } else {
-                this.shuffleButton.classList.remove('active');
-            }
-        })
     }
 
     handleRepeat() {
@@ -202,12 +184,6 @@ class PlyrPlaylist {
     }
     next(forcePlay = null) {
         let index = (this.currentIndex + 1) % this.audios.length;
-        if (this.shuffle) {
-            index = Math.floor(Math.random() * this.audios.length);
-            if (this.audios.length > 1 && index === this.currentIndex) {
-                index = (index + 1) % this.audios.length;
-            }
-        }
         const shouldPlay = forcePlay !== null ? forcePlay : (this.player.playing === true);
         this.switchToAudio(index, shouldPlay);
     }

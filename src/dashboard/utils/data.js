@@ -3,29 +3,28 @@ import { gutenbergTabIcon, shortcodeTabIcon, elementorTabIcon } from "./icons";
 
 const slug = 'html5-audio-player';
 
-export const dashboardInfo = (info) => {
-    const { version, isPremium, hasPro, deleteDataOnUninstall, uninstallNonce, adminUrl = '', isElementorActive } = info;
+// Images ship with the plugin, so the dashboard loads nothing from other servers.
+const localImage = (file) => `${window.h5apDashboard?.dir || ''}assets/images/dashboard/${file}`;
 
-    const proSuffix = isPremium ? ' Pro' : '';
+export const dashboardInfo = (info) => {
+    const { version, deleteDataOnUninstall, uninstallNonce, adminUrl = '', isElementorActive } = info;
 
     return {
-        name: `HTML5 Audio Player${proSuffix}`,
-        displayName: `HTML5 Audio Player${proSuffix} - The Ultimate No-Code Podcast, MP3 & Audio Player`,
+        name: `HTML5 Audio Player`,
+        displayName: `HTML5 Audio Player - Podcast & MP3 Player`,
         description:
             "HTML5 Audio Player is a powerful, highly customizable audio player plugin that allows you to embed single audio tracks, playlists, podcasts, and radio streams into any page or post.",
         slug,
         version,
-        isPremium,
-        hasPro,
         deleteDataOnUninstall,
         uninstallNonce,
         adminUrl,
         isElementorActive,
         displayOurPlugins: true,
         media: {
-            logo: `https://ps.w.org/${slug}/assets/icon-128x128.png`,
-            banner: `https://ps.w.org/${slug}/assets/banner-772x250.png`,
-            thumbnail: `https://bplugins.com/wp-content/themes/b-technologies/assets/images/products/${slug}.png`,
+            logo: localImage('icon-128x128.png'),
+            banner: localImage('banner-772x250.png'),
+            thumbnail: localImage('thumbnail.png'),
             video: 'https://www.youtube.com/watch?v=jR1IS1OLmIA',
             isYoutube: true
         },
@@ -346,43 +345,33 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
     },
     changelogs: [
         {
-            version: '2.10.4 - 28 November, 2026',
+            version: '2.11.0 - 8 December, 2026',
             type: 'enhancement',
             list: [
-                '<strong>Enhancement:</strong> Player icons now load from your own site, not from cdn.plyr.io, so no outside request is made.'
-            ]
-        },
-        {
-            version: '2.10.2 - 11 November, 2026',
-            type: 'new',
-            list: [
-                '<strong>Fix:</strong> Players and playlists on Elementor pages with Lazy Load were started many times and stopped playing.',
-            ]
-        },
-        {
-            version: '2.10.1 - 1 November, 2026',
-            type: 'new',
-            list: [
-                '<strong>New:</strong> Transcript line colors: text, background, hover and playing line colors.',
-            ]
-        },
-        {
-            version: '2.10.0 - 27 October, 2026',
-            type: 'new',
-            list: [
-                '<strong>New:</strong> Interactive Transcript: show the text of your audio under the player. The line being spoken is highlighted, visitors click a line to jump to that moment and search inside the audio. Import SRT/VTT captions or type it in. Works in the Audio Player block, the <code>[player]</code> shortcode and the Elementor widget.',
-                '<strong>New:</strong> Transcript for the Audio Playlist block: every track has its own transcript, and the box follows the track that is playing.',
-                '<strong>New:</strong> Transcript for the Sticky Player (block and <code>[player]</code> shortcode): a "Transcript" button above the bar opens it in a panel.',
-                '<strong>New:</strong> Transcript options: search box, open by default, corner radius, and a live preview in the block editor.',
-                '<strong>New:</strong> Loading spinner: after play is pressed, the play button shows a spinner until the audio starts, so visitors know a large file or a Google Drive link is still loading. It can be turned off in Settings.',
-                '<strong>Improvement:</strong> Help texts in the block settings now open from a "?" icon, and the Pro notices have a cleaner design.',
-                '<strong>Improvement:</strong> Clearer focus color for the Categories and Tags tabs in the admin menu.',
-                '<strong>Fix:</strong> Updated the Freemius SDK to fix the "Undefined array key HTTP_HOST" PHP warning when using WP-CLI.',
-                '<strong>Fix:</strong> In the Elementor editor, a player added with the Shortcode widget kept showing the loader and did not start until the page was reloaded.'
+                '<strong>Security:</strong> Google Drive and SoundCloud proxies play only links made by the plugin. Using a page cache? Clear it once after updating.',
+                '<strong>Security:</strong> Admin actions check the user role and nonce. SoundCloud links must be on soundcloud.com.',
+                '<strong>Security:</strong> Safer radio "now playing" lookup: allowed hosts only, no local addresses, cached and rate limited.',
+                '<strong>Security:</strong> Analytics counting is rate limited, and [audio_player id] reads only posts the visitor can see.',
+                '<strong>Privacy:</strong> Audio Analytics is off on new installs and stores only plays and listening time.',
+                '<strong>Privacy:</strong> Nothing loads from other websites: icons, fonts and images come from the plugin, videos and checkout open in a new tab.',
+                '<strong>Improvement:</strong> Removed Pro-only code and locked controls from the free version. Old players keep working with the free defaults.',
+                '<strong>Improvement:</strong> Shorter plugin name: HTML5 Audio Player - Podcast &amp; MP3 Player.',
+                '<strong>Improvement:</strong> New [h5ap_player] shortcode (same as [player], which still works).',
+                '<strong>Improvement:</strong> All texts can be translated.',
+                '<strong>Improvement:</strong> Readme links to the source code on GitHub and lists the third-party libraries, external services and privacy details.',
+                '<strong>Improvement:</strong> Updated Plyr to 3.8.5 and bpl-tools to 2.0.2. Cleaner code and removed unused files.',
+                '<strong>Improvement:</strong> Analytics chart values always visible, with a dot on every day with plays.',
+                '<strong>Improvement:</strong> One green colour for player settings, plain menu links and no affiliate notice.',
+                '<strong>Fix:</strong> A player cannot be published without an audio source (saved as draft).',
+                '<strong>Fix:</strong> Autoplay starts muted, and Muted stays on while AutoPlay is on.',
+                '<strong>Fix:</strong> A Standard player with Enable Sticky becomes sticky only after you scroll past it, keeps playing from the same point when it docks or undocks, and shows its transcript below the player until then. The Sticky Player type is sticky from the start.',
+                '<strong>Fix:</strong> The Transcript box follows the player alignment and width, also in the Audio Playlist block.',
+                '<strong>Fix:</strong> Plugin dashboard pages no longer hide WordPress notices.',
+                '<strong>Fix:</strong> No PHP 8.5 deprecation notices and no Google Drive proxy notice with WP_DEBUG.',
             ]
         }
     ],
-    changelogsLimit: 4,
+    changelogsLimit: 2,
     changelogsReadMoreLabel: 'View More Changelogs',
     proFeatures: [
         'AI Transcript Generator (Whisper AI, runs in your browser, no API key)',
@@ -404,7 +393,7 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
 })
 
 export const pricingInfo = {
-    logo: `https://ps.w.org/${slug}/assets/icon-128x128.png`, // Optional
+    logo: localImage('icon-128x128.png'), // Optional
     pluginId: 14260,
     planId: 23850,
     licenses: [

@@ -1,19 +1,19 @@
-=== HTML5 Audio Player - The Ultimate No-Code Podcast, MP3 & Audio Player ===
-Contributors: bplugins, abuhayat, freemius, shamim10, farazi1
+=== HTML5 Audio Player - Podcast & MP3 Player ===
+Contributors: bplugins, abuhayat, shamim10, farazi1
 Tags: mp3 player, audio, audio player, player, podcast
 Donate link: https://www.buymeacoffee.com/abuhayat/  
 Requires at least: 6.5
-Stable tag: 2.10.5
-Tested up to: 7.1
+Stable tag: 2.11.0
+Tested up to: 7.2
 Requires PHP: 7.1
 License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Maximize your WordPress site's potential with our versatile HTML5 Audio Player plugin. Seamlessly play .mp3, .wav, .ogg, and more audio files. 
 
 == Description ==
 
-**The Ultimate No-Code Podcast, MP3 & Audio Player Plugin for WordPress**
+**A no-code podcast, MP3 & audio player plugin for WordPress**
 
 [**HTML5 Audio Player**](https://bplugins.com/products/html5-audio-player/) | [**Documentation**](https://bplugins.com/docs/html5-audio-player/) | [**Pricing**](https://bplugins.com/products/html5-audio-player/pricing) | [**Support**](https://bplugins.com/support/) | [**Demo**](https://bplugins.com/products/html5-audio-player/#demos)
 
@@ -31,7 +31,7 @@ https://www.youtube.com/watch?v=jR1IS1OLmIA
 
 ### Key Features – Free Version
 * **Interactive Transcript – Read Along (New)**: Turn your audio into text that visitors can read, search and click. The line being spoken is highlighted, a click on any line jumps the audio to that moment, and the search box finds any word inside the audio. Works with the Standard player, the Sticky player (a "Transcript" button above the bar) and the Audio Playlist (every track has its own transcript, and the box follows the track that is playing). Import SRT/VTT captions or type it in. The transcript is real HTML, so search engines can index every word of your podcast or audio (SEO), and it makes your audio accessible for deaf and hard-of-hearing visitors. Works in the Gutenberg blocks, the [player] shortcode and the Elementor widget.
-* **Audio Analytics (New)**: Built-in, privacy-friendly analytics dashboard (no cookies, IP never stored) with total plays, listening time, daily chart (Today & Last 7 days), top 5 tracks and broken audio alerts.
+* **Audio Analytics (New)**: Built-in, privacy-friendly analytics dashboard (no cookies, IP never stored) with total plays, listening time, a daily chart (Today & Last 7 days), a list of every track played in the period and broken audio alerts. Only the last 7 days of data are kept.
 * **Advanced Player Layouts**: Choose from Standard Player, Sticky Player (fixed bottom/top), and the newly unlocked Audio Playlist Player.
 * **Subscribe Links**: Add customizable subscribe buttons to podcast playlists linking directly to Spotify, Apple Podcasts, Amazon Music, YouTube Podcasts, and custom RSS feeds.
 * **Podcast RSS Feed Import**: Easily import podcast channels from any RSS feed URL (fetch and play unlimited episodes with custom fetch limits).
@@ -51,7 +51,7 @@ Upgrade to the [**Pro version**](https://bplugins.com/products/html5-audio-playe
 **What’s Included in Pro:**
 * **AI Transcript Generator (New)**: Stop typing transcripts by hand. Click "Generate with AI" and the transcript of your audio is written for you, for a single audio or for every track of a playlist. It uses the open-source Whisper AI model and runs right in your browser: no API key, no monthly fee, no per-minute cost, and your audio is never uploaded anywhere. Choose Automatic (recommended), Fast, Accurate or Best; Bangla audio uses a Bangla-trained model for much better results. Pick one of 18 common languages or let it detect the language automatically (about 99 languages supported), and watch the progress bar until it is done. Like any speech recognition, it can misspell names and rare words, so review the text before you save.
 * **Transcripts for Every Playlist & Download (New)**: Show a read-along transcript for each track of the Narrow and Extensive playlists and the [player] Playlist type (including your saved Playlists), and let visitors download any transcript as .vtt or .txt.
-* **Advanced Audio Analytics (New)**: Unlock Last 30/90 days and custom date ranges, comparison with the previous period, average listen time, completion rate, unique listeners, top 10 tracks with filters & sorting, per-track listen-depth reports, per-player stats, "Plays" column, edit screen metabox and the list of broken audio files.
+* **Advanced Audio Analytics (New)**: Longer data history with Last 30/90 days and custom date ranges, comparison with the previous period, top tracks with filters & sorting, average listen time, completion rate, unique listeners, per-track listen-depth reports, per-player stats, "Plays" column, edit screen metabox and the list of broken audio files.
 * **Advanced Playlist Skins**: Access premium Narrow and Extensive playlist layouts with collapsible track descriptions and customized styling.
 * **Playback Speed & Skip Controls**: Full playback speed selector (0.5x, 0.75x, 1x, 1.25x, 1.5x, 1.75x, 2x) and fast-forward / rewind skip buttons across all playlist skins (Narrow & Extensive layouts).
 * **Podcast Episode Search & Filter**: Real-time frontend keyword search to let users filter and find specific episodes inside playlist layers.
@@ -66,7 +66,7 @@ Upgrade to the [**Pro version**](https://bplugins.com/products/html5-audio-playe
 * **Advanced Navigation & Seeking**: Add custom forward/rewind skip intervals, start/end time offsets, and disable pause locks.
 * **State Saving**: Remember the user's playback timeline and resume tracks from where they last left off.
 * **Single Button Player**: A clean, single-action play button suitable for inline audio samples.
-* **Ad-Free Experience & Premium Support**: Dedicated support channel with priority bug fixes and updates.
+* **Premium Support**: Dedicated support channel with priority bug fixes and updates.
 
 [**Try the HTML5 Audio Player PRO**](https://bplugins.com/products/html5-audio-player/pricing) – Unlock all premium features now!
 
@@ -105,36 +105,6 @@ Using the Block Editor? You’re covered.
 [**Live Demo**](https://bplugins.com/products/html5-audio-player/#demos) | [**Upgrade to Pro**](https://bplugins.com/products/html5-audio-player/pricing)
 
 
-== Source Code ==
-
-You can find the source code, report bugs, and contribute to the development of this plugin on our GitHub repository: 
-[**HTML5 Audio Player on GitHub**](https://github.com/bPlugins/html5-audio-player-free)
-
-== Third-Party Libraries ==
-
-This plugin bundles the following third-party JavaScript/PHP libraries.
-
-= Codestar Framework =
-
-* **Source:** [http://codestarframework.com/](http://codestarframework.com/)
-* **GitHub:** [https://github.com/Codestar/codestar-framework](https://github.com/Codestar/codestar-framework)
-* **License:** GPLv2 or later – [https://github.com/Codestar/codestar-framework/blob/master/LICENSE.md](https://github.com/Codestar/codestar-framework/blob/master/LICENSE.md)
-* **Purpose:** Provides the options framework for the plugin's settings and shortcode generator.
-
-= Freemius SDK =
-
-* **Source:** [https://freemius.com/](https://freemius.com/)
-* **GitHub:** [https://github.com/Freemius/wordpress-sdk](https://github.com/Freemius/wordpress-sdk)
-* **License:** GPLv3 – [https://github.com/Freemius/wordpress-sdk/blob/master/LICENSE.txt](https://github.com/Freemius/wordpress-sdk/blob/master/LICENSE.txt)
-* **Purpose:** Provides opt-in usage tracking and analytics to help improve the plugin.
-
-= bpl-tools =
-* Source / GitHub: https://github.com/bPlugins/bpl-tools
-* License: GPL-2.0-or-later – https://www.gnu.org/licenses/gpl-2.0.html
-* Purpose: Shared utility library providing admin dashboard components and common Gutenberg editor controls.
-* External Services: The library may connect to bPlugins, WordPress.org, and Freemius services for product data and checkout functionality. See full details: https://github.com/bPlugins/bpl-tools#external-requests--why-they-are-made
-
-
 ### User Feedback 
 
 ❛❛**_I bought a second license for another site because this plugin satisfied all my needs. I had a small problem on this new site and support solved the problem within hours of my request. Thank you so much. You are awesome._**❜❜
@@ -161,6 +131,84 @@ Like that plugin? Hate it? Want a new feature? **[Send your feedback](https://bp
 
 [**Advanced Post Block**](https://bplugins.com/products/advanced-post-block/) – Show posts and custom posts in different layouts.
 
+
+== Source Code ==
+
+The human-readable source of every compiled file in `build/` (the `src/` folder, `package.json` and `webpack.config.js`) is on GitHub: [**HTML5 Audio Player on GitHub**](https://github.com/bPlugins/html5-audio-player-free). The code of this version is under the tag [v2.11.0](https://github.com/bPlugins/html5-audio-player-free/tree/v2.11.0). You can also report bugs and contribute there. The shared editor components come from [bpl-tools](https://github.com/bPlugins/bpl-tools).
+
+To build: put `bpl-tools` version [2.0.2](https://github.com/bPlugins/bpl-tools/tree/v2.0.2) (git tag v2.0.2) next to the plugin folder (`wp-content/plugins/bpl-tools`), then run `npm install` and `npx wp-scripts build --webpack-copy-php` in the plugin folder.
+
+== Third-Party Libraries ==
+
+This plugin bundles the following third-party libraries. All are GPL-compatible.
+
+= Plyr 3.8.5 =
+* Source: https://github.com/sampotts/plyr
+* License: MIT – https://github.com/sampotts/plyr/blob/master/LICENSE.md
+* Purpose: The audio player. Its icons and the blank media file are loaded from the plugin, not from cdn.plyr.io.
+
+= Codestar Framework 2.3.1 =
+* License: GPLv2 or later – https://www.gnu.org/licenses/gpl-2.0.html
+* Source: https://codestarframework.com (the Premium edition, bought and licensed by bPlugins; the free edition on https://github.com/Codestar/codestar-framework does not include the Metabox class that the player meta box needs)
+* Purpose: Settings page and the player meta box. Only the Admin Options and Metabox parts are included; the other Premium parts (customizer, menus, profile, taxonomy, widget, comment, shortcode generator) were removed because this plugin does not use them.
+* Changes made by bPlugins: capability and option-name checks on its AJAX actions, Font Awesome bundled locally, no fonts or scripts loaded from CDNs or Google, and the plugin's own text domain (html5-audio-player).
+
+= Font Awesome Free 5.15.4 =
+* Source: https://github.com/FortAwesome/Font-Awesome
+* License: Icons CC BY 4.0, fonts SIL OFL 1.1, code MIT – https://fontawesome.com/license/free
+* Purpose: Icons in the settings page (bundled inside the Codestar Framework folder).
+
+= Freemius SDK 2.13.5 =
+* Source: https://github.com/Freemius/wordpress-sdk
+* License: GPLv3 – https://github.com/Freemius/wordpress-sdk/blob/master/LICENSE.txt
+* Purpose: Opt-in usage data, license handling and checkout for the Pro version.
+
+= bpl-tools =
+* Source: https://github.com/bPlugins/bpl-tools
+* License: GPL-2.0-or-later – https://www.gnu.org/licenses/gpl-2.0.html
+* Purpose: Shared admin dashboard components and Gutenberg editor controls.
+
+== External services ==
+
+The plugin connects to the services below only in the situations described. Nothing is sent from your visitors' browsers to bPlugins, and the Audio Analytics feature stores its data in your own database only (no outside service).
+
+= SoundCloud =
+Used to play SoundCloud track URLs that you add to a player. When a visitor plays such a track, your server asks SoundCloud for the stream: it loads soundcloud.com and its public script files to read the public client ID, calls api-v2.soundcloud.com/resolve with the track URL and that client ID, and then fetches the stream URL. The visitor's browser then plays the audio from SoundCloud's servers, which see the visitor's IP address and browser details. Nothing is sent if you do not use SoundCloud URLs.
+Terms of Use: https://soundcloud.com/terms-of-use – Privacy Policy: https://soundcloud.com/pages/privacy
+
+= Google Drive =
+Used to play audio files shared from Google Drive. When a visitor plays such a file, your server requests the file from Google (docs.google.com / drive.google.com / googleapis.com / googleusercontent.com), sending the file ID and the visitor's Range header (for seeking), and streams it to the visitor. Nothing is sent if you do not use Google Drive URLs.
+Terms of Service: https://policies.google.com/terms – Privacy Policy: https://policies.google.com/privacy
+
+= Radio stream information ("now playing") =
+To show the song that is playing, your server connects to the radio stream address you entered and reads the song title from it. This happens only for stream hosts you add to the "White List Stream URL" list in Settings. The terms and privacy policy of that radio host apply.
+
+= Podcast RSS feeds =
+If you set a podcast RSS feed URL in the Audio Playlist block, your server downloads that feed (through WordPress) to list the episodes, and visitors' browsers play the episodes from the podcast host. The feed address is chosen by you; the terms and privacy policy of that podcast host apply.
+
+= bPlugins product API =
+The plugin's "Help & Demos" page (admin only) loads the current Pro plans, prices and offers from api.bplugins.com (wp-json/bpl/v1/products) when you open its Pricing, Feature Comparison or deal page. The request contains only this plugin's product ID; no personal data or site data is sent.
+Terms: https://bplugins.com/terms-of-service/ – Privacy Policy: https://bplugins.com/privacy-policy/
+
+= Freemius =
+Freemius handles the optional usage-data opt-in and the checkout for the Pro version. Data is sent only if you opt in, or when you click a buy button on the Pricing or Feature Comparison tab: it opens checkout.freemius.com in a new browser tab, with the plan you picked. The plugin loads no Freemius script for this. See https://freemius.com/help/documentation/wordpress-sdk/opt-in-message/ for what the opt-in sends.
+Terms: https://freemius.com/terms/ – Privacy Policy: https://freemius.com/privacy/
+
+= Demo pages and videos on the Help & Demos page =
+The admin-only "Help & Demos" page embeds the live demos from audioplayerwp.com and tutorial videos from YouTube. They load only when you open that page and view a demo or video; the demo site and YouTube receive your IP address and browser details.
+audioplayerwp.com is run by bPlugins: Terms https://bplugins.com/terms-of-service/ – Privacy https://bplugins.com/privacy-policy/
+YouTube: Terms https://www.youtube.com/t/terms – Privacy https://policies.google.com/privacy
+
+= WordPress.org =
+The "Help & Demos" page (admin only) has an "Our Plugins" tab. When an administrator opens that tab, the browser requests the list of bPlugins plugins (title, icon, short description, version, rating) from api.wordpress.org/plugins/info/1.2/, and the plugin icons in that list are loaded from ps.w.org (the WordPress.org image server). The request contains only the author name "bplugins" and the fields to return; no data about your site or visitors is sent. As with any web request, WordPress.org receives the IP address and browser details of the administrator who opened the tab.
+Terms: https://wordpress.org/about/privacy/ – Privacy Policy: https://wordpress.org/about/privacy/
+
+== Privacy ==
+
+* The plugin sets no cookies and does not store IP addresses.
+* Audio Analytics (off on new installs; turn it on in Settings > Analytics) counts plays and listening time. It stores the page, the track and a daily-changing anonymous identifier in your own WordPress database, and keeps only the last 7 days. The identifier is a one-way hash made with a salt that changes every day, so it cannot be linked back to a person or an IP address. Nothing is sent to bPlugins or any outside service.
+* The plugin adds suggested text to Settings > Privacy > Policy Guide (Tools > Privacy in older WordPress).
+* Outside connections happen only in the situations listed under "External services" above.
 
 == Frequently Asked Questions ==
 
@@ -234,6 +282,28 @@ e.g.
 
 
 == Changelog ==
+
+= 2.11.0 - 8 December, 2026 =
+* **Security:** Google Drive and SoundCloud proxies play only links made by the plugin. Using a page cache? Clear it once after updating.
+* **Security:** Admin actions check the user role and nonce. SoundCloud links must be on soundcloud.com.
+* **Security:** Safer radio "now playing" lookup: allowed hosts only, no local addresses, cached and rate limited.
+* **Security:** Analytics counting is rate limited, and [audio_player id] reads only posts the visitor can see.
+* **Privacy:** Audio Analytics is off on new installs and stores only plays and listening time.
+* **Privacy:** Nothing loads from other websites: icons, fonts and images come from the plugin, videos and checkout open in a new tab.
+* **Improvement:** Removed Pro-only code and locked controls from the free version. Old players keep working with the free defaults.
+* **Improvement:** Shorter plugin name: HTML5 Audio Player - Podcast & MP3 Player.
+* **Improvement:** New [h5ap_player] shortcode (same as [player], which still works).
+* **Improvement:** All texts can be translated.
+* **Improvement:** Readme links to the source code on GitHub and lists the third-party libraries, external services and privacy details.
+* **Improvement:** Updated Plyr to 3.8.5 and bpl-tools to 2.0.2. Cleaner code and removed unused files.
+* **Improvement:** Analytics chart values always visible, with a dot on every day with plays.
+* **Improvement:** One green colour for player settings, plain menu links and no affiliate notice.
+* **Fix:** A player cannot be published without an audio source (saved as draft).
+* **Fix:** Autoplay starts muted, and Muted stays on while AutoPlay is on.
+* **Fix:** A Standard player with Enable Sticky becomes sticky only after you scroll past it, keeps playing from the same point when it docks or undocks, and shows its transcript below the player until then. The Sticky Player type is sticky from the start.
+* **Fix:** The Transcript box follows the player alignment and width, also in the Audio Playlist block.
+* **Fix:** Plugin dashboard pages no longer hide WordPress notices.
+* **Fix:** No PHP 8.5 deprecation notices and no Google Drive proxy notice with WP_DEBUG.
 
 = 2.10.4 - 28 November, 2026 =
 * **Enhancement:** Player icons now load from your own site, not from cdn.plyr.io, so no outside request is made.

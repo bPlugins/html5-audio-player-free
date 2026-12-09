@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { startAutoplay } from '../../../../../utils/autoplay';
 
 import "./style.scss";
 import skinWave from "./skin";
@@ -11,10 +12,11 @@ import { resolveAudioSrc } from "../../../../../utils/gDriveProxy";
 
 function Wave(props) {
     const { attributes, containerRef, className } = props;
-    const { source: rawSource, title, poster, artist, bgColor, primaryColor, controlColor, repeat, autoplay, muted, seekTime, disablePause, startTime, saveState, preload, waveType } = attributes;
+    const { source: rawSource, title, poster, artist, bgColor, primaryColor, controlColor, repeat, autoplay, muted, seekTime, startTime, preload, waveType } = attributes;
     const source = resolveAudioSrc(rawSource);
     const isMuted = Boolean(muted === true || muted === 'true');
-    const effectiveMuted = autoplay ? true : isMuted;
+    // Autoplay starts muted, so browsers allow it. The editor shows Muted as on whenever AutoPlay is on.
+    const effectiveMuted = isMuted || !!autoplay;
 
     const playerRef = useRef();
 
@@ -33,17 +35,10 @@ function Wave(props) {
 
         player.muted = effectiveMuted;
 
-        new PlyrExtend(player, { source, title: attributes.title, disablePause, startTime, saveState, muted: effectiveMuted });
+        new PlyrExtend(player, { source, title: attributes.title, startTime, muted: effectiveMuted });
 
         if (autoplay) {
-            try {
-                const playPromise = player.play();
-                if (playPromise && playPromise.catch) {
-                    playPromise.catch(e => console.log('Autoplay blocked by browser in editor preview:', e));
-                }
-            } catch (e) {
-                console.log('Autoplay failed:', e);
-            }
+            startAutoplay(player);
         }
 
         playerRef.current = player;

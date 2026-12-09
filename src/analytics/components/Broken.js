@@ -1,9 +1,9 @@
 import { useEffect, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { dismissBroken } from '../api';
-import { arrow, warning } from '../icons';
+import { warning } from '../icons';
 
-export default function Broken({ count, upgradeUrl }) {
+export default function Broken({ count }) {
 	const [dismissed, setDismissed] = useState(false);
 	const [busy, setBusy] = useState(false);
 
@@ -35,10 +35,7 @@ export default function Broken({ count, upgradeUrl }) {
 						count
 					)}
 				</strong>
-				<p>
-					{__('The file may have been moved or deleted. Upgrade to Pro to see which files are affected.', 'html5-audio-player')}{' '}
-					<a className="h5ap-an-textlink" href={upgradeUrl} target="_blank" rel="noopener noreferrer">{__('Upgrade to Pro', 'html5-audio-player')}{arrow}</a>
-				</p>
+				<p>{__('The file may have been moved or deleted. Check the audio links in your players.', 'html5-audio-player')}</p>
 			</div>
 			<button type="button" className="h5ap-an-alert__dismiss" onClick={dismiss} disabled={busy}>
 				{__('Dismiss', 'html5-audio-player')}

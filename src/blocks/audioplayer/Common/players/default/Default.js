@@ -1,14 +1,16 @@
 import React, { useEffect } from "react";
+import { startAutoplay } from '../../../../../utils/autoplay';
 import CloseStickyIcon from "../../../Components/CloseStickyIcon";
 import fadeOut from "../../../../../utils/fadeOut";
 import PlyrExtend from "../../../../../utils/PlyrExtend";
 import { resolveAudioSrc } from "../../../../../utils/gDriveProxy";
 
 export default ({ attributes, containerRef, playerRef, className }) => {
-    const { source: rawSource, controls, preload, repeat, autoplay, muted, seekTime, startTime, disablePause, saveState, i18n, speed, uniqueId } = attributes;
+    const { source: rawSource, controls, preload, repeat, autoplay, muted, seekTime, startTime, i18n, speed, uniqueId } = attributes;
     const source = resolveAudioSrc(rawSource);
     const isMuted = Boolean(muted === true || muted === 'true');
-    const effectiveMuted = autoplay ? true : isMuted;
+    // Autoplay starts muted, so browsers allow it. The editor shows Muted as on whenever AutoPlay is on.
+    const effectiveMuted = isMuted || !!autoplay;
 
 
     useEffect(() => {
@@ -57,17 +59,10 @@ export default ({ attributes, containerRef, playerRef, className }) => {
             playerRef.current = player;
         }
 
-        new PlyrExtend(player, { source, title: attributes.title, disablePause, startTime, saveState, muted: effectiveMuted });
+        new PlyrExtend(player, { source, title: attributes.title, startTime, muted: effectiveMuted });
 
         if (autoplay) {
-            try {
-                const playPromise = player.play();
-                if (playPromise && playPromise.catch) {
-                    playPromise.catch(e => console.log('Autoplay blocked by browser in editor preview:', e));
-                }
-            } catch (e) {
-                console.log('Autoplay failed:', e);
-            }
+            startAutoplay(player);
         }
 
         return () => {

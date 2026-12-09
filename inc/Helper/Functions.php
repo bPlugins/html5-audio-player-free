@@ -1,6 +1,10 @@
 <?php
 namespace H5APPlayer\Helper;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 class Functions{
 
     /**
@@ -36,7 +40,7 @@ class Functions{
                 $result = $default;
             }
         if($boolean){
-            return (boolean) $result;
+            return (bool) $result;
         }
         return $result ;
     }
@@ -53,7 +57,7 @@ class Functions{
         }
 
         if($boolean){
-            return (boolean) $result;
+            return (bool) $result;
         }
         return $result ;
     }
@@ -71,7 +75,7 @@ class Functions{
         }
 
         if($boolean){
-            return (boolean) $result;
+            return (bool) $result;
         }
         return $result ;
     }
@@ -187,20 +191,43 @@ class Functions{
         return $default;
     }
 
-    static function isDomainAllowed($url, $allowed_domains) {
-    // 1. Extract the host from the URL
-    $host = wp_parse_url($url, PHP_URL_HOST);
-
-    // Handle cases where parse_url might fail (e.g., missing scheme in some older PHP versions)
-    if ($host === false || $host === null) {
-        return false;
+    /**
+     * The host of a stream URL or of an allow-list entry, lower case and without a leading "www.".
+     * An entry may be a hostname or a full URL (the settings say protocols and paths are removed).
+     */
+    static function streamHost($value) {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return '';
+        }
+        if (strpos($value, '://') === false) {
+            $value = 'http://' . $value;
+        }
+        $host = wp_parse_url($value, PHP_URL_HOST);
+        if (!is_string($host) || $host === '') {
+            return '';
+        }
+        return preg_replace('/^www\./i', '', strtolower($host));
     }
 
-    // Optional: Remove "www." prefix for consistent matching if necessary
-    $domain_name = str_ireplace('www.', '', $host);
+    static function isDomainAllowed($url, $allowed_domains) {
+        if (!is_array($allowed_domains)) {
+            return false;
+        }
 
-    // 2. Check if the extracted domain is in the allowed list
-    return in_array($domain_name, $allowed_domains);
-}
+        $host = self::streamHost($url);
+        if ($host === '') {
+            return false;
+        }
+
+        $allowed = [];
+        foreach ($allowed_domains as $domain) {
+            if (is_string($domain)) {
+                $allowed[] = self::streamHost($domain);
+            }
+        }
+
+        return in_array($host, array_filter($allowed), true);
+    }
 }
 

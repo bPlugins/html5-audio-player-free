@@ -3,15 +3,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-add_shortcode('player', function ($atts) {
-  extract(shortcode_atts(array(
+add_shortcode('player', 'h5ap_player_shortcode');
+// The same shortcode with the plugin's prefix (the [player] name is kept for players already in content).
+add_shortcode('h5ap_player', 'h5ap_player_shortcode');
+
+function h5ap_player_shortcode($atts) {
+  $h5ap_atts = shortcode_atts(array(
     'id' => null,
-  ), $atts));
+  ), $atts);
+  $id = $h5ap_atts['id'];
 
 
-  $post_id = esc_html($atts['id']);
-  $post = get_post($id);
-  if (!$post) {
+  $post_id = absint($id);
+  $post = $post_id ? get_post($post_id) : null;
+  // Only this plugin's saved players can be shown, never other posts.
+  if (!$post || $post->post_type !== 'audioplayer') {
     return '';
   }
 
@@ -33,7 +39,7 @@ add_shortcode('player', function ($atts) {
     case 'publish':
       return h5ap_player_shortcode_content($post_id);
     case 'private':
-      if (current_user_can('read_private_posts')) {
+      if (current_user_can('read_post', $post_id)) {
         return h5ap_player_shortcode_content($post_id);
       }
       return '';
@@ -47,7 +53,7 @@ add_shortcode('player', function ($atts) {
     default:
       return '';
   }
-});
+}
 
 if (!function_exists('h5ap_player_shortcode_content')) {
   function h5ap_player_shortcode_content($post_id)
@@ -55,59 +61,15 @@ if (!function_exists('h5ap_player_shortcode_content')) {
 
     $meta = h5ap_get_post_meta($post_id, '_h5ap_plyr');
     $type = $meta('h5ap_player_type', 'opt-1');
-    $player_theme = $meta('player_theme');
-    $player_skin = $meta('player_skin');
     $h5vp_default_audio = $meta('h5vp_default_audio');
     $width = $meta('width', ['width' =>  '100', 'unit' =>  '%']);
-    $playlist_type = $meta('playlist_type');
-    $playlist_in_metabox = $meta('playlist_in_metabox', []);
-
-    $sticky_simple_background = $meta('sticky_simple_background');
-    $forward_rewind_change_audio     = $meta('forward_rewind_change_audio');
-    $plp_width                      = $meta('plp_width', ['width' => '100', 'unit' => '%']);
-    $plp_align                      = $meta('plp_align');
-    $plp_volume                     = $meta('plp_volume');
-    $sticky_download                = $meta('sticky_download');
-    $sticky_volume                  = $meta('sticky_volume');
-    $selected_audio                 = $meta('selected_audio');
-
-    $tracks = [];
-
-
-    if ($playlist_type !== 'create' && is_array($selected_audio)) {
-      foreach ($selected_audio as $id) {
-        $playlist_ids = get_post_meta($id, '_h5applaylist');
-
-        foreach ($playlist_ids as $audios) {
-          foreach ($audios as $audio) {
-            if ($audio['audio'] !== '') {
-              $tracks[] = wp_parse_args(['source' => h5ap_resolve_gdrive_url(h5ap_resolve_soundcloud_url($audio['audio']))], $audio);
-            }
-          }
-        }
-      }
-    } else {
-      if (is_array($playlist_in_metabox) && !empty($playlist_in_metabox)) {
-        foreach ($playlist_in_metabox as $audio) {
-          $tracks[] = [
-            'title' => $audio['pl_audio_title'],
-            'source' => h5ap_resolve_gdrive_url(h5ap_resolve_soundcloud_url($audio['pl_audio_file'])),
-            'poster' => $audio['pl_audio_poster'],
-            'artist' => $audio['pl_audio_artist']
-          ];
-        }
-      } 
-    }
-
-
-
+    // The Playlist type (opt-2) is only rendered by the Pro version; free shows nothing for it, as before.
     $block_types = [
       'opt-1' => 'audioplayer',
-      'opt-2' => 'playlist' . $player_skin,
       'opt-3' => 'audioplayer',
     ];
 
-    if (file_exists(__DIR__ . '/blocks/' . $block_types[$type] . '.php')) {
+    if (isset($block_types[$type]) && file_exists(__DIR__ . '/blocks/' . $block_types[$type] . '.php')) {
       $block = [];
       include __DIR__ . '/blocks/' . $block_types[$type] . '.php';
       return render_block($block);

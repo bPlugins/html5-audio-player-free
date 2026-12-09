@@ -84,11 +84,11 @@
       const tools = $('<div class="h5ap-transcript-tools"></div>');
       $('<div class="h5ap-transcript-import"></div>').append(button, message, fileInput).appendTo(tools);
 
-      // "Generate with AI" is part of the Pro version: link to the upgrade page.
-      if (i18n.proUrl) {
-        $('<div class="h5ap-transcript-ai-locked"></div>')
-          .append($('<a class="button" target="_blank" rel="noopener"></a>').attr("href", i18n.proUrl).text(i18n.aiLocked || "Generate with AI").append(' <span class="h5ap-pro-badge">PRO</span>'))
-          .append($('<span class="h5ap-transcript-import__msg"></span>').text(i18n.aiLockedHelp || ""))
+      // AI transcripts are part of the Pro version: only a short text note, no button.
+      if (i18n.proUrl && i18n.aiNote) {
+        $('<p class="h5ap-transcript-import__msg"></p>')
+          .text(i18n.aiNote + " ")
+          .append($('<a target="_blank" rel="noopener"></a>').attr("href", i18n.proUrl).text(i18n.aiNoteLink || "Learn more"))
           .appendTo(tools);
       }
       tools.insertBefore(textarea);

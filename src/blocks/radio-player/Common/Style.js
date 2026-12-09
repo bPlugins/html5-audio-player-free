@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 
-import { getBorderCSS, getColorsCSS, getTypoCSS, isValidCSS } from './../../../../../bpl-tools/utils/getCSS';
+import { getBorderCSS, getColorsCSS, isValidCSS } from './../../../../../bpl-tools/utils/getCSS';
+import { typoCSS } from './typoCSS';
 
 const Style = ({ attributes, id }) => {
   const { primaryColor, styles, radius, width, align, alignment } = attributes;
@@ -8,14 +9,12 @@ const Style = ({ attributes, id }) => {
   const { playIcon, title, statusText, background, progressbarColor, iconColor, radioIconColor, 
     secondaryBackground, border, subtitle, track } = styles;
   
+  // Fonts are never loaded from Google here (WordPress.org rule); a saved font family still applies if the site has it.
   useEffect(() => {
     const CSS = `
-    ${getTypoCSS(``, title?.typography || {}).googleFontLink}
-    ${getTypoCSS(`#${id} .title`, title?.typography || {}).styles}
-    ${getTypoCSS(``, subtitle?.typography || {}).googleFontLink}
-    ${getTypoCSS(`#${id} .subtitle`, subtitle?.typography || {}).styles}
-    ${getTypoCSS(``, track?.typography || {}).googleFontLink}
-    ${getTypoCSS(`#${id} [data-plyr=current-track]`, track?.typography || {}).styles}
+    ${typoCSS(`#${id} .title`, title?.typography || {})}
+    ${typoCSS(`#${id} .subtitle`, subtitle?.typography || {})}
+    ${typoCSS(`#${id} [data-plyr=current-track]`, track?.typography || {})}
     #${id}{
       display: flex;
       justify-content: ${alignment};

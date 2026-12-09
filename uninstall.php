@@ -116,7 +116,20 @@ function h5ap_uninstall_plugin() {
 	// -------------------------------------------------------------------------
 	// 6. Delete transients.
 	// -------------------------------------------------------------------------
-	delete_transient( 'h5ap_license_status' );
+	delete_transient( 'h5ap_soundcloud_client_id' );
+	// Cached SoundCloud links, podcast feeds, stream titles and request counters.
+	foreach ( array( 'h5ap_sc_prog_url_', 'h5ap_podcast_feed_v2_', 'h5ap_stream_', 'h5ap_an_rl_' ) as $h5ap_prefix ) {
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+				$wpdb->esc_like( '_transient_' . $h5ap_prefix ) . '%',
+				$wpdb->esc_like( '_transient_timeout_' . $h5ap_prefix ) . '%'
+			)
+		);
+	}
+
+	// The "don't show again" choice of the promo banner.
+	delete_metadata( 'user', 0, 'h5ap_promo_banner_dismissed_permanent', '', true );
 
 	// -------------------------------------------------------------------------
 	// 7. Drop analytics tables, options and the cleanup cron.

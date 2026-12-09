@@ -82,6 +82,7 @@
 	}
 
 	.components-notice {
+		border-radius: 0;
 		margin: 0;
 	}
 }
@@ -436,19 +437,6 @@
 			box-shadow: 0 1px 2px rgba(7, 1, 39, 0.08);
 			cursor: default;
 		}
-
-		&.is-locked {
-			color: #9aa3af;
-
-			svg {
-				width: 12px;
-				height: 12px;
-			}
-
-			&:hover {
-				color: var(--an-primary);
-			}
-		}
 	}
 }
 
@@ -566,10 +554,6 @@
 			background: var(--an-primary);
 			color: #fff;
 		}
-	}
-
-	&.is-locked {
-		background: repeating-linear-gradient(-45deg, #fff, #fff 10px, #fbfcfd 10px, #fbfcfd 20px);
 	}
 
 	&:focus-visible {
@@ -795,6 +779,20 @@
 	}
 }
 
+.h5ap-an-value {
+	pointer-events: none;
+
+	rect {
+		fill: var(--an-title);
+	}
+
+	text {
+		font-size: 12px;
+		font-weight: 700;
+		fill: #fff;
+	}
+}
+
 .h5ap-an-tooltip {
 	position: absolute;
 	top: 6px;
@@ -1007,28 +1005,6 @@
 			height: 100%;
 			background: var(--an-primary);
 		}
-	}
-}
-
-.h5ap-an-lock-cell {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	padding: 3px 8px;
-	font-size: 11px;
-	font-weight: 600;
-	text-decoration: none;
-	color: #8a94a3 !important;
-	border: 1px dashed #cfd5dd;
-
-	svg {
-		width: 11px;
-		height: 11px;
-	}
-
-	&:hover {
-		color: var(--an-primary) !important;
-		border-color: var(--an-primary);
 	}
 }
 

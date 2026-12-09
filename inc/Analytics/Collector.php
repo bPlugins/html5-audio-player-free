@@ -12,10 +12,8 @@ class Collector
 	const MAX_EVENTS = 50;
 	const MAX_BEAT_SECONDS = 35;
 	const PLAY_THRESHOLD = 3;
-	const COMPLETE_PERCENT = 95;
 	const MAX_LISTENS_PER_VISITOR_DAY = 300;
 	const MAX_NEW_TRACKS_PER_HOUR = 300;
-	const MILESTONES = [25, 50, 75];
 
 	private static $track_cache = [];
 
@@ -54,10 +52,7 @@ class Collector
 			'session'   => $session,
 			'visitor'   => $visitor,
 			'page_id'   => self::valid_page_id(isset($data['pid']) ? $data['pid'] : 0),
-			'page_type' => isset($data['pt']) && in_array($data['pt'], ['single', 'archive', 'home', 'other'], true) ? $data['pt'] : 'other',
-			'ref'       => self::ref_domain(isset($data['ref']) ? $data['ref'] : ''),
 		];
-		list($context['device'], $context['browser']) = self::parse_user_agent($user_agent);
 
 		foreach (array_slice($data['ev'], 0, self::MAX_EVENTS) as $event) {
 			if (is_array($event) && isset($event['t'])) {
@@ -76,16 +71,11 @@ class Collector
 			return;
 		}
 
-		$player_ref = isset($event['r']) ? absint($event['r']) : 0;
-		$surface = isset($event['u']) && in_array($event['u'], ['player', 'playlist', 'radio', 'elementor'], true) ? $event['u'] : 'player';
+		$player_ref = isset($event['r']) ? self::valid_player_ref($event['r']) : 0;
 
 		switch ($event['t']) {
-			case 'imp':
-				self::bump($track_id, $context['page_id'], $player_ref, 'imp');
-				break;
-
 			case 'beat':
-				self::record_listen($event, $track_id, $player_ref, $surface, $context);
+				self::record_listen($event, $track_id, $player_ref, $context);
 				break;
 
 			case 'err':
@@ -95,7 +85,7 @@ class Collector
 		}
 	}
 
-	private static function record_listen(array $event, $track_id, $player_ref, $surface, array $context)
+	private static function record_listen(array $event, $track_id, $player_ref, array $context)
 	{
 		global $wpdb;
 		$listens = Installer::table('listens');
@@ -103,12 +93,10 @@ class Collector
 
 		$seconds = isset($event['sec']) ? (int) round((float) $event['sec']) : 0;
 		$seconds = max(0, min(self::MAX_BEAT_SECONDS, $seconds));
-		$percent = isset($event['pct']) ? max(0, min(100, (int) $event['pct'])) : 0;
-		$ended = !empty($event['end']);
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom analytics table, live stats must not be cached.
 		$row = $wpdb->get_row($wpdb->prepare(
-			"SELECT id, seconds, progress_max, completed, created_at FROM %i WHERE session_key = %s AND track_id = %d AND page_id = %d AND player_ref = %d",
+			"SELECT id, seconds, created_at FROM %i WHERE session_key = %s AND track_id = %d AND page_id = %d AND player_ref = %d",
 			$listens,
 			$context['session'],
 			$track_id,
@@ -117,13 +105,9 @@ class Collector
 		));
 
 		$old_seconds = 0;
-		$old_percent = 0;
-		$old_completed = false;
 
 		if ($row) {
 			$old_seconds = (int) $row->seconds;
-			$old_percent = (int) $row->progress_max;
-			$old_completed = (bool) $row->completed;
 
 			// A listen can't be longer than the time since it started (plus slack for clock and batching).
 			$elapsed = time() - strtotime($row->created_at . ' UTC') + 60;
@@ -135,100 +119,42 @@ class Collector
 		}
 
 		$new_seconds = $old_seconds + $seconds;
-		$new_percent = max($old_percent, $percent);
-		$new_completed = $old_completed || $ended || $new_percent >= self::COMPLETE_PERCENT;
 
 		if ($row) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom analytics table, live stats must not be cached.
 			$wpdb->update(
 				$listens,
-				['seconds' => $new_seconds, 'progress_max' => $new_percent, 'completed' => $new_completed ? 1 : 0, 'updated_at' => $now],
+				['seconds' => $new_seconds, 'updated_at' => $now],
 				['id' => (int) $row->id],
-				['%d', '%d', '%d', '%s'],
+				['%d', '%s'],
 				['%d']
 			);
-			$listen_id = (int) $row->id;
 		} else {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom analytics table, live stats must not be cached.
 			$inserted = $wpdb->query($wpdb->prepare(
-				"INSERT IGNORE INTO %i (track_id, page_id, player_ref, page_type, surface, visitor_hash, session_key, seconds, progress_max, completed, device, browser, ref_domain, created_at, updated_at) VALUES (%d, %d, %d, %s, %s, %s, %s, %d, %d, %d, %s, %s, %s, %s, %s)",
+				"INSERT IGNORE INTO %i (track_id, page_id, player_ref, visitor_hash, session_key, seconds, created_at, updated_at) VALUES (%d, %d, %d, %s, %s, %d, %s, %s)",
 				$listens,
 				$track_id,
 				$context['page_id'],
 				$player_ref,
-				$context['page_type'],
-				$surface,
 				$context['visitor'],
 				$context['session'],
 				$new_seconds,
-				$new_percent,
-				$new_completed ? 1 : 0,
-				$context['device'],
-				$context['browser'],
-				$context['ref'],
 				$now,
 				$now
 			));
 			if (!$inserted) {
 				return;
 			}
-			$listen_id = (int) $wpdb->insert_id;
 		}
 
-		$page_id = $context['page_id'];
-
+		// The free reports show totals per track, so the daily rows are not split by page or player.
 		if ($seconds > 0) {
-			self::bump($track_id, $page_id, $player_ref, 'seconds', '', $seconds);
+			self::bump($track_id, 0, 0, 'seconds', '', $seconds);
 		}
 
 		if ($old_seconds < self::PLAY_THRESHOLD && $new_seconds >= self::PLAY_THRESHOLD) {
-			self::bump($track_id, $page_id, $player_ref, 'play');
-			self::count_unique_listener($context['visitor'], $track_id, $listen_id);
-		}
-
-		foreach (self::MILESTONES as $milestone) {
-			if ($old_percent < $milestone && $new_percent >= $milestone) {
-				self::bump($track_id, $page_id, $player_ref, 'p' . $milestone);
-			}
-		}
-
-		if (!$old_completed && $new_completed) {
-			self::bump($track_id, $page_id, $player_ref, 'complete');
-		}
-	}
-
-	// Called once per counted play; adds the visitor to today's unique totals (site-wide and per track) the first time only.
-	private static function count_unique_listener($visitor, $track_id, $listen_id)
-	{
-		global $wpdb;
-		$listens = Installer::table('listens');
-		$since = self::today_start_utc();
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom analytics table, live stats must not be cached.
-		$seen_today = (int) $wpdb->get_var($wpdb->prepare(
-			"SELECT COUNT(*) FROM %i WHERE visitor_hash = %s AND created_at >= %s AND seconds >= %d AND id <> %d",
-			$listens,
-			$visitor,
-			$since,
-			self::PLAY_THRESHOLD,
-			$listen_id
-		));
-		if ($seen_today === 0) {
-			self::bump(0, 0, 0, 'unique');
-		}
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom analytics table, live stats must not be cached.
-		$seen_track_today = (int) $wpdb->get_var($wpdb->prepare(
-			"SELECT COUNT(*) FROM %i WHERE visitor_hash = %s AND track_id = %d AND created_at >= %s AND seconds >= %d AND id <> %d",
-			$listens,
-			$visitor,
-			$track_id,
-			$since,
-			self::PLAY_THRESHOLD,
-			$listen_id
-		));
-		if ($seen_track_today === 0) {
-			self::bump($track_id, 0, 0, 'unique');
+			self::bump($track_id, 0, 0, 'play');
 		}
 	}
 
@@ -342,7 +268,16 @@ class Collector
 	// Per-minute request cap; only enforced when a persistent object cache makes it cheap.
 	private static function within_rate_limit($visitor)
 	{
+		// Without a persistent object cache, a transient keyed on the IP alone (changing the browser name does not reset it).
 		if (!wp_using_ext_object_cache()) {
+			$ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
+			$ip = (string) apply_filters('h5ap_analytics_client_ip', $ip);
+			$key = 'h5ap_an_rl_' . substr(hash('sha256', $ip . '|' . self::daily_salt()), 0, 16);
+			$count = (int) get_transient($key);
+			if ($count >= 120) {
+				return false;
+			}
+			set_transient($key, $count + 1, MINUTE_IN_SECONDS);
 			return true;
 		}
 		$key = 'rl_' . $visitor . '_' . gmdate('YmdHi');
@@ -357,6 +292,18 @@ class Collector
 	private static function today_start_utc()
 	{
 		return get_gmt_from_date(current_time('Y-m-d') . ' 00:00:00');
+	}
+
+	/**
+	 * The player id sent by the browser counts only if it is a published audio or radio player of this site.
+	 */
+	private static function valid_player_ref($ref)
+	{
+		$ref = absint($ref);
+		if (!$ref) {
+			return 0;
+		}
+		return in_array(get_post_type($ref), ['audioplayer', 'radioplayer'], true) && get_post_status($ref) === 'publish' ? $ref : 0;
 	}
 
 	private static function valid_page_id($page_id)
@@ -394,47 +341,5 @@ class Collector
 			return true;
 		}
 		return (bool) preg_match('/bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|headless|lighthouse|pagespeed|python-requests|curl\/|wget|httpclient|scrapy|phantomjs/i', $user_agent);
-	}
-
-	private static function parse_user_agent($user_agent)
-	{
-		if (preg_match('/iPad|Tablet|Android(?!.*Mobile)/i', $user_agent)) {
-			$device = 'tablet';
-		} elseif (preg_match('/Mobi|iPhone|iPod|Android/i', $user_agent)) {
-			$device = 'mobile';
-		} else {
-			$device = 'desktop';
-		}
-
-		$browsers = [
-			'edge'    => '/Edg(e|A|iOS)?\//',
-			'opera'   => '/OPR\/|Opera/',
-			'samsung' => '/SamsungBrowser/',
-			'firefox' => '/Firefox\/|FxiOS/',
-			'chrome'  => '/Chrome\/|CriOS/',
-			'safari'  => '/Safari\//',
-		];
-		$browser = 'other';
-		foreach ($browsers as $name => $pattern) {
-			if (preg_match($pattern, $user_agent)) {
-				$browser = $name;
-				break;
-			}
-		}
-		return [$device, $browser];
-	}
-
-	private static function ref_domain($referrer)
-	{
-		if (!is_string($referrer) || $referrer === '') {
-			return '';
-		}
-		$host = wp_parse_url($referrer, PHP_URL_HOST);
-		if (!is_string($host) || $host === '') {
-			return '';
-		}
-		$host = strtolower(preg_replace('/^www\./i', '', $host));
-		$own = strtolower(preg_replace('/^www\./i', '', (string) wp_parse_url(home_url(), PHP_URL_HOST)));
-		return $host === $own ? '' : substr(sanitize_text_field($host), 0, 100);
 	}
 }

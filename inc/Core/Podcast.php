@@ -3,6 +3,10 @@
 
 namespace H5APPlayer\Core;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 class Podcast
 {
     public static function parse_feed($url, $limit = 0)
@@ -18,7 +22,7 @@ class Podcast
             return $cached_data;
         }
 
-        require_once ABSPATH . WPINC . '/class-simplepie.php';
+        // fetch_feed() loads SimplePie itself; core files must not be included directly.
         $feed = fetch_feed($url);
 
         if (is_wp_error($feed)) {

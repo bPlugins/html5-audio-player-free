@@ -5,7 +5,7 @@
 [![WordPress Support](https://img.shields.io/badge/WordPress-5.8+-blue.svg?style=flat-square&logo=wordpress)](https://wordpress.org/plugins/html5-audio-player/)
 [![PHP Support](https://img.shields.io/badge/PHP-7.1+-777bb4.svg?style=flat-square&logo=php)](./readme.txt)
 [![GPLv2 License](https://img.shields.io/badge/License-GPLv2-green.svg?style=flat-square)](./readme.txt)
-[![Stable Version](https://img.shields.io/badge/Version-2.10.5-blue.svg?style=flat-square)](./readme.txt)
+[![Stable Version](https://img.shields.io/badge/Version-2.11.0-blue.svg?style=flat-square)](./readme.txt)
 
 **HTML5 Audio Player** is a powerful, lightweight, and fully responsive audio player plugin for WordPress. It lets you embed MP3 and OGG audio files into posts, pages, widget areas, or template files using shortcodes or the intuitive Gutenberg block—no coding required!
 
@@ -30,7 +30,7 @@ Watch our comprehensive video guide exploring the latest podcast features, RSS f
 ### 💎 Core Functionality (Free)
 Everything you need to build a professional audio experience on your site:
 - **Interactive Transcript – Read Along (New)**: Turn your audio into text that visitors can read, search and click. The line being spoken is highlighted, a click on any line jumps the audio to that moment, and the search box finds any word inside the audio. Works with the Standard player, the Sticky player (a "Transcript" button above the bar) and the Audio Playlist (every track has its own transcript, and the box follows the track that is playing). Import SRT/VTT captions or type it in. The transcript is real HTML, so search engines can index every word of your podcast or audio (SEO), and it makes your audio accessible for deaf and hard-of-hearing visitors. Works in the Gutenberg blocks, the `[player]` shortcode and the Elementor widget.
-- **Audio Analytics (New)**: Built-in, privacy-friendly analytics dashboard (no cookies, IP never stored) with total plays, listening time, daily chart (Today & Last 7 days), top 5 tracks and broken audio alerts.
+- **Audio Analytics (New)**: Built-in, privacy-friendly analytics dashboard (no cookies, IP never stored) with total plays, listening time, a daily chart (Today & Last 7 days), a list of every track played in the period and broken audio alerts. Only the last 7 days of data are kept.
 - **Advanced Player Layouts**: Includes Standard Player, Sticky Player (fixed bottom/top), and the newly unlocked Audio Playlist Player.
 - **Subscribe Links**: Add customizable subscribe buttons to podcast playlists directing users to Spotify, Apple Podcasts, YouTube, Amazon Music, and RSS feeds.
 - **Playlist Filter & Search**: Enable filter options for audio playlists to quickly search and sort tracks.
@@ -50,7 +50,7 @@ Everything you need to build a professional audio experience on your site:
 Unlock advanced functionality for high-performing podcasts, music sites, and audio courses:
 - **AI Transcript Generator (New)**: Stop typing transcripts by hand. Click "Generate with AI" and the transcript of your audio is written for you, for a single audio or for every track of a playlist. It uses the open-source Whisper AI model and runs right in your browser: no API key, no monthly fee, no per-minute cost, and your audio is never uploaded anywhere. Choose Automatic (recommended), Fast, Accurate or Best; Bangla audio uses a Bangla-trained model for much better results. Pick one of 18 common languages or let it detect the language automatically (about 99 languages supported), and watch the progress bar until it is done. Like any speech recognition, it can misspell names and rare words, so review the text before you save.
 - **Transcripts for Every Playlist & Download (New)**: Show a read-along transcript for each track of the Narrow and Extensive playlists and the `[player]` Playlist type (including your saved Playlists), and let visitors download any transcript as .vtt or .txt.
-- **Advanced Audio Analytics (New)**: Unlock Last 30/90 days and custom date ranges, comparison with the previous period, average listen time, completion rate, unique listeners, top 10 tracks with filters & sorting, per-track listen-depth reports, per-player stats, "Plays" column, edit screen metabox and the list of broken audio files.
+- **Advanced Audio Analytics (New)**: Longer data history with Last 30/90 days and custom date ranges, comparison with the previous period, top tracks with filters & sorting, average listen time, completion rate, unique listeners, per-track listen-depth reports, per-player stats, "Plays" column, edit screen metabox and the list of broken audio files.
 - **Advanced Playlist Skins**: Access premium Narrow and Extensive playlist layouts with collapsible track descriptions.
 - **Playback Speed & Skip Controls**: Full playback speed adjustment (0.5x - 2x) and fast-forward / rewind skip duration buttons across Narrow and Extensive playlist skins.
 - **Podcast Episode Search & Filter**: Real-time frontend keyword search to filter and find specific episodes inside playlist layers.
@@ -91,7 +91,7 @@ This project is built with modern web technologies to ensure flawless performanc
 - **Build System:** `@wordpress/scripts` (Webpack) for block bundling and seamless compilation.
 - **Styling:** Modular SASS/SCSS and Tailwind CSS utility classes for consistent, conflict-free UI.
 - **Backend:** PHP with custom WordPress REST API extensions for seamless data handling.
-- **Licensing & Analytics:** Custom **BPlugins SDK** (based on Freemius Lite) calling through `api.bplugins.com`.
+- **Licensing:** [Freemius SDK 2.13.5](https://github.com/Freemius/wordpress-sdk) (usage data only after opt-in; licenses and checkout for Pro). Audio Analytics stores its data in the site's own database.
 
 ---
 
@@ -99,9 +99,11 @@ This project is built with modern web technologies to ensure flawless performanc
 
 HTML5 Audio Player utilizes the following high-quality libraries to deliver a premium experience:
 
-- **[Plyr](https://github.com/sampotts/plyr)** (MIT): The core accessible HTML5 media player engine.
+- **[Plyr 3.8.5](https://github.com/sampotts/plyr)** (MIT): The core accessible HTML5 media player engine. Its icons load from the plugin, not from cdn.plyr.io.
+- **[Codestar Framework 2.3.1](https://github.com/Codestar/codestar-framework)** (GPLv2+): Settings page and meta box, with bPlugins security changes and the plugin's text domain (see `scripts/codestar-framework-hardening.patch`).
+- **[Font Awesome Free 5.15.4](https://github.com/FortAwesome/Font-Awesome)** (CC BY 4.0 / OFL / MIT): Settings page icons, bundled locally.
 - **[React](https://reactjs.org/)** (MIT): For interactive Gutenberg components and settings dashboards.
-- **[Freemius Lite SDK (Custom)](https://bplugins.com)**: A modified version of the Freemius SDK optimized for the bPlugins API to handle usage tracking and analytics.
+- **[Freemius SDK 2.13.5](https://github.com/Freemius/wordpress-sdk)** (GPLv3): Opt-in usage data, license handling and checkout for the Pro version.
 
 ---
 
@@ -127,7 +129,7 @@ HTML5 Audio Player utilizes the following high-quality libraries to deliver a pr
 	```bash
 	npm start
 	```
-4. **Create a production build**:
+5. **Create a production build**:
 	```bash
 	npm run build
 	```

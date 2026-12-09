@@ -8,7 +8,7 @@ import { transcriptColorVars } from './TranscriptColors.js';
  * Same markup and classes as Transcript::render(), so it looks like the front end (where the box follows the playing track).
  */
 const PlaylistTranscriptPreview = ({ attributes }) => {
-  const { audios = [], showTranscript, sourceType, transcriptSearch, alignment = 'left', width, transcriptRadius = 0 } = attributes;
+  const { audios = [], showTranscript, sourceType, transcriptSearch, alignment = 'center', width, transcriptRadius = 0 } = attributes;
   if (!showTranscript || sourceType === 'podcast' || !Array.isArray(audios)) {
     return null;
   }

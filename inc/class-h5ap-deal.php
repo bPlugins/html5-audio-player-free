@@ -131,7 +131,7 @@ if ( ! class_exists( __NAMESPACE__ . '\Deal' ) ) {
 			add_submenu_page(
 				self::PARENT,
 				__( 'Black Friday Deal', 'html5-audio-player' ),
-				esc_html__( 'Black Friday', 'html5-audio-player' ) . ' <span style="display:inline-block;margin-left:2px;padding:0 5px;border-radius:9px;background:#7047eb;color:#fff;font-size:9px;font-weight:700;line-height:17px;vertical-align:1px;">' . esc_html( $badge ) . '</span>',
+				esc_html__( 'Black Friday', 'html5-audio-player' ) . ' (' . esc_html( $badge ) . ')',
 				'manage_options',
 				self::SLUG,
 				[ $this, 'renderPage' ]

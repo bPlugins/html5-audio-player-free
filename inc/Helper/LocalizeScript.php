@@ -1,5 +1,9 @@
 <?php
 namespace H5APPlayer\Helper;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 use H5APPlayer\Helper\Functions;
 
 class LocalizeScript{
@@ -78,13 +82,13 @@ class LocalizeScript{
                 'controls' => true,
                 'seek' => true,
             ],
-            'muted' => (boolean)Functions::getOptionDeep('h5vp_quick', 'h5vp_muted_quick', '0'),
-            'autoplay' => (boolean)Functions::getOptionDeep('h5vp_quick', 'h5vp_auto_play_quick', '0'),
+            'muted' => (bool)Functions::getOptionDeep('h5vp_quick', 'h5vp_muted_quick', '0'),
+            'autoplay' => (bool)Functions::getOptionDeep('h5vp_quick', 'h5vp_auto_play_quick', '0'),
             'seekTime' => (int)Functions::getOptionDeep('h5vp_quick', 'h5vp_seek_time_quick', '10'),
-            'hideControls' => (boolean)Functions::getOptionDeep('h5vp_quick', 'h5vp_auto_hide_control_quick', '1'),
-            'resetOnEnd' => (boolean)Functions::getOptionDeep('h5vp_quick', 'h5vp_reset_on_end_quick', '1'),
+            'hideControls' => (bool)Functions::getOptionDeep('h5vp_quick', 'h5vp_auto_hide_control_quick', '1'),
+            'resetOnEnd' => (bool)Functions::getOptionDeep('h5vp_quick', 'h5vp_reset_on_end_quick', '1'),
             // 'loop' => [
-                // 'active' => (boolean)Functions::getOptionDeep('h5vp_quick', 'h5vp_repeat_quick', 'once', 'once')
+                // 'active' => (bool)Functions::getOptionDeep('h5vp_quick', 'h5vp_repeat_quick', 'once', 'once')
             // ]
         ];
     

@@ -2,6 +2,10 @@
 
 namespace H5APPlayer\Core;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 class Page
 {
     public function register()

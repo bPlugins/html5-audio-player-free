@@ -21,6 +21,6 @@ const entry = {
 module.exports = {
   ...defaultConfig,
   entry,
-  plugins: [...plugins],
+  plugins,
   optimization: {},
 };

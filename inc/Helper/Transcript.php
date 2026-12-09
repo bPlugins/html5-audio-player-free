@@ -200,7 +200,10 @@ class Transcript
         }
 
         $args = wp_parse_args($args, ['align' => 'left', 'width' => '100%', 'search' => true, 'open' => true, 'radius' => 0, 'colors' => [], 'source' => '', 'title' => '', 'hidden' => false, 'sticky' => false]);
-        $align = in_array($args['align'], ['left', 'center', 'right'], true) ? $args['align'] : 'left';
+        // The player settings save Left / Center / Right as start / center / end, the block as left / center / right.
+        $align_map = ['start' => 'left', 'end' => 'right', 'flex-start' => 'left', 'flex-end' => 'right'];
+        $align = isset($align_map[$args['align']]) ? $align_map[$args['align']] : $args['align'];
+        $align = in_array($align, ['left', 'center', 'right'], true) ? $align : 'left';
         $width = (is_string($args['width']) && preg_match('/^\d+(\.\d+)?(px|%|em|rem|vw)$/', $args['width'])) ? $args['width'] : '100%';
 
         // Corner radius in px; 0 (the default) keeps square corners.
@@ -247,7 +250,8 @@ class Transcript
         }
 
         // Sticky player: a "Transcript" button above the fixed bar opens the transcript (transcript.js places it).
-        return '<div class="h5ap-transcript-dock" data-player="' . esc_attr($player_id) . '" hidden>'
+        // Before a player docks (Enable Sticky docks after scrolling), the transcript shows below it like a normal one, open or closed as set.
+        return '<div class="h5ap-transcript-dock" data-player="' . esc_attr($player_id) . '" data-inline-open="' . ($args['open'] ? '1' : '0') . '" hidden>'
             . '<button type="button" class="h5ap-transcript-dock__toggle" aria-expanded="false">' . esc_html__('Transcript', 'html5-audio-player') . '</button>'
             . $html
             . '</div>';
@@ -377,9 +381,9 @@ class Transcript
                     'type'       => 'content',
                     'dependency' => $dependency,
                     // Same look as the other section headers in this metabox.
-                    'content'    => '<div style="margin: 24px 0 5px 0; padding: 10px 14px; background: #f8fafc; border-left: 4px solid #0d9488; border-radius: 4px; font-weight: 700; font-size: 13px; color: #1e293b; display: flex; align-items: center; gap: 8px;">'
+                    'content'    => '<div style="margin: 24px 0 5px 0; padding: 10px 14px; background: #f8fafc; border-left: 4px solid #04a504; border-radius: 4px; font-weight: 700; font-size: 13px; color: #1e293b; display: flex; align-items: center; gap: 8px;">'
                         . '<span>&#128221;</span> ' . ($types === 'opt-1' ? esc_html__('5. Transcript', 'html5-audio-player') : esc_html__('Transcript', 'html5-audio-player'))
-                        . ' <span style="background:#04a504;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;margin-left:6px;font-weight:700;letter-spacing:0.04em;">' . esc_html__('NEW', 'html5-audio-player') . '</span></div>',
+                        . ' <span style="background:#04a504;color:#fff;font-size:10px;padding:2px 6px;border-radius:0;margin-left:6px;font-weight:700;letter-spacing:0.04em;">' . esc_html__('NEW', 'html5-audio-player') . '</span></div>',
                 ];
             case 'show':
                 return [
@@ -442,7 +446,7 @@ class Transcript
                 return [
                     'id'         => 'transcript_radius',
                     'type'       => 'slider',
-                    'title'      => __('Transcript Corner Radius', 'html5-audio-player') . ' <span class="h5ap-new-badge" style="background:#2563eb;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;margin-left:6px;font-weight:600;">' . esc_html__('NEW', 'html5-audio-player') . '</span>',
+                    'title'      => __('Transcript Corner Radius', 'html5-audio-player') . ' <span class="h5ap-new-badge" style="background:#04a504;color:#fff;font-size:10px;padding:2px 6px;border-radius:0;margin-left:6px;font-weight:600;">' . esc_html__('NEW', 'html5-audio-player') . '</span>',
                     'desc'       => __('Round the corners of the transcript box. 0 keeps them square.', 'html5-audio-player'),
                     'min'        => 0,
                     'max'        => 40,
@@ -461,7 +465,7 @@ class Transcript
                 return [
                     'id'         => $name === 'colors' ? 'transcript_colors' : 'transcript_colors_list',
                     'type'       => 'color_group',
-                    'title'      => __('Transcript Line Colors', 'html5-audio-player') . ' <span class="h5ap-new-badge" style="background:#2563eb;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;margin-left:6px;font-weight:600;">' . esc_html__('NEW', 'html5-audio-player') . '</span>',
+                    'title'      => __('Transcript Line Colors', 'html5-audio-player') . ' <span class="h5ap-new-badge" style="background:#04a504;color:#fff;font-size:10px;padding:2px 6px;border-radius:0;margin-left:6px;font-weight:600;">' . esc_html__('NEW', 'html5-audio-player') . '</span>',
                     'desc'       => __('Colors of the transcript lines only: their text and background, the colors when the mouse is over a line, and the background of the line that is playing. Leave a color empty to keep the default look.', 'html5-audio-player'),
                     'options'    => $options,
                     'sanitize'   => [__CLASS__, 'sanitize_colors'],
@@ -532,7 +536,7 @@ class Transcript
     public static function register_elementor_controls($widget)
     {
         $widget->start_controls_section('h5ap_transcript_section', [
-            'label' => esc_html__('Transcript', 'html5-audio-player') . ' <span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:#2563eb;color:#fff;font-size:9px;font-weight:700;line-height:1.6;letter-spacing:0.04em;vertical-align:middle;">' . esc_html__('NEW', 'html5-audio-player') . '</span>',
+            'label' => esc_html__('Transcript', 'html5-audio-player') . ' <span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:0;background:#04a504;color:#fff;font-size:9px;font-weight:700;line-height:1.6;letter-spacing:0.04em;vertical-align:middle;">' . esc_html__('NEW', 'html5-audio-player') . '</span>',
             'tab'   => \Elementor\Controls_Manager::TAB_CONTENT,
         ]);
 
@@ -581,7 +585,7 @@ class Transcript
         $widget->end_controls_section();
 
         $widget->start_controls_section('h5ap_transcript_style_section', [
-            'label'     => esc_html__('Transcript', 'html5-audio-player') . ' <span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:#2563eb;color:#fff;font-size:9px;font-weight:700;line-height:1.6;letter-spacing:0.04em;vertical-align:middle;">' . esc_html__('NEW', 'html5-audio-player') . '</span>',
+            'label'     => esc_html__('Transcript', 'html5-audio-player') . ' <span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:0;background:#04a504;color:#fff;font-size:9px;font-weight:700;line-height:1.6;letter-spacing:0.04em;vertical-align:middle;">' . esc_html__('NEW', 'html5-audio-player') . '</span>',
             'tab'       => \Elementor\Controls_Manager::TAB_STYLE,
             'condition' => ['h5ap_show_transcript' => 'yes'],
         ]);

@@ -253,6 +253,8 @@ const setupTranscript = (box) => {
 /**
  * Sticky player: the transcript sits in a dock above the fixed bar, opened with the "Transcript" button.
  * The dock follows the bar's height and is hidden while the bar is hidden (closed by the visitor).
+ * Before the player docks (Enable Sticky docks only after scrolling), the transcript shows below the player
+ * like a normal one ("is-inline"). Both views use the same transcript, so it stays in sync with the audio.
  */
 const setupDock = (dock) => {
     dock.dataset.ready = '1';
@@ -263,6 +265,13 @@ const setupDock = (dock) => {
         return;
     }
 
+    let inline = false;
+    // The player's width suits the box below the player; in the dock the panel uses the dock's own width.
+    const inlineWidth = panel.style.width;
+    panel.style.removeProperty('width');
+    // Open or closed below the player, as set in the player settings; kept when the visitor opens or closes it there.
+    let inlineOpen = dock.dataset.inlineOpen === '1';
+
     const setOpen = (open) => {
         dock.classList.toggle('is-open', open);
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -270,17 +279,49 @@ const setupDock = (dock) => {
     };
     setOpen(dock.dataset.open === '1');
     toggle.addEventListener('click', () => setOpen(!dock.classList.contains('is-open')));
-    // The panel's own header also closes it.
+    // The panel's own header also closes it in the dock; below the player it opens and closes it as usual.
     panel.querySelector('.h5ap-transcript__summary')?.addEventListener('click', (event) => {
+        if (inline) {
+            return;
+        }
         event.preventDefault();
         setOpen(false);
     });
+    panel.addEventListener('toggle', () => {
+        if (inline) {
+            inlineOpen = panel.open;
+        }
+    });
+
+    const setInline = (value) => {
+        if (value === inline) {
+            return;
+        }
+        inline = value;
+        dock.classList.toggle('is-inline', value);
+        if (value) {
+            dock.classList.remove('is-open');
+            if (inlineWidth) {
+                panel.style.width = inlineWidth;
+            }
+            panel.open = inlineOpen;
+        } else {
+            panel.style.removeProperty('width');
+            // Docking starts closed, so the panel never covers the page by itself.
+            setOpen(false);
+        }
+    };
 
     const place = () => {
-        const bar = root.querySelector('.h5ap-sticky');
+        const bar = root.querySelector('.h5ap_skin');
         const visible = Boolean(bar) && bar.getClientRects().length > 0 && getComputedStyle(bar).visibility !== 'hidden';
         dock.hidden = !visible;
-        if (visible) {
+        if (!visible) {
+            return;
+        }
+        const docked = bar.classList.contains('h5ap-sticky');
+        setInline(!docked);
+        if (docked) {
             dock.style.setProperty('--h5ap-dock-bottom', `${Math.round(bar.getBoundingClientRect().height) + 12}px`);
         }
     };

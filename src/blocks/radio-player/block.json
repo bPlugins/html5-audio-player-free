@@ -13,7 +13,7 @@
     "Radio Player",
     "mp3 player"
   ],
-  "textdomain": "h5ap",
+  "textdomain": "html5-audio-player",
   "attributes": {
     "postId": {
       "type": "number"
@@ -180,7 +180,6 @@
     }
   },
   "editorStyle": [
-    "file:./style-index.css",
     "file:./index.css",
     "bplugins-plyrio",
     "file:./view.css"

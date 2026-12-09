@@ -23,6 +23,8 @@ if (!class_exists('H5APAdmin')) {
 
 				wp_enqueue_script('h5ap-admin-script', H5AP_PLUGIN_DIR . 'build/dashboard.js', ['react', 'react-dom',  'wp-components', 'wp-i18n', 'wp-api', 'wp-util', 'lodash', 'wp-media-utils', 'wp-data', 'wp-core-data', 'wp-api-request'], H5AP_VERSION, true);
 				
+				wp_set_script_translations('h5ap-admin-script', 'html5-audio-player', plugin_dir_path(__DIR__) . 'languages');
+
 				wp_localize_script( 'h5ap-admin-script', 'h5apDashboard', [
 					'dir' => H5AP_PLUGIN_DIR,
 				] );
@@ -38,21 +40,20 @@ if (!class_exists('H5APAdmin')) {
 				'manage_options',
 				'html5-audio-player',
 				 [$this, 'dashboardPage'],
-				H5AP_PLUGIN_DIR . '/assets/images/icn.png',
-				14
+				H5AP_PLUGIN_DIR . '/assets/images/icn.png'
 			);
 
 			add_submenu_page(
 				'html5-audio-player',
 				__('Help & Demos', 'html5-audio-player'),
-				'<span style="color: #f18500; font-weight: 600;">Help & Demos</span>', 
+				esc_html__('Help & Demos', 'html5-audio-player'),
 				'manage_options',
 				'html5-audio-player-help-demo',
 				[$this, 'dashboardPage'],
 				50
 			);
 
-			add_submenu_page(
+			$add_new_hook = add_submenu_page(
 				'html5-audio-player',
 				__('Add New', 'html5-audio-player'),
 				__(' &#8627; Add New', 'html5-audio-player'),
@@ -62,7 +63,7 @@ if (!class_exists('H5APAdmin')) {
 				1
 			);
 
-			add_submenu_page(
+			$add_new_radio_hook = add_submenu_page(
 				'html5-audio-player',
 				__('Add New', 'html5-audio-player'),
 				__(' &#8627; Add New', 'html5-audio-player'),
@@ -71,6 +72,14 @@ if (!class_exists('H5APAdmin')) {
 				[$this, 'redirectToAddNewRadio'],
 				3
 			);
+
+			// Redirect before the admin page starts printing, so no JavaScript redirect is needed.
+			if ($add_new_hook) {
+				add_action('load-' . $add_new_hook, [$this, 'redirectToAddNew']);
+			}
+			if ($add_new_radio_hook) {
+				add_action('load-' . $add_new_radio_hook, [$this, 'redirectToAddNewRadio']);
+			}
 
 			add_submenu_page(
 				'html5-audio-player',
@@ -98,8 +107,6 @@ if (!class_exists('H5APAdmin')) {
 				id='h5apAdminDashboard'
 				data-info='<?php echo esc_attr(wp_json_encode([
 								'version'               => H5AP_VERSION,
-								'isPremium'             => false,
-								'hasPro'                => false,
 								'adminUrl' => admin_url(),
 								'isElementorActive'     => class_exists( '\Elementor\Plugin' ),
 								'deleteDataOnUninstall' => (bool) get_option( 'h5ap_delete_data_on_uninstall', false ),
@@ -111,31 +118,28 @@ if (!class_exists('H5APAdmin')) {
 
 		
 		function redirectToAddNew()
-				{
-					if (function_exists('headers_sent') && headers_sent()) {
-					?>
-						<script>
-							window.location.href = "<?php echo esc_url(admin_url('post-new.php?post_type=audioplayer')); ?>";
-						</script>
-					<?php
-					} else {
-						wp_safe_redirect(admin_url('post-new.php?post_type=audioplayer'));
-					}
-				}
+		{
+			$this->redirectTo(admin_url('post-new.php?post_type=audioplayer'));
+		}
 
-				/**	
-				 * Redirect to add new Model Viewer
-				 * */
-				function redirectToAddNewRadio(){
-					if (function_exists('headers_sent') && headers_sent()) {
-					?>
-						<script>
-							window.location.href = "<?php echo esc_url(admin_url('post-new.php?post_type=radioplayer')); ?>";
-						</script>
-		<?php
-			} else {
-				wp_safe_redirect(admin_url('post-new.php?post_type=radioplayer'));
+		/**
+		 * Redirect to add new Radio Player
+		 * */
+		function redirectToAddNewRadio()
+		{
+			$this->redirectTo(admin_url('post-new.php?post_type=radioplayer'));
+		}
+
+		/**
+		 * Runs on the page's load hook, before any output. If output has already started, show a link instead.
+		 */
+		private function redirectTo($url)
+		{
+			if (!headers_sent()) {
+				wp_safe_redirect($url);
+				exit;
 			}
+			echo '<div class="wrap"><p><a class="button button-primary" href="' . esc_url($url) . '">' . esc_html__('Add New', 'html5-audio-player') . '</a></p></div>';
 		}
 
 		/**

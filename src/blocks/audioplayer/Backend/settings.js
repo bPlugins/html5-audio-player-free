@@ -3,10 +3,13 @@ import { withSelect } from '@wordpress/data';
 import { compose } from '@wordpress/compose';
 import { Fragment, useEffect } from 'react'
 import PanelItem from "../../components/PanelItem/PanelItem";
-import { ColorControl, InlineMediaUpload, Notice } from './../../../../../bpl-tools/Components'
+import './../../../../../bpl-tools/Components/style.scss';
+import { ColorControl } from './../../../../../bpl-tools/Components/ColorControl/ColorControl';
+import { InlineMediaUpload } from './../../../../../bpl-tools/Components/MediaControl/MediaControl';
+import Notice from './../../../../../bpl-tools/Components/Notice';
 import { TabPanel, Panel, PanelBody, PanelRow, ToggleControl, __experimentalUnitControl as UnitControl, SelectControl, RadioControl, RangeControl } from '@wordpress/components';
 import { AlignmentToolbar, BlockControls, InspectorControls } from '@wordpress/block-editor';
-import { AdvertiseCard } from '../../../../../bpl-tools/ProControls/index.js';
+import AdvertiseCard from '../../../../../bpl-tools/ProControls/AdvertiseCard';
 import NewBadge from '../../components/NewBadge/NewBadge.js';
 import TranscriptPanel from './TranscriptPanel';
 import TranscriptColors from '../../components/Transcript/TranscriptColors.js';
@@ -99,25 +102,25 @@ const Settings = ({ attributes, setAttributes, siteUrl }) => {
                       <PanelBody className="bPlPanelBody">
                         <SelectControl
                           className='mt10'
-                          label={__("Select Skin:", "h5ap")}
+                          label={__("Select Skin:", "html5-audio-player")}
                           labelPosition='left'
                           options={skins.map((item) => ({ label: item, value: item.replace(" ", "-") }))}
                           value={skin}
                           onChange={(skin) => setAttributes({ skin })}
                         />
 
-                        <InlineMediaUpload className='mt10' label={__("Upload Audio File", "h5ap")} types={["audio"]} value={source} onChange={(source) => setAttributes({ source })} placeholder="Audio URL" />
+                        <InlineMediaUpload className='mt10' label={__("Upload Audio File", "html5-audio-player")} types={["audio"]} value={source} onChange={(source) => setAttributes({ source })} placeholder="Audio URL" />
 
                         {["Fusion", "Wave", "Card-1", "Card-2", "Simple-2", "Player9", "Player10", "Player11"].includes(skin) && (
                           <Fragment>
                             {!(skin === "Fusion" && hideThumbnail) && (
-                              <InlineMediaUpload className='mt10' label={__("Poster/Thumbnail", "h5ap")} value={poster} type={["image"]} onChange={(poster) => setAttributes({ poster })} />
+                              <InlineMediaUpload className='mt10' label={__("Poster/Thumbnail", "html5-audio-player")} value={poster} type={["image"]} onChange={(poster) => setAttributes({ poster })} />
                             )}
                             {skin === "Fusion" && (
                               <ToggleControl className="mt10" label={<LabelWithHelp label={<span style={{ display: 'flex', alignItems: 'center' }}>
-                                  {__("Hide Thumbnail", "h5ap")}
+                                  {__("Hide Thumbnail", "html5-audio-player")}
                                   <NewBadge />
-                                </span>} help={__("Show the player without any image.", "h5ap")} />} checked={!!hideThumbnail} onChange={() => setAttributes({ hideThumbnail: !hideThumbnail })} />
+                                </span>} help={__("Show the player without any image.", "html5-audio-player")} />} checked={!!hideThumbnail} onChange={() => setAttributes({ hideThumbnail: !hideThumbnail })} />
                             )}
                           </Fragment>
                         )}
@@ -127,14 +130,14 @@ const Settings = ({ attributes, setAttributes, siteUrl }) => {
                              className="mt10"
                              label={
                                <span style={{ display: 'flex', alignItems: 'center' }}>
-                                 {__("Waveform Style", "h5ap")}
+                                 {__("Waveform Style", "html5-audio-player")}
                                  <NewBadge />
                                </span>
                              }
                              value={waveType || 'equalizer'}
                              options={[
-                               { label: __('Real-time Equalizer (Jumping Bars)', "h5ap"), value: 'equalizer' },
-                               { label: __('Static Waveform (SoundCloud Style)', "h5ap"), value: 'waveform' },
+                               { label: __('Real-time Equalizer (Jumping Bars)', "html5-audio-player"), value: 'equalizer' },
+                               { label: __('Static Waveform (SoundCloud Style)', "html5-audio-player"), value: 'waveform' },
                              ]}
                              onChange={(waveType) => setAttributes({ waveType })}
                            />
@@ -142,19 +145,19 @@ const Settings = ({ attributes, setAttributes, siteUrl }) => {
 
                         {!['Default', "Simple-1", "Simple-2"].includes(skin) && (
                           <Fragment>
-                            <PanelItem className='mt10' label={__("Title", "h5ap")} value={title} placeholder={__("Audio Title", "h5ap")} onChange={(title) => setAttributes({ title })} />
+                            <PanelItem className='mt10' label={__("Title", "html5-audio-player")} value={title} placeholder={__("Audio Title", "html5-audio-player")} onChange={(title) => setAttributes({ title })} />
                           </Fragment>
                         )}
 
                         {!['Default', 'Fusion', 'Stamp', "Simple-1", "Simple-2"].includes(skin) && (
                           <Fragment>
-                            <PanelItem className='mt10' label={__("Artist", "h5ap")} value={artist} placeholder={__("Artist", "h5ap")} onChange={(artist) => setAttributes({ artist })} />
+                            <PanelItem className='mt10' label={__("Artist", "html5-audio-player")} value={artist} placeholder={__("Artist", "html5-audio-player")} onChange={(artist) => setAttributes({ artist })} />
                           </Fragment>
                         )}
 
                         <RadioControl
                           className='mt15'
-                          label={__("Preload", "h5ap")}
+                          label={__("Preload", "html5-audio-player")}
                           selected={preload}
                           options={[
                             { label: 'Auto', value: 'auto' },
@@ -164,30 +167,30 @@ const Settings = ({ attributes, setAttributes, siteUrl }) => {
                           onChange={(value) => setAttributes({ preload: value })}
                         />
 
-                        <ToggleControl className="mt10" label={<LabelWithHelp label={__("Autoplay", "h5ap")} help={__("This behavior may vary depending on the browser.", "h5ap")} />} id="autoplay" checked={autoplay} onChange={() => setAttributes({ autoplay: !autoplay })} />
+                        <ToggleControl className="mt10" label={<LabelWithHelp label={__("Autoplay", "html5-audio-player")} help={__("This behavior may vary depending on the browser.", "html5-audio-player")} />} id="autoplay" checked={autoplay} onChange={() => setAttributes({ autoplay: !autoplay })} />
 
-                        <ToggleControl className="mt10" label={__("Repeat", "h5ap")} id="repeat" checked={repeat} onChange={() => setAttributes({ repeat: !repeat })} />
+                        <ToggleControl className="mt10" label={__("Repeat", "html5-audio-player")} id="repeat" checked={repeat} onChange={() => setAttributes({ repeat: !repeat })} />
 
-                        <ToggleControl className="mt10" label={__("Muted", "h5ap")} id="muted" checked={muted} onChange={() => setAttributes({ muted: !muted })} />
+                        <ToggleControl className="mt10" label={__("Muted", "html5-audio-player")} id="muted" checked={muted} onChange={() => setAttributes({ muted: !muted })} />
 
-                        <ToggleControl className="mt10" label={__("Loader", "h5ap")} id="loader" checked={loader} onChange={() => setAttributes({ loader: !loader })} />
+                        <ToggleControl className="mt10" label={__("Loader", "html5-audio-player")} id="loader" checked={loader} onChange={() => setAttributes({ loader: !loader })} />
 
                         {!isSticky && (
                           <SelectControl
                             className='mt10'
-                            label={<LabelWithHelp label={__("Lazy Load", 'h5ap')} help={__("Load player only when in viewport. (Unavailable when 'Enable Sticky' is active).", "h5ap")} />}
+                            label={<LabelWithHelp label={__("Lazy Load", 'html5-audio-player')} help={__("Load player only when in viewport. (Unavailable when 'Enable Sticky' is active).", "html5-audio-player")} />}
                             value={lazyLoad}
                             options={[
-                              { label: __('Inherit (Global Settings)', 'h5ap'), value: 'default' },
-                              { label: __('Enable', 'h5ap'), value: 'on' },
-                              { label: __('Disable', 'h5ap'), value: 'off' },
+                              { label: __('Inherit (Global Settings)', 'html5-audio-player'), value: 'default' },
+                              { label: __('Enable', 'html5-audio-player'), value: 'on' },
+                              { label: __('Disable', 'html5-audio-player'), value: 'off' },
                             ]}
                             onChange={(value) => setAttributes({ lazyLoad: value })}
                           />
                         )}
 
                         {["Default", "Fusion", "Stamp", "Wave", "Simple-1", "Simple-2"].includes(skin) &&
-                          <ToggleControl className="mt15" label={<LabelWithHelp label={__("Enable Sticky", "h5ap")} help={__("Keep player visible while scrolling. (Hides Lazy Load since sticky players must load immediately).", "h5ap")} />} id="isSticky" checked={isSticky} onChange={() => setAttributes({ isSticky: !isSticky })} />
+                          <ToggleControl className="mt15" label={<LabelWithHelp label={__("Enable Sticky", "html5-audio-player")} help={__("Keep player visible while scrolling. (Hides Lazy Load since sticky players must load immediately).", "html5-audio-player")} />} id="isSticky" checked={isSticky} onChange={() => setAttributes({ isSticky: !isSticky })} />
                         }
                         <Notice status='premium' isIcon={true} className="mt15">{getSettingsPremiumNoticeText()}</Notice>
                       </PanelBody>
@@ -203,7 +206,7 @@ const Settings = ({ attributes, setAttributes, siteUrl }) => {
                           <Fragment>
                             {controlSettings.filter((item) => ["Play", "Progress", "Mute", "Volume", "Duration", "Current Time", "Settings"].includes(item)).map((item) => {
                               const control = item.toLocaleLowerCase()?.replace(" ", "-");
-                              return <ToggleControl className="mb5" key={control} label={__(item, "h5ap")} id={control} checked={controls[control]} onChange={() => handleControl(control)} />;
+                              return <ToggleControl className="mb5" key={control} label={__(item, "html5-audio-player")} id={control} checked={controls[control]} onChange={() => handleControl(control)} />;
                             })}
 
                             <Notice status='premium' isIcon={true}>
@@ -213,7 +216,7 @@ const Settings = ({ attributes, setAttributes, siteUrl }) => {
                             </Notice>
                           </Fragment>
                         )
-                        : __("Controls are available only Default skin", "h5ap")}
+                        : __("Controls are available only Default skin", "html5-audio-player")}
                     </PanelBody>
                   </Panel>
                 )}
@@ -223,7 +226,7 @@ const Settings = ({ attributes, setAttributes, siteUrl }) => {
                       <PanelBody className="bplPanelBody">
                         <PanelRow>
                           <UnitControl
-                            label={__("Width", "h5ap")}
+                            label={__("Width", "html5-audio-player")}
                             labelPosition="side"
                             units={[
                               { value: "px", label: "px", default: 500 },
@@ -237,7 +240,7 @@ const Settings = ({ attributes, setAttributes, siteUrl }) => {
                         {["Default", "Fusion", "Stamp", "Wave", "Card 2", "Simple 1"].includes(skin.replace("-", " ")) && (
                           <PanelRow>
                             <UnitControl
-                              label={__("Radius", "bpm")}
+                              label={__("Radius", "html5-audio-player")}
                               units={[
                                 { label: "px", value: "px", default: 0 },
                                 { label: "%", value: "%", default: 0 },
@@ -253,7 +256,7 @@ const Settings = ({ attributes, setAttributes, siteUrl }) => {
 
                         {["Default", "Player11", "Player10", "Player9", "Simple 2", "Simple 1", "Card 2", "Card 1", "Wave", "Stamp", "Fusion"].includes(skin.replace("-", " ")) && (
                           <Fragment>
-                            <ColorControl label={__("Control Color", "h5ap")} value={controlColor} defaultColor={"#4a5464"} onChange={(controlColor) => setAttributes({ controlColor })} />
+                            <ColorControl label={__("Control Color", "html5-audio-player")} value={controlColor} defaultColor={"#4a5464"} onChange={(controlColor) => setAttributes({ controlColor })} />
                           </Fragment>
                         )}
 
@@ -262,10 +265,10 @@ const Settings = ({ attributes, setAttributes, siteUrl }) => {
                     </Panel>
                     {attributes.showTranscript && (
                       <Panel>
-                        <PanelBody className="bPlPanelBody" title={<>{__('Transcript', 'h5ap')}<NewBadge /></>} initialOpen={true}>
+                        <PanelBody className="bPlPanelBody" title={<>{__('Transcript', 'html5-audio-player')}<NewBadge /></>} initialOpen={true}>
                           <PanelRow>
                             <UnitControl
-                              label={<LabelWithHelp label={__('Radius', 'h5ap')} help={__('Round the corners of the transcript box. 0 keeps them square.', 'h5ap')} />}
+                              label={<LabelWithHelp label={__('Radius', 'html5-audio-player')} help={__('Round the corners of the transcript box. 0 keeps them square.', 'html5-audio-player')} />}
                               labelPosition="side"
                               units={[{ value: 'px', label: 'px', default: 0 }]}
                               min={0}
@@ -285,7 +288,7 @@ const Settings = ({ attributes, setAttributes, siteUrl }) => {
           }}
         </TabPanel>
         <BlockControls>
-          <AlignmentToolbar value={alignment} onChange={val => setAttributes({ alignment: val })} describedBy={__('Alignment')} alignmentControls={[
+          <AlignmentToolbar value={alignment} onChange={val => setAttributes({ alignment: val })} describedBy={__('Alignment', 'html5-audio-player')} alignmentControls={[
             { title: __('Left', 'html5-audio-player'), align: 'left', icon: 'align-left' },
             { title: __('Center', 'html5-audio-player'), align: 'center', icon: 'align-center' },
             { title: __('Right', 'html5-audio-player'), align: 'right', icon: 'align-right' }

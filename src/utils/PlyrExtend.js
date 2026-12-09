@@ -1,12 +1,10 @@
-import { generateKeyFromUrl } from "../js/utils";
 import trackPlayer from "./h5apAnalytics";
 
-// config = {disablePause: false, startTime: 0}
+// config = {startTime: 0}
 class PlyrExtend {
     constructor(player, config) {
         this.player = player;
         this.config = config || {};
-        this.key = null;
         this.configure();
         this.setupDuration();
 
@@ -39,16 +37,7 @@ class PlyrExtend {
 
     configure() {
         this.player.on('loadedmetadata', () => {
-            this.key = generateKeyFromUrl(this.player.source)
-            if (!this.config.saveState) {
-                this.player.currentTime = parseInt(this.config.startTime);
-            } else {
-                const state = localStorage.getItem(this.key);
-                if (state) {
-                    const { currentTime } = JSON.parse(state);
-                    this.player.currentTime = currentTime;
-                }
-            }
+            this.player.currentTime = parseInt(this.config.startTime) || 0;
 
             if (this.player.volume === 0) {
                 this.player.volume = 0.4;
@@ -58,18 +47,6 @@ class PlyrExtend {
                 this.player.muted = this.config.muted;
             }
         });
-        if (this.config.disablePause) {
-            this.player.on('pause', () => {
-                this.player.play();
-            });
-        }
-
-        if (this.config.saveState) {
-            this.player.on('timeupdate', () => {
-                this.saveState();
-            });
-
-        }
     }
 
     setupDuration() {
@@ -160,12 +137,6 @@ class PlyrExtend {
         } else {
             updateDuration();
         }
-    }
-
-    saveState() {
-        const currentTime = this.player.currentTime;
-        const state = { currentTime };
-        localStorage.setItem(this.key, JSON.stringify(state));
     }
 
     init(player) {

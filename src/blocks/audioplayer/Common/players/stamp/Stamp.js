@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { startAutoplay } from '../../../../../utils/autoplay';
 
 import skinStamp from "./skinStamp";
 import "./stamp.scss";
@@ -11,10 +12,11 @@ import { resolveAudioSrc } from "../../../../../utils/gDriveProxy";
 
 function Stamp(props) {
     const { attributes, containerRef, className } = props;
-    const { source: rawSource, title, repeat, autoplay, muted, seekTime, startTime, disablePause, saveState, preload } = attributes;
+    const { source: rawSource, title, repeat, autoplay, muted, seekTime, startTime, preload } = attributes;
     const source = resolveAudioSrc(rawSource);
     const isMuted = Boolean(muted === true || muted === 'true');
-    const effectiveMuted = autoplay ? true : isMuted;
+    // Autoplay starts muted, so browsers allow it. The editor shows Muted as on whenever AutoPlay is on.
+    const effectiveMuted = isMuted || !!autoplay;
 
     useEffect(() => {
         if (!containerRef.current) {
@@ -32,17 +34,10 @@ function Stamp(props) {
 
         player.muted = effectiveMuted;
 
-        new PlyrExtend(player, { source, title: attributes.title, disablePause, startTime, saveState, muted: effectiveMuted });
+        new PlyrExtend(player, { source, title: attributes.title, startTime, muted: effectiveMuted });
 
         if (autoplay) {
-            try {
-                const playPromise = player.play();
-                if (playPromise && playPromise.catch) {
-                    playPromise.catch(e => console.log('Autoplay blocked by browser in editor preview:', e));
-                }
-            } catch (e) {
-                console.log('Autoplay failed:', e);
-            }
+            startAutoplay(player);
         }
 
 

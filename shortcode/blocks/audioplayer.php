@@ -18,9 +18,10 @@ $skin_defaults = [
 
 $defaults = $skin_defaults[$standard_skin_lower] ?? ['bg' => '#161616', 'control' => '#fff', 'primary' => '#195FF6'];
 
-$background     = $meta('background', $defaults['bg']);
-$sticky_simple_background = $meta('sticky_simple_background');
-$primary_color  = $meta('primary_color', $defaults['primary']);
+// An empty saved color means "use the skin's default".
+$background     = h5ap_css_color($meta('background', ''), $defaults['bg']);
+$sticky_simple_background = h5ap_css_color($meta('sticky_simple_background'), '');
+$primary_color  = h5ap_css_color($meta('primary_color', ''), $defaults['primary']);
 $sticky_download = $meta('sticky_download', false, true);
 $download       = $meta('fusion_download', false, true);
 $sticky_skin    = $meta('sticky_skin', 'Fusion');
@@ -36,13 +37,13 @@ if ($type === 'opt-3') {
     $download = $sticky_download;
 }
 
-if ($standard_skin_lower === 'default' && !empty($settings_background)) {
-    $bgColor = $settings_background;
+if ($standard_skin_lower === 'default' && h5ap_css_color($settings_background) !== '') {
+    $bgColor = h5ap_css_color($settings_background);
 }
 
 $saved_control_color = $meta('control_color', null);
 if ($saved_control_color !== null && $saved_control_color !== '' && $saved_control_color !== '#fff' && $saved_control_color !== '#4A5464') {
-    $control_color = $saved_control_color;
+    $control_color = h5ap_css_color($saved_control_color, $defaults['control']);
 } else {
     $control_color = $defaults['control'];
 }
@@ -99,8 +100,8 @@ $block = [
         'hideThumbnail' => $meta('hide_poster', false, true),
         'title'         => $type === 'opt-3' ? $meta('title_sticky') : $meta('title'),
         'artist'        => $meta('author'),
-        'color'         => $meta('color', '#fff'),
-        'textColor'     => $meta('color', '#fff'),
+        'color'         => h5ap_css_color($meta('color', ''), '#fff'),
+        'textColor'     => h5ap_css_color($meta('color', ''), '#fff'),
         'primaryColor'  => $primary_color,
         'hoverColor'    => '#00B3FF',
         'controlColor'  => $control_color,
@@ -109,21 +110,22 @@ $block = [
         'repeat'        => $meta('repeat', false, true),
         'autoplay'      => $meta('autoplay', false, true),
         'isSticky'      => $type === 'opt-3' || $meta('enable_sticky', false),
+        // The Sticky Player type is a fixed bar from the start; a Standard player with Enable Sticky docks only after the visitor scrolls past it.
+        'stickyAfterScroll' => $type !== 'opt-3',
         'muted'         => $meta('muted', false, true),
         'loader'        => !$meta('disable_loader', true, true),
-        'saveState'     => $meta('save_state', false, true),
-        'disablePause'  => $meta('disable_pause', false, true),
-        'seekTime'      => (int) $meta('seektime', 10),
-        'startTime'     => (int)$meta('startTime', 0),
+        // Seek time and start time have no setting in the free version, so the defaults are used.
+        'seekTime'      => 10,
+        'startTime'     => 0,
         'preload'       => $meta('preload', 'metadata'),
         'download'      => $download,
-        'width'         => $width['width'] . $width['unit'],
-        'radius'        => $type === 'opt-3' ? 0 : $meta('radius', '5') . 'px',
+        'width'         => (is_array($width) && is_numeric($width['width'] ?? null) && in_array($width['unit'] ?? 'px', ['px', '%'], true)) ? $width['width'] . ($width['unit'] ?? 'px') : '100%',
+        'radius'        => $type === 'opt-3' ? 0 : (is_numeric($meta('radius', '5')) ? $meta('radius', '5') : '5') . 'px',
         'lazyLoad'      => $lazy_load_meta,
         'controls'      => $controls_attr,
         'waveType'      => $meta('waveType', 'equalizer'),
         'options'       => [
-            'volume' => (float) $meta($type === 'opt-3' ? 'sticky_volume' : 'plp_volume', 0.5),
+            'volume' => is_numeric($meta($type === 'opt-3' ? 'sticky_volume' : 'plp_volume', 0.5)) ? (float) $meta($type === 'opt-3' ? 'sticky_volume' : 'plp_volume', 0.5) : 0.5,
         ],
         'style'         => null,
         'CSS'           => '',

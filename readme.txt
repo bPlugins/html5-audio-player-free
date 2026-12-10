@@ -134,7 +134,7 @@ Like that plugin? Hate it? Want a new feature? **[Send your feedback](https://bp
 
 The human-readable source of every compiled file in `build/` (the `src/` folder, `package.json` and `webpack.config.js`) is on GitHub: [**HTML5 Audio Player on GitHub**](https://github.com/bPlugins/html5-audio-player-free). The code of this version is under the tag [v2.11.0](https://github.com/bPlugins/html5-audio-player-free/tree/v2.11.0). You can also report bugs and contribute there. The shared editor components come from [bpl-tools](https://github.com/bPlugins/bpl-tools).
 
-To build: put `bpl-tools` version [2.0.2](https://github.com/bPlugins/bpl-tools/tree/v2.0.2) (git tag v2.0.2) next to the plugin folder (`wp-content/plugins/bpl-tools`), then run `npm install` and `npx wp-scripts build --webpack-copy-php` in the plugin folder.
+To build: put `bpl-tools` version [2.3.0](https://github.com/bPlugins/bpl-tools/tree/v2.3.0) (git tag v2.3.0) next to the plugin folder (`wp-content/plugins/bpl-tools`), then run `npm install` and `npx wp-scripts build --webpack-copy-php` in the plugin folder.
 
 == Third-Party Libraries ==
 
@@ -184,10 +184,6 @@ To show the song that is playing, your server connects to the radio stream addre
 = Podcast RSS feeds =
 If you set a podcast RSS feed URL in the Audio Playlist block, your server downloads that feed (through WordPress) to list the episodes, and visitors' browsers play the episodes from the podcast host. The feed address is chosen by you; the terms and privacy policy of that podcast host apply.
 
-= bPlugins product API =
-The plugin's "Help & Demos" page (admin only) loads the current Pro plans, prices and offers from api.bplugins.com (wp-json/bpl/v1/products) only after you click "Show plans and prices" on its Pricing, Feature Comparison or deal page. Nothing is requested when the page opens. The request contains only this plugin's product ID; no personal data or site data is sent.
-Terms: https://bplugins.com/terms-of-service/ – Privacy Policy: https://bplugins.com/privacy-policy/
-
 = Freemius =
 Freemius handles the optional usage-data opt-in and the checkout for the Pro version. Data is sent only if you opt in, or when you click a buy button on the Pricing or Feature Comparison tab: it opens checkout.freemius.com in a new browser tab, with the plan you picked. The plugin loads no Freemius script for this. See https://freemius.com/help/documentation/wordpress-sdk/opt-in-message/ for what the opt-in sends.
 Terms: https://freemius.com/terms/ – Privacy Policy: https://freemius.com/privacy/
@@ -196,10 +192,6 @@ Terms: https://freemius.com/terms/ – Privacy Policy: https://freemius.com/priv
 The admin-only "Help & Demos" page links to the live demos on audioplayerwp.com and to tutorial videos on YouTube. They open in a new tab only when you click them; the demo site and YouTube then receive your IP address and browser details.
 audioplayerwp.com is run by bPlugins: Terms https://bplugins.com/terms-of-service/ – Privacy https://bplugins.com/privacy-policy/
 YouTube: Terms https://www.youtube.com/t/terms – Privacy https://policies.google.com/privacy
-
-= WordPress.org =
-The "Help & Demos" page (admin only) has an "Our Plugins" tab. When an administrator opens that tab, the browser requests the list of bPlugins plugins (title, icon, short description, version, rating) from api.wordpress.org/plugins/info/1.2/, and the plugin icons in that list are loaded from ps.w.org (the WordPress.org image server). The request contains only the author name "bplugins" and the fields to return; no data about your site or visitors is sent. As with any web request, WordPress.org receives the IP address and browser details of the administrator who opened the tab.
-Terms: https://wordpress.org/about/privacy/ – Privacy Policy: https://wordpress.org/about/privacy/
 
 == Privacy ==
 
@@ -288,6 +280,7 @@ e.g.
 * **Security:** Analytics counting is rate limited, and [audio_player id] reads only posts the visitor can see.
 * **Privacy:** Audio Analytics is off on new installs and stores only plays and listening time.
 * **Privacy:** Player icons, fonts and images come from the plugin, and demos, videos and checkout open in a new tab. Other connections are listed under External Services.
+* **Privacy:** The Pricing and Feature Compare pages show the plans saved in the plugin, so the dashboard makes no request to another server for them.
 * **Improvement:** Removed Pro-only code and locked controls from the free version. Old players keep working with the free defaults.
 * **Improvement:** Shorter plugin name: HTML5 Audio Player - Podcast & MP3 Player.
 * **Improvement:** New [h5ap_player] shortcode (same as [player], which still works).

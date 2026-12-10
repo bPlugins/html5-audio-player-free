@@ -1,4 +1,3 @@
-import { __, sprintf } from '@wordpress/i18n';
 import { gutenbergTabIcon, shortcodeTabIcon, elementorTabIcon } from "./icons";
 
 const slug = 'html5-audio-player';
@@ -354,6 +353,7 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
                 '<strong>Security:</strong> Analytics counting is rate limited, and [audio_player id] reads only posts the visitor can see.',
                 '<strong>Privacy:</strong> Audio Analytics is off on new installs and stores only plays and listening time.',
                 '<strong>Privacy:</strong> Player icons, fonts and images come from the plugin, and demos, videos and checkout open in a new tab. Other connections are listed under External Services.',
+                '<strong>Privacy:</strong> The Pricing and Feature Compare pages show the plans saved in the plugin, so the dashboard makes no request to another server for them.',
                 '<strong>Improvement:</strong> Removed Pro-only code and locked controls from the free version. Old players keep working with the free defaults.',
                 '<strong>Improvement:</strong> Shorter plugin name: HTML5 Audio Player - Podcast &amp; MP3 Player.',
                 '<strong>Improvement:</strong> New [h5ap_player] shortcode (same as [player], which still works).',
@@ -414,3 +414,164 @@ export const pricingInfo = {
         selected: 3, // choose from licenses item
     }
 }
+
+/**
+ * Copy of https://api.bplugins.com/wp-json/bpl/v1/products/14260 with only what the Pricing and Feature Compare
+ * pages read. It is bundled so the pages need no request to another server. Refresh it when plans or prices change.
+ * The checkout always shows the real price.
+ */
+export const productInfo = {
+    "id": "14260",
+    "plans": [
+        {
+            "id": "23849",
+            "name": "free",
+            "title": "Free",
+            "description": null,
+            "features": [
+                {
+                    "title": "Standard or Sticky Player types"
+                },
+                {
+                    "title": "Default, Fusion, Stamp, Wave skins"
+                },
+                {
+                    "title": "Simple and Fusion sticky player skins"
+                },
+                {
+                    "title": "ShortCode to use Audio Player anywhere"
+                },
+                {
+                    "title": "Responsive &amp; lightweight on all devices"
+                },
+                {
+                    "title": "Adjust width, radius &amp; poster images"
+                },
+                {
+                    "title": "Display audio title and author name"
+                },
+                {
+                    "title": "Autoplay, preload &amp; mute on load"
+                },
+                {
+                    "title": "Loop audio seamlessly with repeat"
+                },
+                {
+                    "title": "Great for podcasts &amp; audio courses"
+                },
+                {
+                    "title": "Auto-loads MP3 or OGG by device"
+                },
+                {
+                    "title": "Works on Chrome, Firefox, Safari, Edge"
+                }
+            ]
+        },
+        {
+            "id": "23850",
+            "name": "pro",
+            "title": "Pro",
+            "description": null,
+            "pricing": [
+                {
+                    "licenses": 1,
+                    "monthly": 4.99,
+                    "annual": 47.88,
+                    "lifetime": 149.99
+                },
+                {
+                    "licenses": 3,
+                    "monthly": 8.99,
+                    "annual": 83.88,
+                    "lifetime": 259.99
+                },
+                {
+                    "licenses": 5,
+                    "monthly": 12.99,
+                    "annual": 119.88,
+                    "lifetime": 359.99
+                },
+                {
+                    "licenses": null,
+                    "monthly": 33.99,
+                    "annual": 323.88,
+                    "lifetime": 499.99
+                }
+            ],
+            "features": [
+                {
+                    "title": "Standard or Sticky Player types"
+                },
+                {
+                    "title": "Default, Fusion, Stamp, Wave skins"
+                },
+                {
+                    "title": "Simple and Fusion sticky player skins"
+                },
+                {
+                    "title": "ShortCode to use Audio Player anywhere"
+                },
+                {
+                    "title": "Responsive &amp; lightweight on all devices"
+                },
+                {
+                    "title": "Adjust width, radius &amp; poster images"
+                },
+                {
+                    "title": "Display audio title and author name"
+                },
+                {
+                    "title": "Autoplay, preload &amp; mute on load"
+                },
+                {
+                    "title": "Loop audio seamlessly with repeat"
+                },
+                {
+                    "title": "Great for podcasts &amp; audio courses"
+                },
+                {
+                    "title": "Auto-loads MP3 or OGG by device"
+                },
+                {
+                    "title": "Works on Chrome, Firefox, Safari, Edge"
+                },
+                {
+                    "title": "Podcast RSS Feed: Unlimited Episodes, Live Search & Pagination"
+                },
+                {
+                    "title": "Live Radio Streaming: Multi-Station Switcher & Backup Stream URL"
+                },
+                {
+                    "title": "Custom primary &amp; background colors"
+                },
+                {
+                    "title": "SoundCloud-Style Waveform Visualizer"
+                },
+                {
+                    "title": "Live Recently Played Song History"
+                },
+                {
+                    "title": "Set a custom audio start time"
+                },
+                {
+                    "title": "Playlist Player: Narrow & Extensive Views"
+                },
+                {
+                    "title": "7+ Exclusive Premium Player Skins"
+                },
+                {
+                    "title": "Shuffle Playlist & Hide Download Controls"
+                },
+                {
+                    "title": "Full Player Color Customization (Primary, background & hover)"
+                },
+                {
+                    "title": "Advanced Seek Controls & Save State (Resume playback)"
+                },
+                {
+                    "title": "Single Button Player + 100% Ad-Free Experience"
+                }
+            ]
+        }
+    ]
+};

@@ -2,16 +2,15 @@ import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 
 import Welcome from '../../../bpl-tools/Admin/Welcome';
 import Demos from '../../../bpl-tools/Admin/Demos';
-import Pricing from '../../../bpl-tools/Admin/Pricing';
-import FeatureCompare from '../../../bpl-tools/Admin/FeatureCompare';
+import PricingBase from '../../../bpl-tools/Admin/Pricing/Base';
+import FeatureCompareBase from '../../../bpl-tools/Admin/FeatureCompare/Base';
 import OurPlugins from '../../../bpl-tools/Admin/OurPlugins';
 
-import LoadOnClick from './LoadOnClick';
 import Settings from './Settings';
 import Layout from './Layout';
 // import Welcome from './Welcome';
 
-import { demoInfo, pricingInfo, welcomeInfo } from './utils/data';
+import { demoInfo, pricingInfo, productInfo, welcomeInfo } from './utils/data';
 
 const App = (props) => {
 	const { adminUrl, isElementorActive } = props;
@@ -29,9 +28,9 @@ const App = (props) => {
 
 				<Route path='demos' element={<Demos demoInfo={demoInfo} {...props} />} />
 
-				<Route path='pricing' element={<LoadOnClick><Pricing pricingInfo={pricingInfo} options={{}} {...props} /></LoadOnClick>} />
+				<Route path='pricing' element={<PricingBase pricingInfo={pricingInfo} options={{}} product={productInfo} {...props} />} />
 
-				<Route path='feature-comparison' element={<LoadOnClick><FeatureCompare plans={['free', 'pro']} {...props} /></LoadOnClick>} />
+				<Route path='feature-comparison' element={<FeatureCompareBase plans={['free', 'pro']} product={productInfo} {...props} />} />
 
 				<Route path='settings' element={<Settings {...props} />} />
 

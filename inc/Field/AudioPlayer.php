@@ -50,7 +50,7 @@ class AudioPlayer
 
   public function configure($prefix) {
 
-    $h5ap_crown_icon = '<span class="h5ap-crown-icon" style="display: inline-flex; width: 18px; height: 18px; vertical-align: middle; margin-right: 5px; align-items: center; justify-content: center;"><img src="' . H5AP_PLUGIN_DIR . 'assets/images/crown.png" alt="pro-icon" style="width: 18px; height: 16px; display: block;" /></span>';
+    $h5ap_crown_icon = '<span class="h5ap-crown-icon" style="display: inline-flex; width: 18px; height: 18px; vertical-align: middle; margin-right: 5px; align-items: center; justify-content: center;"><img src="' . esc_url(H5AP_PLUGIN_DIR . 'assets/images/crown.png') . '" alt="pro-icon" style="width: 18px; height: 16px; display: block;" /></span>';
 
      \CSF::createSection($prefix, array(
       'fields' => array(
@@ -395,12 +395,12 @@ class AudioPlayer
           'dependency' => array('h5ap_player_type', '==', 'opt-1'),
           'content' => '
                     <div class="h5ap-pro-notice-box">
-                        <h4 class="h5ap-pro-notice-title">Unlock More with HTML5 Audio Player Pro</h4>
-                        <p class="h5ap-pro-notice-desc">Upgrade to use these features in your Standard Player:</p>
+                        <h4 class="h5ap-pro-notice-title">Available in HTML5 Audio Player Pro</h4>
+                        <p class="h5ap-pro-notice-desc">Pro adds these features to the Standard Player:</p>
                         <ul class="h5ap-pro-notice-list">
                             <li><strong>AI Transcript:</strong><span style="display:inline-block;background:#04a504;color:#fff;font-size:10px;line-height:1.6;padding:1px 6px;border-radius:0;margin:0 6px 0 4px;font-weight:600;vertical-align:middle;">NEW</span> Generate the transcript from the audio automatically with AI.</li>
                             <li><strong>Transcript Download:</strong><span style="display:inline-block;background:#04a504;color:#fff;font-size:10px;line-height:1.6;padding:1px 6px;border-radius:0;margin:0 6px 0 4px;font-weight:600;vertical-align:middle;">NEW</span> Let visitors download the transcript as .vtt or .txt.</li>
-                            <li><strong>Pro Skins:</strong> Unlock 7 additional beautifully designed pro player skins.</li>
+                            <li><strong>Pro Skins:</strong> 7 more player skins.</li>
                             <li><strong>Primary Color:</strong> Set a custom primary theme color for your player.</li>
                             <li><strong>Background Color:</strong> Set a custom background color for your player.</li>
                             <li><strong>Text Color:</strong> Set a custom text color for your player.</li>
@@ -412,7 +412,7 @@ class AudioPlayer
                             <li><strong>Save State:</strong> Save the player\'s time state so it resumes from where the user left off.</li>
                         </ul>
                         <div class="h5ap-pro-notice-cta">
-                            <a href="' . admin_url('admin.php?page=html5-audio-player-help-demo#/pricing') . '" 
+                            <a href="' . esc_url(admin_url('admin.php?page=html5-audio-player-help-demo#/pricing')) . '" 
                             class="h5ap-pro-notice-button"> ' . $h5ap_crown_icon . ' Upgrade to Pro</a>
                             <span class="h5ap-pro-notice-note">Your players and settings are kept.</span>
                         </div>
@@ -430,20 +430,19 @@ class AudioPlayer
           'dependency' => array('h5ap_player_type', '==', 'opt-3'),
           'content'    => '
                     <div class="h5ap-pro-notice-box">
-                        <h4 class="h5ap-pro-notice-title">Unlock More with HTML5 Audio Player Pro</h4>
-                        <p class="h5ap-pro-notice-desc">Upgrade to use these features in your Sticky Player:</p>
+                        <h4 class="h5ap-pro-notice-title">Available in HTML5 Audio Player Pro</h4>
+                        <p class="h5ap-pro-notice-desc">Pro adds these features to the Sticky Player:</p>
                         <ul class="h5ap-pro-notice-list">
                             <li><strong>AI Transcript:</strong><span style="display:inline-block;background:#04a504;color:#fff;font-size:10px;line-height:1.6;padding:1px 6px;border-radius:0;margin:0 6px 0 4px;font-weight:600;vertical-align:middle;">NEW</span> Write the transcript from the audio in one click. No API key needed.</li>
                             <li><strong>Transcript Download:</strong><span style="display:inline-block;background:#04a504;color:#fff;font-size:10px;line-height:1.6;padding:1px 6px;border-radius:0;margin:0 6px 0 4px;font-weight:600;vertical-align:middle;">NEW</span> Let visitors download the transcript as .vtt or .txt.</li>
-                            <li><strong>Pro Skin:</strong> Unlock the clean and minimal Simple skin for your sticky player.</li>
+                            <li><strong>Pro Skin:</strong> The clean and minimal Simple skin for the sticky player.</li>
                             <li><strong>Background Color:</strong> Set a custom background color for your sticky player.</li>
-                            <li><strong>Repeat:</strong> Loop the audio to play continuously.</li>
                             <li><strong>Save State:</strong> Save the player\'s time state so it resumes from where the user left off.</li>
                             <li><strong>Download Button:</strong> Allow users to download the audio file directly.</li>
                             <li><strong>Initial Volume:</strong> Set the initial volume level of the player.</li>
                         </ul>
                         <div class="h5ap-pro-notice-cta">
-                            <a href="' . admin_url('admin.php?page=html5-audio-player-help-demo#/pricing') . '" 
+                            <a href="' . esc_url(admin_url('admin.php?page=html5-audio-player-help-demo#/pricing')) . '" 
                             class="h5ap-pro-notice-button"> ' . $h5ap_crown_icon . ' Upgrade to Pro</a>
                             <span class="h5ap-pro-notice-note">Your players and settings are kept.</span>
                         </div>
@@ -465,19 +464,19 @@ class AudioPlayer
           'content' => '
           <div class="h5ap-skin-box">
             <h3>Card 1</h3>
-            <img src="' . H5AP_PLUGIN_DIR . 'assets/images/skins/card-1.png" alt="Standard">
+            <img src="' . esc_url(H5AP_PLUGIN_DIR . 'assets/images/skins/card-1.png') . '" alt="Standard">
             <h3>Card 2</h3>
-            <img src="' . H5AP_PLUGIN_DIR . 'assets/images/skins/card-2.png" alt="Standard">
+            <img src="' . esc_url(H5AP_PLUGIN_DIR . 'assets/images/skins/card-2.png') . '" alt="Standard">
             <h3>Simple 1</h3>
-            <img src="' . H5AP_PLUGIN_DIR . 'assets/images/skins/simple-1.png" alt="Standard">
+            <img src="' . esc_url(H5AP_PLUGIN_DIR . 'assets/images/skins/simple-1.png') . '" alt="Standard">
             <h3>Simple 2</h3>
-            <img src="' . H5AP_PLUGIN_DIR . 'assets/images/skins/simple-2.png" alt="Standard">
+            <img src="' . esc_url(H5AP_PLUGIN_DIR . 'assets/images/skins/simple-2.png') . '" alt="Standard">
             <h3>Player 9</h3>
-            <img src="' . H5AP_PLUGIN_DIR . 'assets/images/skins/player-9.png" alt="Standard">
+            <img src="' . esc_url(H5AP_PLUGIN_DIR . 'assets/images/skins/player-9.png') . '" alt="Standard">
             <h3>Player 10</h3>
-            <img src="' . H5AP_PLUGIN_DIR . 'assets/images/skins/player-10.png" alt="Standard">
+            <img src="' . esc_url(H5AP_PLUGIN_DIR . 'assets/images/skins/player-10.png') . '" alt="Standard">
             <h3>Player 11</h3>
-            <img src="' . H5AP_PLUGIN_DIR . 'assets/images/skins/player-11.png" alt="Standard">
+            <img src="' . esc_url(H5AP_PLUGIN_DIR . 'assets/images/skins/player-11.png') . '" alt="Standard">
           </div>  
           ',
         )

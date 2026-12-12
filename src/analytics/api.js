@@ -2,7 +2,7 @@ import apiFetch from '@wordpress/api-fetch';
 
 const BASE = '/h5ap/v1/stats';
 
-// range: 'today' or '7d'
+// range: 'today', '7d', '30d' or '90d'
 export const getOverview = (range = '7d') => apiFetch({ path: `${BASE}/overview?range=${encodeURIComponent(range)}` });
 
 export const getTracks = (range = '7d') => apiFetch({ path: `${BASE}/tracks?range=${encodeURIComponent(range)}` });

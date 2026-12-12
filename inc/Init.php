@@ -18,7 +18,6 @@ class Init {
             Field\AudioPlayer::class,
             Field\Settings::class,
             Core\Ajax::class,
-            Core\Page::class,
             Services\Shortcode::class,
             Services\EnqueueAssets::class,
             Model\GlobalChanges::class,

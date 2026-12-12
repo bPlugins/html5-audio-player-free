@@ -30,14 +30,14 @@ Watch our comprehensive video guide exploring the latest podcast features, RSS f
 ### 💎 Core Functionality (Free)
 Everything you need to build a professional audio experience on your site:
 - **Interactive Transcript – Read Along (New)**: Turn your audio into text that visitors can read, search and click. The line being spoken is highlighted, a click on any line jumps the audio to that moment, and the search box finds any word inside the audio. Works with the Standard player, the Sticky player (a "Transcript" button above the bar) and the Audio Playlist (every track has its own transcript, and the box follows the track that is playing). Import SRT/VTT captions or type it in. The transcript is real HTML, so search engines can index every word of your podcast or audio (SEO), and it makes your audio accessible for deaf and hard-of-hearing visitors. Works in the Gutenberg blocks, the `[player]` shortcode and the Elementor widget.
-- **Audio Analytics (New)**: Built-in, privacy-friendly analytics dashboard (no cookies, IP never stored) with total plays, listening time, a daily chart (Today & Last 7 days), a list of every track played in the period and broken audio alerts. Only the last 7 days of data are kept.
-- **Advanced Player Layouts**: Includes Standard Player, Sticky Player (fixed bottom/top), and the newly unlocked Audio Playlist Player.
+- **Audio Analytics (New)**: Built-in, privacy-friendly analytics dashboard (no cookies, IP never stored) with total plays, listening time, a daily chart (Today and the last 7, 30 or 90 days), a list of every track played in the period and a list of audio files that fail to play. Listen records are removed after 90 days by default (30 to 730 days in Settings > Analytics).
+- **Advanced Player Layouts**: Includes Standard Player, Sticky Player (fixed bottom/top), and the Audio Playlist Player.
 - **Subscribe Links**: Add customizable subscribe buttons to podcast playlists directing users to Spotify, Apple Podcasts, YouTube, Amazon Music, and RSS feeds.
 - **Playlist Filter & Search**: Enable filter options for audio playlists to quickly search and sort tracks.
 - **Redesigned Admin Shortcode Settings**: Organized Codestar options interface with clear section headings and detailed field descriptions for seamless player creation.
 - **Podcast RSS Feed Import**: Easily import podcast channels and playlists from any RSS feed URL (fetch and play unlimited episodes with custom fetch limits).
 - **Modern Player Skins**: Access clean and responsive skins including Default, Fusion, Stamp, and Wave (Wave skin includes real-time jumping bars and SoundCloud-style static waveform).
-- **Google Drive & SoundCloud Support**: Play shared files directly from Google Drive or stream tracks via SoundCloud URLs. Google Drive files are played through a secure proxy on your own site.
+- **Google Drive & SoundCloud Support**: Play shared files directly from Google Drive or stream tracks via SoundCloud URLs. Only Google Drive links made by the plugin are played.
 - **Lossless & Standard Formats**: Seamless playback of MP3, OGG, and FLAC audio files with native WordPress Media Library upload support.
 - **Gutenberg & Widget Ready**: Embed players instantly using the custom Gutenberg block or versatile shortcodes on posts, pages, and sidebar widgets.
 - **Autoplay & Browser Policy Handling**: Smart fallback rules to start streams muted if modern browsers block autoplay audio playback.
@@ -45,15 +45,15 @@ Everything you need to build a professional audio experience on your site:
 - **Cross-Browser & Responsive**: Fully responsive layout optimized for all modern browsers, smartphones, tablets, and iOS/Android devices.
 
 ### 👑 Premium Power (Pro)
-Unlock advanced functionality for high-performing podcasts, music sites, and audio courses:
+Pro adds these features for podcasts, music sites and audio courses:
 - **AI Transcript Generator (New)**: Stop typing transcripts by hand. Click "Generate with AI" and the transcript of your audio is written for you, for a single audio or for every track of a playlist. It uses the open-source Whisper AI model and runs right in your browser: no API key, no monthly fee, no per-minute cost, and your audio is never uploaded anywhere. Choose Automatic (recommended), Fast, Accurate or Best; Bangla audio uses a Bangla-trained model for much better results. Pick one of 18 common languages or let it detect the language automatically (about 99 languages supported), and watch the progress bar until it is done. Like any speech recognition, it can misspell names and rare words, so review the text before you save.
 - **Transcripts for Every Playlist & Download (New)**: Show a read-along transcript for each track of the Narrow and Extensive playlists and the `[player]` Playlist type (including your saved Playlists), and let visitors download any transcript as .vtt or .txt.
-- **Advanced Audio Analytics (New)**: Longer data history with Last 30/90 days and custom date ranges, comparison with the previous period, top tracks with filters & sorting, average listen time, completion rate, unique listeners, per-track listen-depth reports, per-player stats, "Plays" column, edit screen metabox and the list of broken audio files.
+- **Advanced Audio Analytics (New)**: Custom date ranges, comparison with the previous period, top tracks with filters & sorting, average listen time, completion rate, unique listeners, per-track listen-depth reports, per-player stats, "Plays" column and edit screen metabox.
 - **Advanced Playlist Skins**: Access premium Narrow and Extensive playlist layouts with collapsible track descriptions.
 - **Playback Speed & Skip Controls**: Full playback speed adjustment (0.5x - 2x) and fast-forward / rewind skip duration buttons across Narrow and Extensive playlist skins.
 - **Podcast Episode Search & Filter**: Real-time frontend keyword search to filter and find specific episodes inside playlist layers.
 - **Numbered & Load More Pagination**: Configure batch sizes with standard numbered pagination (1, 2, 3...) or Load More buttons.
-- **7 Premium Player Skins**: Unlock Card 1, Card 2, Simple 1, Simple 2, Player 9, Player 10, and Player 11.
+- **7 Premium Player Skins**: Card 1, Card 2, Simple 1, Simple 2, Player 9, Player 10, and Player 11.
 - **Multiple Radio Stations (Playlists)**: Unified player interface allowing users to switch between multiple radio stations or channels.
 - **Recently Played Track History**: Display live song timelines and titles fetched dynamically from Icecast/Shoutcast metadata.
 - **Backup/Fallback Stream URL**: Automatic failover switching to secondary audio streams if the primary server goes offline.
@@ -102,6 +102,9 @@ HTML5 Audio Player utilizes the following high-quality libraries to deliver a pr
 - **[Font Awesome Free 5.15.4](https://github.com/FortAwesome/Font-Awesome)** (CC BY 4.0 / OFL / MIT): Settings page icons, bundled locally.
 - **[React](https://reactjs.org/)** (MIT): For interactive Gutenberg components and settings dashboards.
 - **[Freemius SDK 2.13.5](https://github.com/Freemius/wordpress-sdk)** (GPLv3): Opt-in usage data, license handling and checkout for the Pro version.
+- **[React Router 7.13.0](https://github.com/remix-run/react-router)** (MIT): Page navigation inside the plugin dashboard.
+- **[Immer 10.2.0](https://github.com/immerjs/immer)** (MIT): Updates block settings in the editor controls.
+- **[Lucide icons](https://github.com/lucide-icons/lucide)** (ISC): A few icons in the playlist and radio block settings.
 
 ---
 

@@ -226,7 +226,7 @@ class Analytics
 		}
 	}
 
-	// The free dashboard shows Today and the last 7 days, so nothing older is kept: listen records and daily totals older than that are removed.
+	// Removes listen records older than the retention setting. Daily totals stay, so the charts keep their history.
 	public function cleanup()
 	{
 		if (!Installer::is_installed()) {
@@ -236,10 +236,7 @@ class Analytics
 		global $wpdb;
 		$listens = Installer::table('listens');
 		$daily = Installer::table('daily');
-		// Sites that ran analytics before keep their history (see Installer::migrate_legacy_site()).
-		$legacy_days = (int) get_option(Installer::LEGACY_DAYS_OPTION, 0);
-		$keep_days = $legacy_days > 0 ? $legacy_days : Stats::DAYS + 1;
-		$cutoff = gmdate('Y-m-d H:i:s', time() - $keep_days * DAY_IN_SECONDS);
+		$cutoff = gmdate('Y-m-d H:i:s', time() - Options::retention_days() * DAY_IN_SECONDS);
 
 		for ($i = 0; $i < 50; $i++) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom analytics table, live stats must not be cached.
@@ -253,22 +250,14 @@ class Analytics
 			}
 		}
 
+		// Error rows hold one row per visitor and are only needed for the recent broken-audio check.
 		for ($i = 0; $i < 50; $i++) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom analytics table, live stats must not be cached.
-			if ($legacy_days > 0) {
-				// Earlier versions kept daily totals and removed only old broken-audio flags.
-				$deleted = $wpdb->query($wpdb->prepare(
-					"DELETE FROM %i WHERE metric = 'error' AND date < %s LIMIT 5000",
-					$daily,
-					gmdate('Y-m-d', time() - 30 * DAY_IN_SECONDS)
-				));
-			} else {
-				$deleted = $wpdb->query($wpdb->prepare(
-					"DELETE FROM %i WHERE date < %s LIMIT 5000",
-					$daily,
-					gmdate('Y-m-d', time() - (Stats::DAYS + 1) * DAY_IN_SECONDS)
-				));
-			}
+			$deleted = $wpdb->query($wpdb->prepare(
+				"DELETE FROM %i WHERE metric = 'error' AND date < %s LIMIT 5000",
+				$daily,
+				gmdate('Y-m-d', time() - 30 * DAY_IN_SECONDS)
+			));
 			if (!$deleted) {
 				break;
 			}
@@ -280,7 +269,7 @@ class Analytics
 		if (!function_exists('wp_add_privacy_policy_content') || !Options::enabled()) {
 			return;
 		}
-		$content = '<p>' . __('This site counts how often audio and radio players are played and for how long, using the HTML5 Audio Player plugin. No cookies are set and IP addresses are not stored. A short identifier is derived from the IP address and browser and changes every day, so visitors cannot be followed over time. The page and the listening time are recorded and kept for 7 days.', 'html5-audio-player') . '</p>';
+		$content = '<p>' . __('This site counts how often audio and radio players are played and for how long, using the HTML5 Audio Player plugin. No cookies are set and IP addresses are not stored. A short identifier is derived from the IP address and browser and changes every day, so visitors cannot be followed over time. The page and the listening time are recorded. These records are removed after the number of days set in the Analytics settings of the plugin (90 days by default); only daily totals are kept.', 'html5-audio-player') . '</p>';
 		wp_add_privacy_policy_content('HTML5 Audio Player', wp_kses_post($content));
 	}
 }

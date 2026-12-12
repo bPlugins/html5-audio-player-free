@@ -13,6 +13,8 @@ import PageSkeleton from './components/Skeleton';
 const OPEN_RANGES = [
 	{ key: 'today', label: __('Today', 'html5-audio-player') },
 	{ key: '7d', label: __('7 days', 'html5-audio-player') },
+	{ key: '30d', label: __('30 days', 'html5-audio-player') },
+	{ key: '90d', label: __('90 days', 'html5-audio-player') },
 ];
 
 // The numbers at the top of the overview panel.
@@ -80,9 +82,11 @@ export default function App({ settings }) {
 										overview.range && overview.range.key === 'today'
 											/* translators: 1: number of plays, 2: listening time */
 											? _n('Today: <b>%1$s play</b> and <b>%2$s</b> of listening', 'Today: <b>%1$s plays</b> and <b>%2$s</b> of listening', overview.cards.plays, 'html5-audio-player')
-											: _n('Last 7 days: <b>%1$s play</b> and <b>%2$s</b> of listening', 'Last 7 days: <b>%1$s plays</b> and <b>%2$s</b> of listening', overview.cards.plays, 'html5-audio-player'),
+											/* translators: 1: number of plays, 2: listening time, 3: number of days */
+											: _n('Last %3$s days: <b>%1$s play</b> and <b>%2$s</b> of listening', 'Last %3$s days: <b>%1$s plays</b> and <b>%2$s</b> of listening', overview.cards.plays, 'html5-audio-player'),
 										formatNumber(overview.cards.plays),
-										formatDuration(overview.cards.seconds)
+										formatDuration(overview.cards.seconds),
+										overview.range ? overview.range.days : 7
 									),
 									{ b: <strong /> }
 								)
@@ -118,7 +122,7 @@ export default function App({ settings }) {
 
 				{installed && overview && (
 					<div className="h5ap-an-stack">
-						<Broken count={overview.broken} />
+						<Broken count={overview.broken} tracks={overview.brokenTracks || []} />
 						<Overview stats={overviewStats(overview.cards)} series={overview.series} upgradeUrl={upgradeUrl} />
 						<TracksTable upgradeUrl={upgradeUrl} refreshKey={refreshKey} rangeKey={rangeKey} />
 					</div>

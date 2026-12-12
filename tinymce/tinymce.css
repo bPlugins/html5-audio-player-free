@@ -4,7 +4,7 @@
  * Copyright (c) 2012 GhozyLab, Inc. - http://ghozylab.com/
 */
 
-.ewic_input {
+.h5ap_tinymce_input {
 	padding: 7px;
 	border-bottom:1px solid #ddd;
 	border-top:1px solid #fff;
@@ -12,7 +12,7 @@
 	width: 505px;
 }
 
-.ewic_button {
+.h5ap_tinymce_actions {
 	position:relative;
 	bottom:0px;
 	padding:13px 0 2px 8px;
@@ -21,7 +21,7 @@
 	width:495px;
 }
 
-.ewic_select {
+.h5ap_tinymce_select_field {
 	width:330px !important;
 	}
 	

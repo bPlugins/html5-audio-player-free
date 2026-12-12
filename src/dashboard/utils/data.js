@@ -19,7 +19,7 @@ export const dashboardInfo = (info) => {
         uninstallNonce,
         adminUrl,
         isElementorActive,
-        displayOurPlugins: true,
+        displayOurPlugins: false,
         media: {
             logo: localImage('icon-128x128.png'),
             banner: localImage('banner-772x250.png'),
@@ -344,7 +344,7 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
     },
     changelogs: [
         {
-            version: '2.11.0 - 9 December, 2026',
+            version: '2.11.0 - 12 December, 2026',
             type: 'enhancement',
             list: [
                 '<strong>Security:</strong> Google Drive and SoundCloud proxies play only links made by the plugin. Using a page cache? Clear it once after updating.',
@@ -359,7 +359,7 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
                 '<strong>Improvement:</strong> New [h5ap_player] shortcode (same as [player], which still works).',
                 '<strong>Improvement:</strong> More texts can be translated.',
                 '<strong>Improvement:</strong> Readme links to the source code on GitHub and lists the third-party libraries, external services and privacy details.',
-                '<strong>Improvement:</strong> Updated Plyr to 3.8.5 and bpl-tools to 2.0.2. Cleaner code and removed unused files.',
+                '<strong>Improvement:</strong> Updated Plyr to 3.8.5 and bpl-tools to 2.3.0. Cleaner code and removed unused files.',
                 '<strong>Improvement:</strong> Analytics chart values always visible, with a dot on every day with plays.',
                 '<strong>Improvement:</strong> One green colour for player settings, plain menu links and no affiliate notice.',
                 '<strong>Fix:</strong> A player cannot be published without an audio source (saved as draft).',
@@ -374,6 +374,18 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
                 '<strong>Fix:</strong> The "HTML5 Audio Player - Insert" block of older versions works in the editor again. A player skin that is not in the free plugin shows the Default skin.',
                 '<strong>Fix:</strong> With Delete Data on uninstall, only the categories and tags of the audio players are removed.',
                 '<strong>Security:</strong> Block colours, sizes and alignment cannot add other CSS to the page.',
+                '<strong>Security:</strong> The radio "now playing" lookup checks a signature of the stream address instead of a nonce, so players on cached pages keep showing the song title.',
+                '<strong>Security:</strong> Image and link addresses on the player settings screen are escaped.',
+                '<strong>Fix:</strong> Google Drive audio is checked once with the WordPress HTTP API and then played from Google, instead of being streamed through your server with cURL.',
+                '<strong>Fix:</strong> Analytics keeps listen records for the number of days set in Settings &gt; Analytics (30 to 730, 90 by default) as in 2.9.0, and shows Today and the last 7, 30 and 90 days.',
+                '<strong>Fix:</strong> The broken-audio alert lists the files that failed to play, with "Mark as fixed" for each file.',
+                '<strong>Fix:</strong> Uninstall removes the player categories and tags correctly, and keeps all data while the Pro version is installed.',
+                '<strong>Improvement:</strong> New [h5ap_audio_player] shortcode (same as [audio_player], which still works). The classic editor button and the player icons use prefixed names.',
+                '<strong>Improvement:</strong> Posts that still contain the Pro shortcodes [single_button] or [h5ap_search_form] show nothing instead of the shortcode text when Pro is not active.',
+                '<strong>Improvement:</strong> Only the admin menu style loads on other admin screens. The Analytics "New" badge shows only in the settings of this plugin, and the player icons are added only on its own screens.',
+                '<strong>Improvement:</strong> Feature Compare, the readme and the settings screen list what the free version includes, and say "Pro adds" instead of "Unlock".',
+                '<strong>Removed:</strong> The "Our Plugins" dashboard page, which could install and activate other plugins.',
+                '<strong>Removed:</strong> Pro-only styles and skin code (Card, Simple and the Simple sticky skin) that the free player never used.',
             ]
         }
     ],
@@ -383,7 +395,7 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
         'AI Transcript Generator (Whisper AI, runs in your browser, no API key)',
         'AI Transcripts for Every Playlist Track',
         'Transcript Download (.vtt / .txt)',
-        'Advanced Audio Analytics (30/90 Days, Custom Range & Comparison)',
+        'Advanced Audio Analytics (Custom Date Range & Comparison)',
         'Avg. Listen Time, Completion Rate & Unique Listeners',
         'Per-Track Listen Depth & Per-Player Analytics Reports',
         'Advanced Playlist Skins (Narrow & Extensive Layouts)',
@@ -436,7 +448,7 @@ export const productInfo = {
                     "title": "Default, Fusion, Stamp, Wave skins"
                 },
                 {
-                    "title": "Simple and Fusion sticky player skins"
+                    "title": "Fusion sticky player skin"
                 },
                 {
                     "title": "ShortCode to use Audio Player anywhere"
@@ -464,6 +476,21 @@ export const productInfo = {
                 },
                 {
                     "title": "Works on Chrome, Firefox, Safari, Edge"
+                },
+                {
+                    "title": "Audio Playlist block with Podcast RSS feeds"
+                },
+                {
+                    "title": "Radio player with the now-playing song"
+                },
+                {
+                    "title": "Transcripts: import SRT/VTT or type, search &amp; click to jump"
+                },
+                {
+                    "title": "SoundCloud-style waveform in the Wave skin"
+                },
+                {
+                    "title": "Audio Analytics: plays &amp; listening time (Today, 7, 30 &amp; 90 days)"
                 }
             ]
         },
@@ -506,7 +533,7 @@ export const productInfo = {
                     "title": "Default, Fusion, Stamp, Wave skins"
                 },
                 {
-                    "title": "Simple and Fusion sticky player skins"
+                    "title": "Fusion sticky player skin"
                 },
                 {
                     "title": "ShortCode to use Audio Player anywhere"
@@ -536,25 +563,37 @@ export const productInfo = {
                     "title": "Works on Chrome, Firefox, Safari, Edge"
                 },
                 {
-                    "title": "Podcast RSS Feed: Unlimited Episodes, Live Search & Pagination"
+                    "title": "Audio Playlist block with Podcast RSS feeds"
                 },
                 {
-                    "title": "Live Radio Streaming: Multi-Station Switcher & Backup Stream URL"
+                    "title": "Radio player with the now-playing song"
                 },
                 {
-                    "title": "Custom primary &amp; background colors"
+                    "title": "Transcripts: import SRT/VTT or type, search &amp; click to jump"
                 },
                 {
-                    "title": "SoundCloud-Style Waveform Visualizer"
+                    "title": "SoundCloud-style waveform in the Wave skin"
+                },
+                {
+                    "title": "Audio Analytics: plays &amp; listening time (Today, 7, 30 &amp; 90 days)"
+                },
+                {
+                    "title": "Podcast: Episode Search, Numbered Pagination &amp; Load More"
+                },
+                {
+                    "title": "Radio: Multi-Station Switcher &amp; Backup Stream URL"
                 },
                 {
                     "title": "Live Recently Played Song History"
                 },
                 {
-                    "title": "Set a custom audio start time"
+                    "title": "Start &amp; End Time in the player settings (play a clip)"
                 },
                 {
                     "title": "Playlist Player: Narrow & Extensive Views"
+                },
+                {
+                    "title": "Simple sticky player skin"
                 },
                 {
                     "title": "7+ Exclusive Premium Player Skins"

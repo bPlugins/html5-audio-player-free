@@ -30,15 +30,17 @@ class Ajax
     }
 
     public function getStreamData()  {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified right below.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked right below.
         $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked right below.
+        $streamUrl = isset($_POST['url']) ? sanitize_url(wp_unslash($_POST['url'])) : '';
 
-        if (!wp_verify_nonce($nonce, 'h5ap_radio_player_rest')) {
+        // The player sends a signature of its stream URL. Unlike a nonce it does not expire, so players on cached pages
+        // keep working. Older pages send a nonce, and editors are allowed for the block preview.
+        $signed = $nonce !== '' && $streamUrl !== '' && hash_equals(h5ap_proxy_sig($streamUrl), $nonce);
+        if (!$signed && !wp_verify_nonce($nonce, 'h5ap_radio_player_rest') && !current_user_can('edit_posts')) {
             wp_send_json_error('Invalid nonce');
         }
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce was verified above.
-        $streamUrl = isset($_POST['url']) ? sanitize_url(wp_unslash($_POST['url'])) : '';
 
         // Skip fetching stream metadata for Google Drive, SoundCloud, and static files
         $lower_url = strtolower($streamUrl);
@@ -186,15 +188,14 @@ class Ajax
         return $scheme . $host . $dir . '/' . $relative;
     }
 
-     /**
-     * Google Drive Audio Proxy
+    /**
+     * Google Drive audio link
      *
-     * Streams googleapis.com/drive audio through WordPress server so browsers
-     * can load audio metadata (duration) and seek correctly.
-     * Only accepts URLs from googleapis.com/drive — all others are rejected.
+     * Players link to this address with a signed Google Drive URL. The file is checked once with the WordPress HTTP
+     * API (it must be an audio file on a Google host), then the visitor's browser is sent to Google to play it, so
+     * seeking (Range requests) is handled by Google. Only signed Google Drive / Google APIs URLs are accepted.
      */
     public function gDriveProxy() {
-        // Only allow googleapis.com/drive URLs — block everything else
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $url = isset($_GET['url']) ? esc_url_raw(wp_unslash($_GET['url'])) : '';
         $url = html_entity_decode($url); // Fix user pasted &amp; instead of &
@@ -204,212 +205,88 @@ class Ajax
             exit('Missing URL parameter.');
         }
 
-        // Handle OPTIONS request for CORS (before cURL or session handling)
-        if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-            header('Access-Control-Allow-Origin: *');
-            header('Access-Control-Allow-Methods: GET, HEAD, OPTIONS');
-            header('Access-Control-Allow-Headers: Range');
-            exit;
-        }
-
-        // Only audio the plugin printed on a page (signed URL) or an editor's preview can be streamed.
+        // Only audio the plugin printed on a page (signed URL) or an editor's preview can be played.
         if (!h5ap_proxy_request_allowed($url)) {
             status_header(403);
             exit('Invalid or missing signature.');
         }
 
-        // Close session once before the loop to prevent session locking (which blocks subsequent requests)
+        // The first URL must be a googleapis.com/drive API URL or a Google Drive direct-download URL.
+        $parsed = wp_parse_url($url);
+        $host   = isset($parsed['host']) ? strtolower($parsed['host']) : '';
+        $path   = isset($parsed['path']) ? $parsed['path'] : '';
+        $is_api_url = ($host === 'www.googleapis.com' || $host === 'googleapis.com') && strpos($path, '/drive/') === 0;
+        $is_direct_url = ($host === 'docs.google.com' || $host === 'drive.google.com') && strpos($path, '/uc') === 0;
+        if (!$is_api_url && !$is_direct_url) {
+            status_header(403);
+            exit('Only Google Drive / Google APIs URLs are allowed.');
+        }
+
         if (session_id()) {
             session_write_close();
         }
 
+        $checked = self::checkGDriveAudio($url);
+        if (is_wp_error($checked)) {
+            status_header((int) $checked->get_error_data());
+            exit(esc_html($checked->get_error_message()));
+        }
+
+        // The host was checked above; wp_safe_redirect() would refuse an outside host.
+        // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
+        wp_redirect($url, 302, 'HTML5 Audio Player');
+        exit;
+    }
+
+    /**
+     * Follows Google's redirects (Google hosts only) and checks that the address returns an audio file.
+     * Asks for the first two bytes only. The result is cached for a day per URL.
+     *
+     * @param string $url Signed Google Drive URL.
+     * @return true|\WP_Error
+     */
+    private static function checkGDriveAudio($url) {
+        $cache_key = 'h5ap_gdrive_ok_' . md5($url);
+        if (get_transient($cache_key)) {
+            return true;
+        }
+
         $current_url = $url;
-        $max_redirects = 5;
-        $redirect_count = 0;
-
-        // cURL is used on purpose: the audio has to be passed on to the visitor while it downloads (with the Range
-        // header for seeking), which the WordPress HTTP API cannot do. Only Google hosts are allowed (checked below).
-        // phpcs:disable WordPress.WP.AlternativeFunctions
-        while ($redirect_count < $max_redirects) {
-            $parsed = wp_parse_url($current_url);
-            $host   = isset($parsed['host']) ? strtolower($parsed['host']) : '';
-
-            // Security check on every redirect hop
-            if ($redirect_count === 0) {
-                // First hop must be either a googleapis.com/drive API URL or a
-                // Google Drive direct-download URL (docs.google.com/uc | drive.google.com/uc).
-                $path = isset($parsed['path']) ? $parsed['path'] : '';
-                $is_api_url = ($host === 'www.googleapis.com' || $host === 'googleapis.com') && strpos($path, '/drive/') === 0;
-                $is_direct_url = ($host === 'docs.google.com' || $host === 'drive.google.com') && strpos($path, '/uc') === 0;
-                if (!$is_api_url && !$is_direct_url) {
-                    status_header(403);
-                    exit('Only Google Drive / Google APIs URLs are allowed.');
-                }
-            } else {
-                // Subsequent redirects must be googleusercontent.com or googleapis.com
-                if (!self::isAllowedGDriveHost($host)) {
-                    status_header(403);
-                    exit('Redirect to an unauthorized host: ' . esc_html($host));
-                }
+        for ($hop = 0; $hop <= 5; $hop++) {
+            $host = strtolower((string) wp_parse_url($current_url, PHP_URL_HOST));
+            if ($hop > 0 && !self::isAllowedGDriveHost($host)) {
+                return new \WP_Error('h5ap_gdrive_host', 'Redirect to an unauthorized host.', 403);
             }
 
-            // Forward Range header for seek support
-            $request_headers = [];
-            if (isset($_SERVER['HTTP_RANGE'])) {
-                $request_headers[] = 'Range: ' . sanitize_text_field(wp_unslash($_SERVER['HTTP_RANGE']));
+            $response = wp_safe_remote_get($current_url, array(
+                'timeout'             => 15,
+                'redirection'         => 0,
+                'headers'             => array('Range' => 'bytes=0-1'),
+                'limit_response_size' => 1024,
+            ));
+            if (is_wp_error($response)) {
+                return new \WP_Error('h5ap_gdrive_request', 'The audio file could not be reached.', 502);
             }
 
-            $ch = curl_init($current_url);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, $request_headers);
-            curl_setopt($ch, CURLOPT_HEADER, false);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, false);
-            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false); // Handle manually!
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
-            // Same CA bundle WordPress uses for its own HTTPS requests, so verification works on hosts without one.
-            curl_setopt($ch, CURLOPT_CAINFO, ABSPATH . WPINC . '/certificates/ca-bundle.crt');
-
-            $status_code = 200;
-            $redirect_url = '';
-            $content_type_verified = false;
-            $is_audio = false;
-
-            // Pass through headers
-            curl_setopt($ch, CURLOPT_HEADERFUNCTION, function($curl, $header) use (&$status_code, &$redirect_url, &$content_type_verified, &$is_audio) {
-                $header_lower = strtolower($header);
-                $trimmed_header = trim($header);
-                
-                if (empty($trimmed_header)) {
-                    return strlen($header);
+            $code = (int) wp_remote_retrieve_response_code($response);
+            if ($code >= 300 && $code < 400) {
+                $location = (string) wp_remote_retrieve_header($response, 'location');
+                if ($location === '') {
+                    break;
                 }
-
-                // Parse HTTP status code
-                if (strpos($header_lower, 'http/') === 0) {
-                    $parts = explode(' ', $trimmed_header, 3);
-                    if (count($parts) >= 2) {
-                        $status_code = (int) $parts[1];
-                        // Only send status header if it's NOT a redirect
-                        if ($status_code < 300 || $status_code >= 400) {
-                            status_header($status_code);
-                        }
-                    }
-                    return strlen($header);
-                }
-
-                // If we are currently in a redirect response, capture Location header and ignore others
-                if ($status_code >= 300 && $status_code < 400) {
-                    if (strpos($header_lower, 'location:') === 0) {
-                        $redirect_url = trim(substr($header, 9));
-                    }
-                    return strlen($header);
-                }
-
-                // Verify content type for 200/206 status codes
-                if ($status_code === 200 || $status_code === 206) {
-                    if (strpos($header_lower, 'content-type:') === 0) {
-                        $content_type = trim(substr($header, 13));
-                        $content_type_verified = true;
-                        
-                        // Validate MIME type starts with audio/
-                        if (strpos(strtolower($content_type), 'audio/') === 0) {
-                            $is_audio = true;
-                            // Send custom headers to secure the audio download
-                            header('Content-Type: ' . $content_type);
-                            header('X-Content-Type-Options: nosniff');
-                            header('Content-Disposition: inline');
-                        }
-                    }
-                    
-                    // Only forward specific safe headers to the browser if we know it's audio
-                    if ($is_audio) {
-                        if (
-                            strpos($header_lower, 'content-length:') === 0 ||
-                            strpos($header_lower, 'content-range:') === 0 ||
-                            strpos($header_lower, 'accept-ranges:') === 0
-                        ) {
-                            header($trimmed_header);
-                        }
-                    }
-                }
-                
-                return strlen($header);
-            });
-
-            // Pass through body chunks immediately
-            curl_setopt($ch, CURLOPT_WRITEFUNCTION, function($curl, $data) use (&$status_code, &$content_type_verified, &$is_audio) {
-                // Ignore redirect bodies to prevent flushing headers prematurely
-                if ($status_code >= 300 && $status_code < 400) {
-                    return strlen($data);
-                }
-
-                // Abort if we have parsed headers but the file isn't audio
-                if ($content_type_verified && !$is_audio) {
-                    return 0; // Aborts cURL execution
-                }
-                
-                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-                echo $data;
-                // Flush the output buffer first (only if there is one), then the server.
-                if (ob_get_level() > 0) {
-                    ob_flush();
-                }
-                flush();
-                
-                // If the browser closed the connection, abort the cURL download immediately
-                if (connection_aborted()) {
-                    return 0; // Returning 0 causes cURL to abort the transfer
-                }
-
-                return strlen($data);
-            });
-
-            // Add explicit CORS and Accept-Ranges headers
-            header('Access-Control-Allow-Origin: *');
-            header('Accept-Ranges: bytes');
-
-            curl_exec($ch);
-            
-            $curl_error = curl_errno($ch);
-            $curl_error_msg = curl_error($ch);
-            if (PHP_VERSION_ID < 80000) {
-                curl_close($ch); // No-op since PHP 8.0 and deprecated in PHP 8.5.
-            }
-
-            // If it is a redirect, follow manually
-            if ($status_code >= 300 && $status_code < 400 && !empty($redirect_url)) {
-                if (strpos($redirect_url, 'https://') === 0 || strpos($redirect_url, 'http://') === 0) {
-                    $current_url = $redirect_url;
-                } else {
-                    $current_url = self::resolveRelativeUrl($current_url, $redirect_url);
-                }
-                $redirect_count++;
+                $current_url = (strpos($location, 'https://') === 0 || strpos($location, 'http://') === 0) ? $location : self::resolveRelativeUrl($current_url, $location);
                 continue;
             }
 
-            if ($curl_error) {
-                // If we aborted intentionally due to content-type verification failing, curl_exec will return CURLE_WRITE_ERROR (23)
-                if ($curl_error === 23 && $content_type_verified && !$is_audio) {
-                    status_header(403);
-                    exit('Access denied: The requested file is not a valid audio format.');
-                }
-                status_header(502);
-                exit('Proxy Error: ' . esc_html($curl_error_msg));
+            $type = strtolower((string) wp_remote_retrieve_header($response, 'content-type'));
+            if (($code === 200 || $code === 206) && strpos($type, 'audio/') === 0) {
+                set_transient($cache_key, 1, DAY_IN_SECONDS);
+                return true;
             }
-
-            // Fallback safety check: if we somehow finished without content-type verification succeeding or it wasn't audio
-            if (!$content_type_verified || !$is_audio) {
-                status_header(403);
-                exit('Access denied: The requested file is not a valid audio format.');
-            }
-
-            // Exit successfully since transfer has finished
-            exit;
+            return new \WP_Error('h5ap_gdrive_type', 'Access denied: The requested file is not a valid audio format.', 403);
         }
-        // phpcs:enable WordPress.WP.AlternativeFunctions
 
-        // If we exceeded max redirects
-        status_header(508);
-        exit('Too many redirects.');
+        return new \WP_Error('h5ap_gdrive_redirects', 'Too many redirects.', 508);
     }
 
     /**

@@ -8,17 +8,16 @@ if (!defined('ABSPATH')) {
 
 class Stats
 {
-	const DAYS = 7;
+	const RANGES = ['today' => 1, '7d' => 7, '30d' => 30, '90d' => 90];
 	const BROKEN_MIN_VISITORS = 3;
 
-	// Free offers Today and the last 7 days.
+	// Today and the last 7, 30 or 90 days. Daily totals are kept, so every range has its data.
 	public static function range($key = '7d')
 	{
 		$today = current_time('Y-m-d');
-		if ($key === 'today') {
-			return ['key' => 'today', 'from' => $today, 'to' => $today, 'days' => 1];
-		}
-		return ['key' => '7d', 'from' => self::shift($today, -(self::DAYS - 1)), 'to' => $today, 'days' => self::DAYS];
+		$key = isset(self::RANGES[$key]) ? $key : '7d';
+		$days = self::RANGES[$key];
+		return ['key' => $key, 'from' => self::shift($today, -($days - 1)), 'to' => $today, 'days' => $days];
 	}
 
 	public static function overview($key = '7d')
@@ -54,6 +53,7 @@ class Stats
 			'cards'  => ['plays' => $totals['play'], 'seconds' => $totals['seconds']],
 			'series' => array_values($series),
 			'broken' => self::broken_count(),
+			'brokenTracks' => self::broken_tracks(),
 		];
 	}
 
@@ -98,6 +98,38 @@ class Stats
 	public static function broken_count()
 	{
 		return count(self::broken_track_rows());
+	}
+
+	// The files that failed to play for several visitors, so the site owner knows which link to fix.
+	public static function broken_tracks()
+	{
+		global $wpdb;
+		$rows = self::broken_track_rows();
+		if (!$rows) {
+			return [];
+		}
+		$visitors = [];
+		foreach ($rows as $row) {
+			$visitors[(int) $row->track_id] = (int) $row->visitors;
+		}
+		$ids = array_keys($visitors);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom analytics table, live stats must not be cached.
+		$tracks = $wpdb->get_results($wpdb->prepare(
+			"SELECT id, title, source FROM %i WHERE id IN (" . implode(",", array_fill(0, count($ids), "%d")) . ")",
+			array_merge([Installer::table('tracks')], $ids)
+		));
+		$items = [];
+		foreach ($tracks as $track) {
+			$host = wp_parse_url($track->source, PHP_URL_HOST);
+			$items[] = [
+				'id'       => (int) $track->id,
+				'title'    => $track->title !== '' ? $track->title : Url::file_label($track->source),
+				'source'   => $track->source,
+				'host'     => $host ? $host : '',
+				'visitors' => isset($visitors[(int) $track->id]) ? $visitors[(int) $track->id] : 0,
+			];
+		}
+		return $items;
 	}
 
 	/**

@@ -63,20 +63,6 @@ class H5AP {
       controls = this.skinWave(poster, title, artist, background, color);
     }
 
-    if (skin === "card-1") {
-      controls = this.skinCardOne({ title, artist });
-    }
-    if (skin === "card-2") {
-      controls = this.skinCardTwo({ title, artist, poster });
-    }
-
-    if (skin === "simple-1") {
-      controls = this.skinSimpleOne({ title, artist });
-    }
-    if (skin === "simple-2") {
-      controls = this.skinSimpleTwo({ title, artist, poster });
-    }
-
     if (skin === "stamp") {
       controls = this.skinStamp();
     }
@@ -207,13 +193,6 @@ class H5AP {
       this.wave(audioPlayer, player, primaryColor, background, waveType, source);
     }
 
-    if (skin === "card-1" && player) {
-      this.cardOne(audioPlayer, player, poster);
-    }
-    if (skin === "card-2" && player) {
-      this.cardTwo(audioPlayer, player, poster);
-    }
-
     //apply stamp player style
     if (options.skin === "stamp" && color != "") {
       $(audioPlayer).find(".StampAudioPlayerSkin button svg").css("fill", color);
@@ -228,8 +207,6 @@ class H5AP {
     if ($(audioPlayer).width() < 500 && skin === "fusion") {
       $(audioPlayer).addClass("skinFusionMobile");
     }
-
-
 
     //dynamic repeat button
     $(audioPlayer)
@@ -339,7 +316,6 @@ class H5AP {
       startAutoplay(player);
     }
 
-
   }
 
   /**
@@ -373,11 +349,8 @@ class H5AP {
 
     //get player screen
     let controls = "";
-    if (skin === "simple") {
-      controls = this.skinSimple(title, poster, background);
-    } else {
-      controls = this.skinFusion(poster, title, source, otherControls);
-    }
+    // The Simple sticky skin is part of Pro; a sticky player saved with it uses Fusion.
+    controls = this.skinFusion(poster, title, source, otherControls);
 
     let storage = localStorage.getItem("h5apStickyplaying");
     let option = { controls };
@@ -412,8 +385,6 @@ class H5AP {
     // setTimeout(() => {
     //   player.play();
     // }, 2000);
-
-
 
     //close player
     btnClose.on("click", function () {
@@ -520,11 +491,8 @@ class H5AP {
 
     //get player screen
     let controls = "";
-    if (skin === "simple") {
-      controls = this.skinSimple(title, poster, background);
-    } else {
-      controls = this.skinFusion(poster, title, source, otherControls);
-    }
+    // The Simple sticky skin is part of Pro; a sticky player saved with it uses Fusion.
+    controls = this.skinFusion(poster, title, source, otherControls);
 
     let storage = localStorage.getItem("h5apStickyplaying");
     let option = { controls };
@@ -546,9 +514,6 @@ class H5AP {
       }, 100);
       player.play();
     }
-
-
-
 
     //close player
     btnClose.on("click", function () {
@@ -641,7 +606,7 @@ class H5AP {
     const repeat =
       otherControls?.repeat === true
         ? `<button type="button" data-active="false" class="plyr__control" aria-label="Repeat" title="Repeat" data-plyr="repeat"><svg class="icon" aria-hidden="true" focusable="false">
-        <use xlink:href="#exchange"></use></svg></button>`
+        <use xlink:href="#h5ap-exchange"></use></svg></button>`
         : "";
     const playlist = otherControls?.playlist === true ? `<button type="button" class="plyr__control" data-active="true" aria-label="Playlist" title="Playlist" data-plyr="playlist"><span class="dashicons dashicons-playlist-audio" aria-hidden="true"></span></button>` : "";
     return `<div class="plyr__controls radius">
@@ -734,18 +699,6 @@ class H5AP {
       </div>`;
   }
 
-  skinSimple(title = "", logo = "", background = "") {
-    return `<div class="skin_simple_sticky" style="background:${escHTML(background)}">
-      <div class="play">
-      <button class="plyr__controls__item plyr__control" type="button" data-plyr="play" aria-label="Play Audio"><svg class="icon--pressed" aria-hidden="true" focusable="false"><use xlink:href="#plyr-pause"></use></svg><svg class="icon--not-pressed" aria-hidden="true" focusable="false"><use xlink:href="#plyr-play"></use></svg><span class="label--pressed plyr__sr-only">Pause</span><span class="label--not-pressed plyr__sr-only">Play Audio</span></button>
-      </div>
-      <div class="title" title="${escHTML(title)}">${escHTML(title)}</div>
-      <div class="logo">
-        <img src="${escURL(logo)}" alt="" />
-      </div>
-    </div>`;
-  }
-
   skinWave(poster = "", title = "", author = "") {
     return `<div class="wave radius">
       <div class="thumb">
@@ -782,148 +735,6 @@ class H5AP {
             </div>
           </div>
         </div>
-      </div>
-    </div>`;
-  }
-
-  skinCardOne(info = {}) {
-    return `<div class="skin_card_container">
-    <div class="player">
-      <div class="like waves-effect waves-light">
-        <i class="icon-heart"></i>
-      </div>
-      <div class="mask"></div>
-      <ul class="player-info info-one">
-        <li>${escHTML(info?.title)}</li>
-        <li>${escHTML(info?.artist)}</li>
-        <li class="plyr__time--duration">0:00</li>
-      </ul>
-      <ul class="player-info info-two">
-        <li>${escHTML(info?.title)}</li>
-        <li>${escHTML(info?.artist)}</li>
-        <li><span class="plyr__time--current" id="duration"></span><i> / </i><span class="plyr__time--duration">0:00</span></li>
-      </ul>
-      <button id="play-button" type="button" class="plyr__control waves-effect waves-button waves-float play-inactive" aria-label="Play, {title}" data-plyr="play">
-        <svg class="icon--pressed icon-play" role="presentation">s<use xlink:href="#plyr-pause"></use></svg>
-        <svg class="icon--not-pressed icon-play" role="presentation"><use xlink:href="#plyr-play"></use></svg>
-        <span class="label--pressed plyr__tooltip" role="tooltip">Pause</span>
-        <span class="label--not-pressed plyr__tooltip" role="tooltip">Play</span>
-      </button>
-      <div class="control-row">
-        <div class="waves-animation-one"></div>
-        <div class="waves-animation-two"></div>
-        <div class="details">
-          <button id="pause-button" type="button" class="plyr__control" aria-label="Play, {title}" data-plyr="play">
-            <svg class="icon--pressed icon-play" role="presentation">s<use xlink:href="#plyr-pause"></use></svg>
-            <svg class="icon--not-pressed icon-play" role="presentation"><use xlink:href="#plyr-play"></use></svg>
-            <span class="label--pressed plyr__tooltip" role="tooltip">Pause</span>
-            <span class="label--not-pressed plyr__tooltip" role="tooltip">Play</span>
-          </button>
-        <div class="seek-field">
-          <div class="plyr__progress">
-            <input data-plyr="seek" type="range" min="0" max="100" step="0.01" value="0" aria-label="Seek">
-            <progress class="plyr__progress__buffer" min="0" max="100" value="0">% buffered</progress>
-            <span role="tooltip" class="plyr__tooltip">00:00</span>
-          </div>
-        </div>
-        <div class="volume_controls volume-icon">
-            <button type="button" class=" plyr__control" aria-label="Mute" data-plyr="mute">
-                <svg class="icon--pressed" role="presentation"><use xlink:href="#plyr-muted"></use></svg>
-                <svg class="icon--not-pressed" role="presentation"><use xlink:href="#plyr-volume"></use></svg>
-                <span class="label--pressed plyr__tooltip" role="tooltip">Unmute</span>
-                <span class="label--not-pressed plyr__tooltip" role="tooltip">Mute</span>
-            </button>
-            <div class="plyr__volume">
-                <input data-plyr="volume" type="range" min="0" max="1" step="0.05" value="1" autocomplete="off" aria-label="Volume">
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>`;
-  }
-
-  skinCardTwo(info = {}) {
-    return `<div id="single-song-player" class="radius">
-    <img data-amplitude-song-info="cover_art_url" src="${escURL(info?.poster)}"/>
-    <div class="bottom-container">
-      <progress type="range" class="amplitude-song-played-progress" min="0" max="100" step="0.01"></progress>
-
-      <div class="time-container">
-        <span class="current-time plyr__time--current"></span>
-        <span class="duration plyr__time--duration"></span>
-      </div>
-
-      <div class="control-container">
-        <button id="play-button" type="button" class="plyr__control amplitude-play-pause" aria-label="Play, ${escHTML(info?.title)}" data-plyr="play">
-          <svg class="icon--pressed icon-play" role="presentation">s<use xlink:href="#plyr-pause"></use></svg>
-          <svg class="icon--not-pressed icon-play" role="presentation"><use xlink:href="#plyr-play"></use></svg>
-          <span class="label--pressed plyr__tooltip" role="tooltip">Pause</span>
-          <span class="label--not-pressed plyr__tooltip" role="tooltip">Play</span>
-        </button>
-        <div class="meta-container">
-          <span data-amplitude-song-info="name" class="song-name">${escHTML(info?.title)}</span>
-          <span data-amplitude-song-info="artist">${escHTML(info?.artist)}</span>
-        </div>
-      </div>
-    </div>
-  </div>`;
-  }
-
-  skinSimpleOne() {
-    return `<div class="h5ap-player-skin-5 radius">
-        <div class="progress-time">
-            <div>
-                <div class="plyr__progress">
-                    <input data-plyr="seek" type="range" min="0" max="100" step="0.01" value="0" aria-label="Seek">
-                    <progress class="plyr__progress__buffer" min="0" max="100" value="0">% buffered</progress>
-                    <span role="tooltip" class="plyr__tooltip">00:00</span>
-                </div>
-            </div>
-            <div class="time">
-                <div class="plyr__time plyr__time--current" aria-label="Current time">00:00</div>
-                <div class="plyr__time plyr__time--duration" aria-label="Duration">00:00</div>
-            </div>
-        </div>
-      <div class="controls">
-        <button type="button" class="plyr__control" aria-label="Rewind {seektime}s" title="Rewind {seektime}s" data-plyr="rewind">
-          <svg role="presentation"><use xlink:href="#plyr-rewind"></use></svg>
-          <span class="plyr__tooltip" role="tooltip">Rewind {seektime}s</span>
-        </button>
-        <button type="button" class="plyr__control" aria-label="Play, {title}" data-plyr="play">
-          <svg class="icon--pressed" role="presentation"><use xlink:href="#plyr-pause"></use></svg>
-          <svg class="icon--not-pressed" role="presentation"><use xlink:href="#plyr-play"></use></svg>
-          <span class="label--pressed plyr__tooltip" role="tooltip">Pause</span>
-          <span class="label--not-pressed plyr__tooltip" role="tooltip">Play</span>
-        </button>
-        <button type="button" class="plyr__control" aria-label="Forward {seektime}s" title="Forward {seektime}s" data-plyr="fast-forward">
-          <svg role="presentation"><use xlink:href="#plyr-fast-forward"></use></svg>
-          <span class="plyr__tooltip" role="tooltip">Forward {seektime}s</span>
-        </button>
-      </div>
-    </div>`;
-  }
-
-  skinSimpleTwo({ poster }) {
-    return `<div class="h5ap-player-skin-6">
-        <div class="progress-time">
-            <div class="thumbnail"><img src="${escURL(poster)}" /></div>
-        </div>
-      <div class="controls">
-        <button type="button" class="plyr__control" aria-label="Rewind {seektime}s" title="Rewind {seektime}s" data-plyr="rewind">
-          <svg role="presentation"><use xlink:href="#plyr-rewind"></use></svg>
-          <span class="plyr__tooltip" role="tooltip">Rewind {seektime}s</span>
-        </button>
-        <button type="button" class="plyr__control" aria-label="Play, {title}" data-plyr="play">
-          <svg class="icon--pressed" role="presentation"><use xlink:href="#plyr-pause"></use></svg>
-          <svg class="icon--not-pressed" role="presentation"><use xlink:href="#plyr-play"></use></svg>
-          <span class="label--pressed plyr__tooltip" role="tooltip">Pause</span>
-          <span class="label--not-pressed plyr__tooltip" role="tooltip">Play</span>
-        </button>
-        <button type="button" class="plyr__control" aria-label="Forward {seektime}s" title="Forward {seektime}s" data-plyr="fast-forward">
-          <svg role="presentation"><use xlink:href="#plyr-fast-forward"></use></svg>
-          <span class="plyr__tooltip" role="tooltip">Forward {seektime}s</span>
-        </button>
       </div>
     </div>`;
   }
@@ -966,57 +777,6 @@ class H5AP {
       infos,
       mediaElement,
     };
-  }
-
-  cardOne(wrapper, player, poster = "") {
-    const detailsEl = wrapper.querySelector(".details");
-    const maskEl = wrapper.querySelector(".mask");
-    const playBtn = wrapper.querySelector("#play-button");
-    const infoOne = wrapper.querySelector(".player-info.info-one");
-    const infoTwo = wrapper.querySelector(".player-info.info-two");
-    const cardContainer = wrapper.querySelector(".skin_card_container");
-    const anmOne = wrapper.querySelector(".waves-animation-one");
-
-    maskEl.style.background = `url(${poster})`;
-
-    player.on("play", function () {
-      cardContainer.classList.add("playing");
-      playBtn.classList.add("play-active");
-      playBtn.classList.remove("play-inactive");
-      playBtn.style.display = "none";
-      infoOne.style.display = "none";
-      infoTwo.style.display = "block";
-      infoTwo.classList.add("info-active");
-      anmOne.style.display = "block";
-      detailsEl.style.display = "block";
-    });
-
-    const updateDuration = () => {
-      const durationEl = infoTwo.querySelector(".plyr__time--duration");
-      if (durationEl && !isNaN(player.duration) && player.duration !== Infinity) {
-        durationEl.innerText = toHHMMSS(player.duration);
-      }
-    };
-
-    player.on("ready", updateDuration);
-    player.on("loadedmetadata", updateDuration);
-    player.on("durationchange", updateDuration);
-  }
-
-  cardTwo(wrapper, player) {
-    const progressEl = wrapper.querySelector(".amplitude-song-played-progress");
-    progressEl.addEventListener("click", function (e) {
-      if (player.duration && !isNaN(player.duration) && player.duration !== Infinity) {
-        const position = player.duration / progressEl.offsetWidth;
-        player.currentTime = e.offsetX * position;
-      }
-    });
-
-    player.on("timeupdate", function () {
-      if (player.duration && !isNaN(player.duration) && player.duration !== Infinity) {
-        progressEl.setAttribute("value", (100 / player.duration) * player.currentTime);
-      }
-    });
   }
 
   wave(wrapper, player, color = "#fff", background = "#333", waveType = "equalizer", sourceUrl = "") {

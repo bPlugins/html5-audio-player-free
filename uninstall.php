@@ -24,6 +24,16 @@ function h5ap_uninstall_plugin() {
 		return; // User chose to keep data. Exit without deleting anything.
 	}
 
+	// The Pro version uses the same players, settings and analytics. Keep them while Pro is installed.
+	if ( ! function_exists( 'get_plugins' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+	}
+	foreach ( array_keys( get_plugins() ) as $h5ap_plugin_file ) {
+		if ( strpos( $h5ap_plugin_file, 'html5-audio-player-pro/' ) === 0 ) {
+			return;
+		}
+	}
+
 	global $wpdb;
 
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.SlowDBQuery
@@ -84,15 +94,15 @@ function h5ap_uninstall_plugin() {
 	);
 
 	foreach ( $h5ap_taxonomies as $taxonomy ) {
-		$term_ids = $wpdb->get_col(
+		$terms = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT term_taxonomy_id, term_id FROM {$wpdb->term_taxonomy} WHERE taxonomy = %s",
 				$taxonomy
 			)
 		);
 
-		if ( ! empty( $term_ids ) ) {
-			foreach ( $term_ids as $term ) {
+		if ( ! empty( $terms ) ) {
+			foreach ( $terms as $term ) {
 				$wpdb->delete( $wpdb->term_relationships, array( 'term_taxonomy_id' => (int) $term->term_taxonomy_id ) );
 				$wpdb->delete( $wpdb->term_taxonomy, array( 'term_taxonomy_id' => (int) $term->term_taxonomy_id ) );
 				$wpdb->delete( $wpdb->terms, array( 'term_id' => (int) $term->term_id ) );
@@ -120,7 +130,7 @@ function h5ap_uninstall_plugin() {
 	// -------------------------------------------------------------------------
 	delete_transient( 'h5ap_soundcloud_client_id' );
 	// Cached SoundCloud links, podcast feeds, stream titles and request counters.
-	foreach ( array( 'h5ap_sc_prog_url_', 'h5ap_podcast_feed_v2_', 'h5ap_stream_', 'h5ap_an_rl_' ) as $h5ap_prefix ) {
+	foreach ( array( 'h5ap_sc_prog_url_', 'h5ap_gdrive_ok_', 'h5ap_podcast_feed_v2_', 'h5ap_stream_', 'h5ap_an_rl_' ) as $h5ap_prefix ) {
 		$wpdb->query(
 			$wpdb->prepare(
 				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",

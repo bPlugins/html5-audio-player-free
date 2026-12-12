@@ -282,23 +282,8 @@
   font-weight: bold;
   line-height: 0;
 } */
-.hayat-readonly {
-  filter: invert(1);
-}
 
-.hayat-readonly:hover:after {
-  content: "This option is available in the Pro Version only.";
-  position: absolute;
-  top: 0;
-  width: 95%;
-  height: 100%;
-  vertical-align: middle;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  color: #2196f3;
-}
+
 
 /*
   css for playlist dashboard
@@ -561,41 +546,13 @@
 
 
 
-.bplugins-meta-readonly {
-  /* pointer-events: none; */
-  opacity: 0.6;
-}
 
-.csf-field.bplugins-meta-readonly:hover::after {
-  display: block;
-}
 
-.csf-field.bplugins-meta-readonly::before {
-  display: block;
-  width: 100%;
-  height: 100%;
-  content: "";
-  position: absolute;
-  z-index: 999;
-  overflow: hidden;
-  top: 0;
-  left: 0;
-}
 
-.csf-field.bplugins-meta-readonly::after {
-  display: none;
-  content: "The option is available in the pro version only";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 9999999;
-  font-size: 22px;
-  background: #673ab7;
-  color: #fff;
-  padding: 2px 13px;
-  border-radius: 3px;
-}
+
+
+
+
 
 
 .hidden {
@@ -866,9 +823,7 @@ a:focus .fs-submenu-item.html5-audio-player.pricing.upgrade-mode {
     box-sizing: border-box;
 }
 
-.h5ap-transcript-import,
-.h5ap-transcript-ai-slot,
-.h5ap-transcript-ai-locked {
+.h5ap-transcript-import {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -928,9 +883,7 @@ a:focus .fs-submenu-item.html5-audio-player.pricing.upgrade-mode {
 }
 
 /* Icons drawn with CSS masks so they follow the text color */
-.h5ap-transcript-import > .button::before,
-.h5ap-transcript-ai-locked > .button::before,
-.h5ap-transcript-ai__generate::before {
+.h5ap-transcript-import > .button::before {
     content: "";
     width: 15px;
     height: 15px;
@@ -944,76 +897,35 @@ a:focus .fs-submenu-item.html5-audio-player.pricing.upgrade-mode {
     --h5ap-tr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4'/%3E%3C/svg%3E");
 }
 
-.h5ap-transcript-ai-locked > .button,
-.h5ap-transcript-ai__generate {
-    --h5ap-tr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9zM5 15l.7 1.8 1.8.7-1.8.7L5 20l-.7-1.8-1.8-.7 1.8-.7z'/%3E%3C/svg%3E");
-}
 
-/* "Generate with AI" without Pro: dashed = locked, turns green on hover */
-.h5ap-transcript-ai-locked > .button {
-    border-style: dashed;
-    color: #5f6b7d;
-}
 
-.h5ap-transcript-ai-locked > .button:hover,
-.h5ap-transcript-ai-locked > .button:focus {
-    border-style: solid;
-}
 
-/* "Generate with AI" with Pro: the main action, solid green */
-.h5ap-transcript-tools .h5ap-transcript-ai__generate,
-.h5ap-transcript-tools .h5ap-transcript-ai__generate:focus {
-    border-color: #04a504;
-    background: #04a504;
-    color: #fff;
-}
 
-.h5ap-transcript-tools .h5ap-transcript-ai__generate:hover {
-    border-color: #038a03;
-    background: #038a03;
-    color: #fff;
-}
 
-.h5ap-transcript-tools .h5ap-transcript-ai__generate:disabled {
-    border-color: #cfd5dd !important;
-    background: #eef1f4 !important;
-    color: #8a94a3 !important;
-}
 
-/* Pro: model and language pickers */
-.h5ap-transcript-ai-slot select {
-    min-height: 36px;
-    margin: 0;
-    padding: 0 28px 0 10px;
-    border: 1px solid #cfd5dd;
-    border-radius: 0;
-    color: #1b2e4b;
-    font-size: 13px;
-    box-shadow: none;
-}
 
-.h5ap-transcript-ai-slot select:focus {
-    border-color: #04a504;
-    box-shadow: 0 0 0 1px #04a504;
-}
 
-.h5ap-transcript-ai-slot .h5ap-transcript-ai__cancel {
-    color: #e5383b;
-    font-weight: 600;
-    text-decoration: none;
-}
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Help and status text */
-.h5ap-transcript-import__msg,
-.h5ap-transcript-ai__status {
+.h5ap-transcript-import__msg {
     color: #5f6b7d;
     font-size: 12px;
     line-height: 1.5;
 }
 
-.h5ap-transcript-ai__status.is-error {
-    color: #e5383b;
-}
+
 
 .h5ap-pro-badge {
     display: inline-block;

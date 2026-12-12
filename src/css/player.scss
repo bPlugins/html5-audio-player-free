@@ -466,58 +466,6 @@ button[bisactive="true"] svg {
   color: #ddd;
 }
 
-// Skin Simple
-.skin_simple_sticky {
-  width: 350px;
-  background: #1f1f1f;
-  display: flex;
-  align-items: center;
-  border-radius: 8px;
-  overflow: hidden;
-  margin-bottom: 6px;
-  height: 42px;
-  margin-left: auto;
-  margin-right: auto;
-  cursor: move;
-}
-
-.skin_simple_sticky .play {
-  width: 30px;
-  margin: 0 7px;
-
-  button {
-    background: transparent !important;
-  }
-}
-
-.skin_simple_sticky .play button,
-.skin_simple_sticky .play button:hover {
-  background: transparent;
-}
-
-.skin_simple_sticky .title {
-  flex: 1;
-  color: #fff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-bottom: 5px;
-  font-size: 16px;
-}
-
-.skin_simple_sticky .logo {
-  width: 65px;
-  background: #1f1f1f;
-  height: 42px;
-  display: flex;
-  justify-content: center;
-}
-
-.skin_simple_sticky .logo img {
-  max-height: 100%;
-  object-fit: contain;
-}
-
 .skin_simple .plyr--audio .plyr__controls {
   border-radius: 10px;
 }
@@ -575,9 +523,6 @@ button[bisactive="true"] svg {
 //   overflow: hidden;
 // }
 
-.plyr--audio .skin_card_container .plyr__control:hover {
-  background-color: transparent;
-}
 
 
 

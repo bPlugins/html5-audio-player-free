@@ -3,7 +3,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if (!class_exists('H5APAdmin')) {
 	class H5APAdmin
 	{
 		function __construct()
@@ -309,4 +308,3 @@ if (!class_exists('H5APAdmin')) {
 		}
 	}
 	new H5APAdmin;
-}

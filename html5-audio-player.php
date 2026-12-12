@@ -93,7 +93,7 @@ if (function_exists('h5ap_fs')) {
 		update_option('h5ap_cache_purged_for', H5AP_VERSION, false);
 		foreach (array('litespeed_purge_all', 'w3tc_flush_all', 'rocket_clean_domain', 'wp_cache_clear_cache', 'sg_cachepress_purge_cache', 'wpfc_clear_all_cache', 'breeze_clear_all_cache', 'comet_cache_clear_all') as $h5ap_purge) {
 			if (strpos($h5ap_purge, 'litespeed') === 0) {
-				do_action('litespeed_purge_all');
+				do_action('litespeed_purge_all'); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the hook of LiteSpeed Cache, not of this plugin.
 			} elseif (function_exists($h5ap_purge)) {
 				call_user_func($h5ap_purge);
 			}
@@ -103,7 +103,7 @@ if (function_exists('h5ap_fs')) {
 	add_action('plugins_loaded', function () {
 		require_once __DIR__ . '/shortcode/player.php';
 		require_once __DIR__ . '/inc/admin.php';
-		require_once __DIR__ . '/tinymce/ewic-tinymce.php';
+		require_once __DIR__ . '/tinymce/h5ap-tinymce.php';
 		require_once(__DIR__ . '/blocks.php');
 		require_once(__DIR__ . '/blocks/init.php');
 

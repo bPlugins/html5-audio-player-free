@@ -56,7 +56,7 @@ class Rest
 
 	private static function range_args()
 	{
-		return ['range' => ['type' => 'string', 'default' => '7d', 'enum' => ['today', '7d']]];
+		return ['range' => ['type' => 'string', 'default' => '7d', 'enum' => array_keys(Stats::RANGES)]];
 	}
 
 	private static function not_installed()
@@ -85,10 +85,9 @@ class Rest
 		if (!Installer::is_installed()) {
 			return self::not_installed();
 		}
-		// Free shows only a count, so it always clears every flagged file.
-		$ids = [];
-		Stats::dismiss_broken($ids);
-		return rest_ensure_response(['broken' => Stats::broken_count()]);
+		// Clears the files given, or every flagged file when no ids are sent.
+		Stats::dismiss_broken((array) $request['ids']);
+		return rest_ensure_response(['broken' => Stats::broken_count(), 'brokenTracks' => Stats::broken_tracks()]);
 	}
 
 	public static function purge()

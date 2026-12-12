@@ -3,7 +3,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if (!function_exists('h5ap_register_taxonomy')) {
     function h5ap_register_taxonomy($slug, $post_type, $is_hierarchical, $title)
     {
         $plural = $title === 'Category' ? 'Categories' : $title . 's';
@@ -31,10 +30,8 @@ if (!function_exists('h5ap_register_taxonomy')) {
             )
         );
     }
-}
 
 
-if (!function_exists('h5ap_get_audio_type')) {
     function h5ap_get_audio_type($src)
     {
         $ext = pathinfo($src, PATHINFO_EXTENSION);
@@ -43,9 +40,7 @@ if (!function_exists('h5ap_get_audio_type')) {
         }
         return "audio/$ext";
     }
-}
 
-if (!function_exists('h5ap_get_post_meta')) {
     function h5ap_get_post_meta($id, $key)
     {
         $meta = get_post_meta($id, $key, true);
@@ -66,9 +61,7 @@ if (!function_exists('h5ap_get_post_meta')) {
             return $default;
         };
     }
-}
 
-if (!function_exists('h5ap_get_settings')) {
     function h5ap_get_settings($key, $default = null)
     {
         $settings = get_option($key, $default);
@@ -79,9 +72,7 @@ if (!function_exists('h5ap_get_settings')) {
             return $default;
         };
     }
-}
 
-if (!function_exists('h5ap_get_soundcloud_client_id')) {
     function h5ap_get_soundcloud_client_id()
     {
         $cached_client_id = get_transient('h5ap_soundcloud_client_id');
@@ -150,9 +141,7 @@ if (!function_exists('h5ap_get_soundcloud_client_id')) {
         // Return fallback if extraction fails but do not cache it long term
         return $fallback_client_id;
     }
-}
 
-if (!function_exists('h5ap_proxy_canonical')) {
     /**
      * The Google Drive and SoundCloud proxies stream audio through this site. So that only audio the plugin itself
      * printed on a page can be streamed (and the site cannot be used as a free download proxy), every proxied URL
@@ -162,16 +151,12 @@ if (!function_exists('h5ap_proxy_canonical')) {
     {
         return html_entity_decode(esc_url_raw(trim((string) $url)));
     }
-}
 
-if (!function_exists('h5ap_proxy_sig')) {
     function h5ap_proxy_sig($url)
     {
         return substr(hash_hmac('sha256', h5ap_proxy_canonical($url), wp_salt('auth')), 0, 32);
     }
-}
 
-if (!function_exists('h5ap_proxy_request_allowed')) {
     /**
      * A proxy request is allowed with a valid signature, or for a logged-in user who can edit posts (editor preview).
      */
@@ -184,9 +169,7 @@ if (!function_exists('h5ap_proxy_request_allowed')) {
         $sig = isset($_GET['sig']) ? sanitize_text_field(wp_unslash($_GET['sig'])) : '';
         return $sig !== '' && hash_equals(h5ap_proxy_sig($url), $sig);
     }
-}
 
-if (!function_exists('h5ap_collect_proxy_sigs')) {
     /**
      * Walks the block attributes and returns [url => signature] for every Google Drive / SoundCloud link in them,
      * so the player script can add the signature when it builds the proxy URL.
@@ -218,9 +201,7 @@ if (!function_exists('h5ap_collect_proxy_sigs')) {
         $sigs[$url] = h5ap_proxy_sig($url);
         return $sigs;
     }
-}
 
-if (!function_exists('h5ap_resolve_soundcloud_url')) {
     function h5ap_resolve_soundcloud_url($url)
     {
         if (empty($url) || !is_string($url)) {
@@ -235,9 +216,7 @@ if (!function_exists('h5ap_resolve_soundcloud_url')) {
 
         return $url;
     }
-}
 
-if (!function_exists('h5ap_resolve_gdrive_url')) {
     /**
      * Converts a standard Google Drive sharing/viewer link
      * (drive.google.com/file/d/ID or ...?id=ID) into a direct
@@ -268,9 +247,7 @@ if (!function_exists('h5ap_resolve_gdrive_url')) {
 
         return $url;
     }
-}
 
-if (!function_exists('h5ap_css_color')) {
     /**
      * A saved color goes into the player's CSS, so only real color values are kept (no CSS injection).
      * Accepts #hex, rgb()/rgba()/hsl()/hsla() and color names; anything else returns $fallback.
@@ -288,7 +265,6 @@ if (!function_exists('h5ap_css_color')) {
         }
         return $fallback;
     }
-}
 
 /**
  * The block's colours, sizes and alignment are written into a <style> tag by the block's script, so a saved value

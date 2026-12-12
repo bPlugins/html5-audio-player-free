@@ -55,7 +55,6 @@ function h5ap_player_shortcode($atts) {
   }
 }
 
-if (!function_exists('h5ap_player_shortcode_content')) {
   function h5ap_player_shortcode_content($post_id)
   {
 
@@ -75,4 +74,3 @@ if (!function_exists('h5ap_player_shortcode_content')) {
       return render_block($block);
     }
   }
-}

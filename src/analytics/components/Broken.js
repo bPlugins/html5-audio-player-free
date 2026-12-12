@@ -3,23 +3,29 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { dismissBroken } from '../api';
 import { warning } from '../icons';
 
-export default function Broken({ count }) {
-	const [dismissed, setDismissed] = useState(false);
+// Lists the audio files that failed to play for several visitors, so the site owner knows which link to fix.
+export default function Broken({ count, tracks }) {
+	const [items, setItems] = useState(tracks || []);
+	const [total, setTotal] = useState(count);
 	const [busy, setBusy] = useState(false);
 
 	useEffect(() => {
-		setDismissed(false);
-	}, [count]);
+		setItems(tracks || []);
+		setTotal(count);
+	}, [count, tracks]);
 
-	// Clears the stored errors, so the alert only returns if a file fails again.
-	const dismiss = () => {
+	// Clears the stored errors of these files (all of them when ids is empty), so a file only returns if it fails again.
+	const dismiss = (ids = []) => {
 		setBusy(true);
-		dismissBroken()
-			.then(() => setDismissed(true))
+		dismissBroken(ids)
+			.then((res) => {
+				setItems(res && Array.isArray(res.brokenTracks) ? res.brokenTracks : []);
+				setTotal(res && typeof res.broken === 'number' ? res.broken : 0);
+			})
 			.finally(() => setBusy(false));
 	};
 
-	if (!count || dismissed) {
+	if (!total) {
 		return null;
 	}
 
@@ -31,14 +37,27 @@ export default function Broken({ count }) {
 				<strong>
 					{sprintf(
 						/* translators: %d: number of audio files */
-						_n('%d audio file failed to play for several visitors in the last 2 days.', '%d audio files failed to play for several visitors in the last 2 days.', count, 'html5-audio-player'),
-						count
+						_n('%d audio file failed to play for several visitors in the last 2 days.', '%d audio files failed to play for several visitors in the last 2 days.', total, 'html5-audio-player'),
+						total
 					)}
 				</strong>
-				<p>{__('The file may have been moved or deleted. Check the audio links in your players.', 'html5-audio-player')}</p>
+				<p>{__('The file may have been moved or deleted. Check these audio links in your players, then mark them as fixed.', 'html5-audio-player')}</p>
+				{items.length > 0 && (
+					<ul>
+						{items.map((track) => (
+							<li key={track.id}>
+								<span>{track.title}</span>
+								<code>{track.source}</code>
+								<button type="button" className="h5ap-an-alert__fix" onClick={() => dismiss([track.id])} disabled={busy}>
+									{__('Mark as fixed', 'html5-audio-player')}
+								</button>
+							</li>
+						))}
+					</ul>
+				)}
 			</div>
-			<button type="button" className="h5ap-an-alert__dismiss" onClick={dismiss} disabled={busy}>
-				{__('Dismiss', 'html5-audio-player')}
+			<button type="button" className="h5ap-an-alert__dismiss" onClick={() => dismiss()} disabled={busy}>
+				{__('Dismiss all', 'html5-audio-player')}
 			</button>
 		</div>
 	);

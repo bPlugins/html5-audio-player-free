@@ -15,8 +15,22 @@ class Shortcode
     public function __construct()
     {
         add_shortcode('audio_player', [$this, 'audioPlayer']);
+        // Prefixed name of [audio_player]; the old name keeps working for existing content.
+        add_shortcode('h5ap_audio_player', [$this, 'audioPlayer']);
         add_shortcode('bypass_audio_player', [$this, 'audioPlayer']);
         add_shortcode('h5ap_radio_player', [$this, 'radio_player']);
+        add_action('init', [$this, 'retired_shortcodes'], 99);
+    }
+
+    // [single_button] and [h5ap_search_form] are part of the Pro version. Without Pro, posts that still contain them
+    // show nothing instead of the raw shortcode text. Registered late and only when Pro has not registered them.
+    public function retired_shortcodes()
+    {
+        foreach (array('single_button', 'h5ap_search_form') as $tag) {
+            if (!shortcode_exists($tag)) {
+                add_shortcode($tag, '__return_empty_string');
+            }
+        }
     }
 
     /**

@@ -80,11 +80,11 @@ if (strstr($h5ap_request_uri, 'wp-admin/post-new.php') || strstr($h5ap_request_u
 	function h5ap_tinymce_button()
 	{
 		$img = H5AP_PLUGIN_DIR . 'assets/images/icn.png';
-		$container_id = 'ewicmodal';
+		$container_id = 'h5ap_tinymce_modal';
 		$title = 'Insert Html5 Audio Player';
 		$context = '
-			<a class="thickbox button" id="h5ap_tinymce_button" title="' . $title . '" style="outline: medium none !important; cursor: pointer;" >
-			<img src="' . $img . '" alt="" width="20" height="20" style="position:relative; top:-1px"/>Html5 audio player</a>';
+			<a class="thickbox button" id="h5ap_tinymce_button" title="' . esc_attr($title) . '" style="outline: medium none !important; cursor: pointer;" >
+			<img src="' . esc_url($img) . '" alt="" width="20" height="20" style="position:relative; top:-1px"/>Html5 audio player</a>';
 		
 		echo wp_kses_post($context);
 	}
@@ -102,20 +102,20 @@ function h5ap_tinymce_popup()
 			// START GENERATE POPUP CONTENT
 
 		?>
-			<div id="ewicmodal" style="display:none;">
+			<div id="h5ap_tinymce_modal" style="display:none;">
 				<div id="tinyform" style="width: 550px;">
 					<form method="post">
 
-						<div class="ewic_input" id="ewictinymce_select_slider_div">
-							<label class="label_option" for="ewictinymce_select_slider">Html5 Audio Player</label>
-							<select class="ewic_select" name="ewictinymce_select_slider" id="ewictinymce_select_slider">
+						<div class="h5ap_tinymce_input" id="h5ap_tinymce_select_div">
+							<label class="label_option" for="h5ap_tinymce_select">Html5 Audio Player</label>
+							<select class="h5ap_tinymce_select_field" name="h5ap_tinymce_select" id="h5ap_tinymce_select">
 								<option id="selectslider" type="text" value="select">- Select Player -</option>
 							</select>
 							<div class="clearfix"></div>
 						</div>
 
-						<div class="ewic_button">
-							<input type="button" value="Insert Shortcode" name="ewic_insert_scrt" id="ewic_insert_scrt" class="button-secondary" />
+						<div class="h5ap_tinymce_actions">
+							<input type="button" value="Insert Shortcode" name="h5ap_tinymce_insert" id="h5ap_tinymce_insert" class="button-secondary" />
 							<div class="clearfix"></div>
 						</div>
 

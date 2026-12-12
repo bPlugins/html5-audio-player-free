@@ -5,7 +5,6 @@ if (!defined('ABSPATH')) {
 
 use H5APPlayer\Helper\Functions;
 
-if (!class_exists('H5AP_Block')) {
     class H5AP_Block
     {
         function __construct()
@@ -49,4 +48,3 @@ if (!class_exists('H5AP_Block')) {
     }
 
     new H5AP_Block();
-}

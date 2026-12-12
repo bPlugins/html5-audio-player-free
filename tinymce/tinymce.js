@@ -1,16 +1,16 @@
 jQuery(document).ready(function ($) {
-  sliderList = jQuery("#ewictinymce_select_slider");
+  var sliderList = jQuery("#h5ap_tinymce_select");
 
   // END LOAD MEDIA
 
   jQuery("body").delegate("#h5ap_tinymce_button", "click", function () {
-    mg_H = 300;
-    mg_W = 550;
+    var mg_H = 300;
+    var mg_W = 550;
     sliderList.find("option").remove();
     jQuery("<option/>").val(0).text("Loading...").appendTo(sliderList);
 
     setTimeout(function () {
-      tb_show("Insert Html5 Audio Player", "#TB_inline?height=" + mg_H + "&width=" + mg_W + "&inlineId=ewicmodal");
+      tb_show("Insert Html5 Audio Player", "#TB_inline?height=" + mg_H + "&width=" + mg_W + "&inlineId=h5ap_tinymce_modal");
       jQuery("#TB_window").css("height", mg_H);
       jQuery("#TB_window").css("width", mg_W);
       jQuery("#TB_window").css("top", (jQuery(window).height() - mg_H) / 6 + "px");
@@ -19,7 +19,7 @@ jQuery(document).ready(function ($) {
       jQuery("#TB_window").css("margin-left", (jQuery(window).width() - mg_W) / 4 + "px");
       jQuery("#TB_window").css("height", "auto");
       jQuery("#TB_ajaxContent").css("height", "auto");
-      jQuery("select#ewictinymce_select_slider").val("select");
+      jQuery("select#h5ap_tinymce_select").val("select");
 
       //load ajax to grab slider list ( we need this methode to avoid conflict in media editor with another plugin )
       grabslider();
@@ -27,10 +27,10 @@ jQuery(document).ready(function ($) {
   });
 
   // add the shortcode to the post editor
-  jQuery("#ewic_insert_scrt").on("click", function () {
-    if (jQuery("#ewictinymce_select_slider").val() != "select") {
+  jQuery("#h5ap_tinymce_insert").on("click", function () {
+    if (jQuery("#h5ap_tinymce_select").val() != "select") {
       var sccode;
-      sccode = "[player id=" + jQuery("#ewictinymce_select_slider option:selected").val() + "]";
+      sccode = "[player id=" + jQuery("#h5ap_tinymce_select option:selected").val() + "]";
 
       if (jQuery("#wp-content-editor-container > textarea").is(":visible")) {
         var val = jQuery("#wp-content-editor-container > textarea").val() + sccode;

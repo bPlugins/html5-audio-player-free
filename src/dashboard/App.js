@@ -1,10 +1,9 @@
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
-import Welcome from '../../../bpl-tools/Admin/Welcome';
+import Welcome from './Welcome';
 import Demos from '../../../bpl-tools/Admin/Demos';
 import PricingBase from '../../../bpl-tools/Admin/Pricing/Base';
 import FeatureCompareBase from '../../../bpl-tools/Admin/FeatureCompare/Base';
-import OurPlugins from '../../../bpl-tools/Admin/OurPlugins';
 
 import Settings from './Settings';
 import Layout from './Layout';
@@ -34,8 +33,6 @@ const App = (props) => {
 
 				<Route path='settings' element={<Settings {...props} />} />
 
-
-				<Route path='our-plugins' element={<OurPlugins {...props} />} />
 
 				<Route path='*' element={<Navigate to='/welcome' replace />} />
 			</Route>

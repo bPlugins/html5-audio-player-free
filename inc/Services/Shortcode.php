@@ -22,11 +22,11 @@ class Shortcode
         add_action('init', [$this, 'retired_shortcodes'], 99);
     }
 
-    // [single_button] and [h5ap_search_form] are part of the Pro version. Without Pro, posts that still contain them
+    // [single_button], [h5ap_search_form] and [h5ap_inline_player] are part of the Pro version. Without Pro, posts that still contain them
     // show nothing instead of the raw shortcode text. Registered late and only when Pro has not registered them.
     public function retired_shortcodes()
     {
-        foreach (array('single_button', 'h5ap_search_form') as $tag) {
+        foreach (array('single_button', 'h5ap_search_form', 'h5ap_inline_player') as $tag) {
             if (!shortcode_exists($tag)) {
                 add_shortcode($tag, '__return_empty_string');
             }

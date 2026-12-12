@@ -60,9 +60,6 @@ const Style = ({ attributes, id }) => {
     #${id} .skin_default .plyr__control,#${id}{
       --theme-skin-wave-color: ${primaryColor};
     }
-    #${id} .skin_simple_sticky{
-      background: ${bgColor};
-    }
     `.replace(/\s+/g, " ").trim();
 
     setCSS(CSS);

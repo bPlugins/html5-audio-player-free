@@ -54,7 +54,7 @@ final class Register
 		// Add Plugin actions
 		add_action('elementor/widgets/register', [$this, 'init_widgets']);
 
-		add_action('elementor/controls/controls_registered', [$this, 'init_controls']);
+		add_action('elementor/controls/register', [$this, 'init_controls']);
 	}
 
 	public function init_controls($controls_manager)

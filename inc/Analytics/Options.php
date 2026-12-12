@@ -29,7 +29,7 @@ class Options
 
 	public static function enabled()
 	{
-		return self::flag('analytics_enable', true);
+		return self::flag('analytics_enable', false);
 	}
 
 	public static function exclude_admins()

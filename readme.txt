@@ -3,7 +3,7 @@ Contributors: bplugins, abuhayat, shamim10, farazi1
 Tags: mp3 player, audio, audio player, player, podcast
 Donate link: https://www.buymeacoffee.com/abuhayat/  
 Requires at least: 6.5
-Stable tag: 2.11.1
+Stable tag: 2.11.2
 Tested up to: 7.2
 Requires PHP: 7.1
 License: GPLv2 or later
@@ -132,7 +132,7 @@ Like that plugin? Hate it? Want a new feature? **[Send your feedback](https://bp
 
 == Source Code ==
 
-The human-readable source of every compiled file in `build/` (the `src/` folder, `package.json` and `webpack.config.js`) is on GitHub: [**HTML5 Audio Player on GitHub**](https://github.com/bPlugins/html5-audio-player-free). The code of this version is under the tag [v2.11.1](https://github.com/bPlugins/html5-audio-player-free/tree/v2.11.1). You can also report bugs and contribute there. The shared editor components come from [bpl-tools](https://github.com/bPlugins/bpl-tools).
+The human-readable source of every compiled file in `build/` (the `src/` folder, `package.json` and `webpack.config.js`) is on GitHub: [**HTML5 Audio Player on GitHub**](https://github.com/bPlugins/html5-audio-player-free). The code of this version is under the tag [v2.11.2](https://github.com/bPlugins/html5-audio-player-free/tree/v2.11.2). You can also report bugs and contribute there. The shared editor components come from [bpl-tools](https://github.com/bPlugins/bpl-tools).
 
 To build: put `bpl-tools` version [2.3.0](https://github.com/bPlugins/bpl-tools/tree/v2.3.0) (git tag v2.3.0) next to the plugin folder (`wp-content/plugins/bpl-tools`), then run `npm install` and `npx wp-scripts build --webpack-copy-php` in the plugin folder.
 
@@ -286,6 +286,9 @@ This section describes how to install the plugin and get it working.
 
 
 == Changelog ==
+
+= 2.11.2 - 13 December, 2026 =
+* **Security:** The settings framework (Codestar) searches select options only for its built-in option types, and the search text is matched as plain text.
 
 = 2.11.1 - 12 December, 2026 =
 * **Security:** The settings framework (Codestar) saves options only for users who can manage them, not on the nonce alone.

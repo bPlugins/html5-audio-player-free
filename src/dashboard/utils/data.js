@@ -323,6 +323,13 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
     },
     changelogs: [
         {
+            version: '2.11.2 - 13 December, 2026',
+            type: 'enhancement',
+            list: [
+                '<strong>Security:</strong> The settings framework (Codestar) searches select options only for its built-in option types, and the search text is matched as plain text.',
+            ]
+        },
+        {
             version: '2.11.1 - 12 December, 2026',
             type: 'enhancement',
             list: [

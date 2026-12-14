@@ -21,6 +21,7 @@ if (function_exists('h5ap_fs')) {
 	h5ap_fs()->set_basename(true, __FILE__);
 } else {
 	define('H5AP_PLUGIN_DIR', plugin_dir_url(__FILE__));
+	define('H5AP_PLUGIN_PATH', plugin_dir_path(__FILE__));
 	define('H5AP_VERSION', '2.11.2');
 
 	// The analytics cleanup is scheduled again on the next load after reactivation.
@@ -106,15 +107,6 @@ if (function_exists('h5ap_fs')) {
 		require_once __DIR__ . '/tinymce/h5ap-tinymce.php';
 		require_once(__DIR__ . '/blocks.php');
 		require_once(__DIR__ . '/blocks/init.php');
-
-		add_filter('template_include', 'h5ap_search_template');
-		function h5ap_search_template($template){
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			if (!isset($_GET['bps']))
-				return $template;
-
-			return dirname(__FILE__) . '/inc/Template/search.php';
-		} 
 	});
 
 

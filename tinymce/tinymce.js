@@ -30,7 +30,7 @@ jQuery(document).ready(function ($) {
   jQuery("#h5ap_tinymce_insert").on("click", function () {
     if (jQuery("#h5ap_tinymce_select").val() != "select") {
       var sccode;
-      sccode = "[player id=" + jQuery("#h5ap_tinymce_select option:selected").val() + "]";
+      sccode = "[h5ap_player id=" + jQuery("#h5ap_tinymce_select option:selected").val() + "]";
 
       if (jQuery("#wp-content-editor-container > textarea").is(":visible")) {
         var val = jQuery("#wp-content-editor-container > textarea").val() + sccode;

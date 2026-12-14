@@ -19,12 +19,12 @@ class Transcript
     // Plugin folder path and URL. Worked out here so this file is the same in the Free and Pro plugins.
     private static function path($file = '')
     {
-        return trailingslashit(dirname(__DIR__, 2)) . $file;
+        return H5AP_PLUGIN_PATH . $file;
     }
 
     private static function url($file = '')
     {
-        return plugin_dir_url(dirname(__DIR__, 2) . '/html5-audio-player.php') . $file;
+        return H5AP_PLUGIN_DIR . $file;
     }
 
     private static function asset($name)
@@ -264,11 +264,11 @@ class Transcript
     public static function color_options()
     {
         return [
-            'text'       => ['--h5ap-tr-line-color', __('Text', 'html5-audio-player')],
-            'bg'         => ['--h5ap-tr-line-bg', __('Background', 'html5-audio-player')],
-            'hover_text' => ['--h5ap-tr-hover-color', __('Hover Text', 'html5-audio-player')],
-            'hover'      => ['--h5ap-tr-hover', __('Hover Background', 'html5-audio-player')],
-            'active'     => ['--h5ap-tr-active', __('Playing Line', 'html5-audio-player')],
+            'text'       => ['--h5ap-tr-line-color', esc_html__('Text', 'html5-audio-player')],
+            'bg'         => ['--h5ap-tr-line-bg', esc_html__('Background', 'html5-audio-player')],
+            'hover_text' => ['--h5ap-tr-hover-color', esc_html__('Hover Text', 'html5-audio-player')],
+            'hover'      => ['--h5ap-tr-hover', esc_html__('Hover Background', 'html5-audio-player')],
+            'active'     => ['--h5ap-tr-active', esc_html__('Playing Line', 'html5-audio-player')],
         ];
     }
 
@@ -389,10 +389,10 @@ class Transcript
                 return [
                     'id'         => 'show_transcript',
                     'type'       => 'switcher',
-                    'title'      => __('Show Transcript', 'html5-audio-player'),
+                    'title'      => esc_html__('Show Transcript', 'html5-audio-player'),
                     'desc'       => $types === 'opt-1'
-                        ? __('Show the text of the audio under the player. Visitors can read along, search and click a line to jump there.', 'html5-audio-player')
-                        : __('Show the text of the audio. Visitors can read along, search and click a line to jump there. In a playlist, add the text to each track; in a sticky player, a "Transcript" button opens it.', 'html5-audio-player'),
+                        ? esc_html__('Show the text of the audio under the player. Visitors can read along, search and click a line to jump there.', 'html5-audio-player')
+                        : esc_html__('Show the text of the audio. Visitors can read along, search and click a line to jump there. In a playlist, add the text to each track; in a sticky player, a "Transcript" button opens it.', 'html5-audio-player'),
                     'default'    => false,
                     'dependency' => $dependency,
                 ];
@@ -400,8 +400,8 @@ class Transcript
                 return [
                     'id'         => 'transcript_text',
                     'type'       => 'textarea',
-                    'title'      => __('Transcript Text', 'html5-audio-player'),
-                    'desc'       => __('Paste an SRT or VTT caption file, or write one line per sentence starting with its time, for example: 1:15 Welcome to the show.', 'html5-audio-player'),
+                    'title'      => esc_html__('Transcript Text', 'html5-audio-player'),
+                    'desc'       => esc_html__('Paste an SRT or VTT caption file, or write one line per sentence starting with its time, for example: 1:15 Welcome to the show.', 'html5-audio-player'),
                     'attributes' => [
                         'rows'        => 10,
                         'placeholder' => "0:00 Welcome to the show.\n0:12 Today we talk about...",
@@ -414,8 +414,8 @@ class Transcript
                 return [
                     'id'         => 'transcript_search',
                     'type'       => 'switcher',
-                    'title'      => __('Transcript Search', 'html5-audio-player'),
-                    'desc'       => __('Let visitors search the transcript.', 'html5-audio-player'),
+                    'title'      => esc_html__('Transcript Search', 'html5-audio-player'),
+                    'desc'       => esc_html__('Let visitors search the transcript.', 'html5-audio-player'),
                     'default'    => true,
                     'dependency' => $shown,
                 ];
@@ -423,8 +423,8 @@ class Transcript
                 return [
                     'id'         => 'transcript_open',
                     'type'       => 'switcher',
-                    'title'      => __('Open Transcript by Default', 'html5-audio-player'),
-                    'desc'       => __('Turn off to show the transcript closed, so visitors open it when they need it.', 'html5-audio-player'),
+                    'title'      => esc_html__('Open Transcript by Default', 'html5-audio-player'),
+                    'desc'       => esc_html__('Turn off to show the transcript closed, so visitors open it when they need it.', 'html5-audio-player'),
                     'default'    => true,
                     'dependency' => $shown,
                 ];
@@ -433,8 +433,8 @@ class Transcript
                 return [
                     'id'         => 'transcript_radius_list',
                     'type'       => 'slider',
-                    'title'      => __('Transcript Corner Radius', 'html5-audio-player'),
-                    'desc'       => __('Round the corners of the transcript box, in pixels. 0 keeps them square.', 'html5-audio-player'),
+                    'title'      => esc_html__('Transcript Corner Radius', 'html5-audio-player'),
+                    'desc'       => esc_html__('Round the corners of the transcript box, in pixels. 0 keeps them square.', 'html5-audio-player'),
                     'min'        => 0,
                     'max'        => 40,
                     'step'       => 1,
@@ -446,8 +446,8 @@ class Transcript
                 return [
                     'id'         => 'transcript_radius',
                     'type'       => 'slider',
-                    'title'      => __('Transcript Corner Radius', 'html5-audio-player') . ' <span class="h5ap-new-badge" style="background:#04a504;color:#fff;font-size:10px;padding:2px 6px;border-radius:0;margin-left:6px;font-weight:600;">' . esc_html__('NEW', 'html5-audio-player') . '</span>',
-                    'desc'       => __('Round the corners of the transcript box. 0 keeps them square.', 'html5-audio-player'),
+                    'title'      => esc_html__('Transcript Corner Radius', 'html5-audio-player') . ' <span class="h5ap-new-badge" style="background:#04a504;color:#fff;font-size:10px;padding:2px 6px;border-radius:0;margin-left:6px;font-weight:600;">' . esc_html__('NEW', 'html5-audio-player') . '</span>',
+                    'desc'       => esc_html__('Round the corners of the transcript box. 0 keeps them square.', 'html5-audio-player'),
                     'min'        => 0,
                     'max'        => 40,
                     'step'       => 1,
@@ -465,8 +465,8 @@ class Transcript
                 return [
                     'id'         => $name === 'colors' ? 'transcript_colors' : 'transcript_colors_list',
                     'type'       => 'color_group',
-                    'title'      => __('Transcript Line Colors', 'html5-audio-player') . ' <span class="h5ap-new-badge" style="background:#04a504;color:#fff;font-size:10px;padding:2px 6px;border-radius:0;margin-left:6px;font-weight:600;">' . esc_html__('NEW', 'html5-audio-player') . '</span>',
-                    'desc'       => __('Colors of the transcript lines only: their text and background, the colors when the mouse is over a line, and the background of the line that is playing. Leave a color empty to keep the default look.', 'html5-audio-player'),
+                    'title'      => esc_html__('Transcript Line Colors', 'html5-audio-player') . ' <span class="h5ap-new-badge" style="background:#04a504;color:#fff;font-size:10px;padding:2px 6px;border-radius:0;margin-left:6px;font-weight:600;">' . esc_html__('NEW', 'html5-audio-player') . '</span>',
+                    'desc'       => esc_html__('Colors of the transcript lines only: their text and background, the colors when the mouse is over a line, and the background of the line that is playing. Leave a color empty to keep the default look.', 'html5-audio-player'),
                     'options'    => $options,
                     'sanitize'   => [__CLASS__, 'sanitize_colors'],
                     'dependency' => $shown,
@@ -492,8 +492,8 @@ class Transcript
         return [
             'id'         => $id,
             'type'       => 'textarea',
-            'title'      => __('Transcript', 'html5-audio-player'),
-            'desc'       => __('Optional. Paste an SRT or VTT caption file, or write one line per sentence starting with its time, for example: 1:15 Welcome to the show.', 'html5-audio-player'),
+            'title'      => esc_html__('Transcript', 'html5-audio-player'),
+            'desc'       => esc_html__('Optional. Paste an SRT or VTT caption file, or write one line per sentence starting with its time, for example: 1:15 Welcome to the show.', 'html5-audio-player'),
             'attributes' => [
                 'rows'        => 5,
                 'placeholder' => "0:00 Welcome to the show.\n0:12 Today we talk about...",

@@ -14,10 +14,13 @@ class Shortcode
 
     public function __construct()
     {
-        add_shortcode('audio_player', [$this, 'audioPlayer']);
-        // Prefixed name of [audio_player]; the old name keeps working for existing content.
         add_shortcode('h5ap_audio_player', [$this, 'audioPlayer']);
-        add_shortcode('bypass_audio_player', [$this, 'audioPlayer']);
+        // The old names keep working for existing content, registered only if no other plugin uses them.
+        foreach (array('audio_player', 'bypass_audio_player') as $tag) {
+            if (!shortcode_exists($tag)) {
+                add_shortcode($tag, [$this, 'audioPlayer']);
+            }
+        }
         add_shortcode('h5ap_radio_player', [$this, 'radio_player']);
         add_action('init', [$this, 'retired_shortcodes'], 99);
     }

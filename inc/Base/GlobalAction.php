@@ -39,17 +39,6 @@ class GlobalAction
 
             .mejs-container:has(.plyr) .mejs-controls {
                 display: none
-            }
-
-            .h5ap_all {
-                --shadow-color: 197deg 32% 65%;
-                border-radius: 6px;
-                box-shadow: 0px 0px 9.6px hsl(var(--shadow-color)/.36), 0 1.7px 1.9px 0px hsl(var(--shadow-color)/.36), 0 4.3px 1.8px -1.7px hsl(var(--shadow-color)/.36), -0.1px 10.6px 11.9px -2.5px hsl(var(--shadow-color)/.36);
-                margin: 16px auto;
-            }
-
-            .h5ap_single_button {
-                height: ' . $s_width . $s_unit . ';
             }';
 
         wp_add_inline_style('h5ap-public', $css);

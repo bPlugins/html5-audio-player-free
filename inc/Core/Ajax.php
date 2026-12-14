@@ -69,7 +69,7 @@ class Ajax
 
         // The same stream is asked for by every visitor every 20 seconds: answer from a short cache.
         $cache_key = 'h5ap_stream_' . md5($streamUrl);
-        $cached = get_transient($cache_key);
+        $cached = self::cacheGet($cache_key, $signed);
         if (is_array($cached)) {
             wp_send_json_success($cached);
         }
@@ -81,7 +81,7 @@ class Ajax
 
         $stream = new Stream();
         $streamData = $stream->getStreamData($streamUrl, $allowed_domains);
-        set_transient($cache_key, $streamData, 15);
+        self::cacheSet($cache_key, $streamData, 15, $signed);
 
         if ($streamData) {
             wp_send_json_success($streamData);
@@ -102,6 +102,38 @@ class Ajax
         }
         set_transient($key, $count + 1, MINUTE_IN_SECONDS);
         return true;
+    }
+
+    /**
+     * A database cache entry (transient) is written only for a URL the plugin signed, that is a URL printed on a
+     * page. An editor's unsigned preview uses the object cache instead, so a chosen URL never adds an options row.
+     */
+    private static function cacheGet($key, $persistent) {
+        return $persistent ? get_transient($key) : wp_cache_get($key, 'h5ap');
+    }
+
+    private static function cacheSet($key, $value, $ttl, $persistent) {
+        if ($persistent) {
+            set_transient($key, $value, $ttl);
+        } else {
+            wp_cache_set($key, $value, 'h5ap', $ttl);
+        }
+    }
+
+    /**
+     * SoundCloud API and audio CDN hosts the stream proxy may use.
+     */
+    private static function isSoundCloudHost($url) {
+        $host = strtolower((string) wp_parse_url((string) $url, PHP_URL_HOST));
+        if ($host === '' || stripos((string) $url, 'https://') !== 0) {
+            return false;
+        }
+        foreach (array('soundcloud.com', 'sndcdn.com', 'soundcloud.cloud') as $domain) {
+            if ($host === $domain || substr($host, -(strlen($domain) + 1)) === '.' . $domain) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function saveUninstallOption() {
@@ -226,7 +258,7 @@ class Ajax
             session_write_close();
         }
 
-        $checked = self::checkGDriveAudio($url);
+        $checked = self::checkGDriveAudio($url, h5ap_proxy_request_signed($url));
         if (is_wp_error($checked)) {
             status_header((int) $checked->get_error_data());
             exit(esc_html($checked->get_error_message()));
@@ -242,12 +274,13 @@ class Ajax
      * Follows Google's redirects (Google hosts only) and checks that the address returns an audio file.
      * Asks for the first two bytes only. The result is cached for a day per URL.
      *
-     * @param string $url Signed Google Drive URL.
+     * @param string $url        Signed Google Drive URL.
+     * @param bool   $persistent Cache the result in the database (signed URL) or in the object cache (editor preview).
      * @return true|\WP_Error
      */
-    private static function checkGDriveAudio($url) {
+    private static function checkGDriveAudio($url, $persistent = false) {
         $cache_key = 'h5ap_gdrive_ok_' . md5($url);
-        if (get_transient($cache_key)) {
+        if (self::cacheGet($cache_key, $persistent)) {
             return true;
         }
 
@@ -280,7 +313,7 @@ class Ajax
 
             $type = strtolower((string) wp_remote_retrieve_header($response, 'content-type'));
             if (($code === 200 || $code === 206) && strpos($type, 'audio/') === 0) {
-                set_transient($cache_key, 1, DAY_IN_SECONDS);
+                self::cacheSet($cache_key, 1, DAY_IN_SECONDS, $persistent);
                 return true;
             }
             return new \WP_Error('h5ap_gdrive_type', 'Access denied: The requested file is not a valid audio format.', 403);
@@ -315,7 +348,8 @@ class Ajax
         }
 
         // Handle OPTIONS request for CORS (if any)
-        if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+        $method = isset($_SERVER['REQUEST_METHOD']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_METHOD'])) : '';
+        if ($method === 'OPTIONS') {
             header('Access-Control-Allow-Origin: *');
             header('Access-Control-Allow-Methods: GET, OPTIONS');
             exit;
@@ -331,8 +365,12 @@ class Ajax
             session_write_close();
         }
 
+        $persistent = h5ap_proxy_request_signed($url);
         $cache_key = 'h5ap_sc_prog_url_' . md5($url);
-        $prog_url = get_transient($cache_key);
+        $prog_url = self::cacheGet($cache_key, $persistent);
+        if (!empty($prog_url) && !self::isSoundCloudHost($prog_url)) {
+            $prog_url = '';
+        }
         $client_id = h5ap_get_soundcloud_client_id();
 
         if (empty($prog_url)) {
@@ -358,7 +396,8 @@ class Ajax
                 $data = json_decode($body, true);
                 if (isset($data['media']['transcodings']) && is_array($data['media']['transcodings'])) {
                     foreach ($data['media']['transcodings'] as $transcoding) {
-                        if (isset($transcoding['format']['protocol']) && $transcoding['format']['protocol'] === 'progressive') {
+                        // Only an address on SoundCloud's own API host is followed.
+                        if (isset($transcoding['format']['protocol'], $transcoding['url']) && $transcoding['format']['protocol'] === 'progressive' && self::isSoundCloudHost($transcoding['url'])) {
                             $prog_url = $transcoding['url'];
                             break;
                         }
@@ -366,7 +405,7 @@ class Ajax
                 }
 
                 if (!empty($prog_url)) {
-                    set_transient($cache_key, $prog_url, 30 * DAY_IN_SECONDS);
+                    self::cacheSet($cache_key, $prog_url, 30 * DAY_IN_SECONDS, $persistent);
                 }
             }
         }
@@ -399,10 +438,12 @@ class Ajax
         if (!is_wp_error($response)) {
             $body = wp_remote_retrieve_body($response);
             $stream_data = json_decode($body, true);
-            if (isset($stream_data['url'])) {
-                $cdn_url = $stream_data['url'];
+            // The visitor is sent only to SoundCloud's audio CDN.
+            if (isset($stream_data['url']) && is_string($stream_data['url']) && self::isSoundCloudHost($stream_data['url'])) {
                 header('Access-Control-Allow-Origin: *');
-                header('Location: ' . $cdn_url, true, 302);
+                // The host was checked above; wp_safe_redirect() would refuse an outside host.
+                // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
+                wp_redirect(esc_url_raw($stream_data['url']), 302, 'HTML5 Audio Player');
                 exit;
             }
         }
@@ -423,9 +464,10 @@ class Ajax
             wp_send_json_error('URL is empty');
         }
 
-        $limit = isset($_POST['limit']) ? max(0, intval($_POST['limit'])) : 0;
+        $limit = isset($_POST['limit']) ? min(200, max(0, intval($_POST['limit']))) : 0;
 
-        $tracks = Podcast::parse_feed($url, $limit);
+        // Editor preview: the feed is not cached in the database, so a URL typed in the editor adds no options row.
+        $tracks = Podcast::parse_feed($url, $limit, false);
 
         wp_send_json_success($tracks);
     }

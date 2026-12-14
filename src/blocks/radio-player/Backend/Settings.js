@@ -16,15 +16,16 @@ import glassSkin from './../skins/GlassMorphism.png';
 import softSkin from './../skins/Soft.png';
 import dashboardSkin from './../skins/DashboardStyle.png';
 
-import { withSelect } from '@wordpress/data';
-import { compose } from '@wordpress/compose';
 import NewBadge from '../../components/NewBadge/NewBadge.js';
 import LabelWithHelp from '../../components/LabelWithHelp/LabelWithHelp.js';
 
-const Settings = ({ attributes, siteUrl, setAttributes }) => {
+const Settings = ({ attributes, setAttributes }) => {
   const { source, sourceType, statusText, poster, skin, alignment, isSticky, title, subtitle, lazyLoad, autoplay } = attributes;
 
-  const pricingURL = `${siteUrl}/wp-admin/admin.php?page=html5-audio-player-help-demo#/pricing`;
+  // Built by PHP with admin_url() (Help & Demos for administrators, bplugins.com for other users).
+  const pricingURL = (window.h5apEditorLinks && window.h5apEditorLinks.pricingUrl) || 'https://bplugins.com/products/html5-audio-player/pricing';
+  // Settings link only for users who can open Settings (admin_url() from PHP); empty for others.
+  const whitelistUrl = (window.h5apEditorLinks && window.h5apEditorLinks.whitelistUrl) || '';
 
   const skins = ["GlassMorphism", "CompactHorizontal", "Soft", "DashboardStyle"];
 
@@ -91,19 +92,25 @@ const Settings = ({ attributes, siteUrl, setAttributes }) => {
                               lineHeight: '1.5'
                             }}
                           >
-                            {__('Add stream URL to whitelist in', 'html5-audio-player')}{' '}
-                            <a
-                              rel="noreferrer"
-                              href={`${window.location.origin}/wp-admin/admin.php?page=html5-audio-player-settings#tab=white-list-stream-url`}
-                              target="_blank"
-                              style={{
-                                fontWeight: '600',
-                                textDecoration: 'none'
-                              }}
-                            >
-                              {__('plugin settings', 'html5-audio-player')}
-                            </a>{' '}
-                            {__('to fetch metadata.', 'html5-audio-player')}
+                            {whitelistUrl ? (
+                              <>
+                                {__('Add stream URL to whitelist in', 'html5-audio-player')}{' '}
+                                <a
+                                  rel="noreferrer"
+                                  href={whitelistUrl}
+                                  target="_blank"
+                                  style={{
+                                    fontWeight: '600',
+                                    textDecoration: 'none'
+                                  }}
+                                >
+                                  {__('plugin settings', 'html5-audio-player')}
+                                </a>{' '}
+                                {__('to fetch metadata.', 'html5-audio-player')}
+                              </>
+                            ) : (
+                              __('To show the song title, an administrator adds this stream URL to the whitelist in the plugin settings.', 'html5-audio-player')
+                            )}
                           </div>
                         </>
                       ) : (
@@ -204,10 +211,4 @@ const Settings = ({ attributes, siteUrl, setAttributes }) => {
   );
 };
 
-export default compose(
-  withSelect((select) => {
-    return {
-      siteUrl: select('core').getSite()?.url,
-    };
-  })
-)(Settings);
+export default Settings;

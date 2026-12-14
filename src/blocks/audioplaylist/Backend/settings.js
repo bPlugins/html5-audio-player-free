@@ -2,8 +2,6 @@ const { __ } = wp.i18n;
 import { TabPanel, Panel, PanelBody, RangeControl, PanelRow, __experimentalUnitControl as UnitControl, TextControl, ToggleControl, SelectControl } from '@wordpress/components';
 import { AlignmentToolbar, BlockControls, InspectorControls } from '@wordpress/block-editor';
 import { useState } from "react";
-import { withSelect } from '@wordpress/data';
-import { compose } from '@wordpress/compose';
 
 import './../../../../../bpl-tools/Components/style.scss';
 import { ColorControl } from './../../../../../bpl-tools/Components/ColorControl/ColorControl';
@@ -18,10 +16,11 @@ import PlaylistTranscriptPanel, { TranscriptStylePanel } from '../../components/
 import TrackTranscript from '../../components/Transcript/TrackTranscript.js';
 
 const Settings = (props) => {
-  const { attributes, setAttributes, clientId, siteUrl } = props;
+  const { attributes, setAttributes, clientId } = props;
   const { width, alignment, lazyLoad } = attributes;
   const { activeIndex, setActiveIndex } = useState(0);
-  const pricingURL = siteUrl ? `${siteUrl}/wp-admin/admin.php?page=html5-audio-player-help-demo#/pricing` : 'https://bplugins.com/products/html5-audio-player/pricing';
+  // Built by PHP with admin_url() (Help & Demos for administrators, bplugins.com for other users).
+  const pricingURL = (window.h5apEditorLinks && window.h5apEditorLinks.pricingUrl) || 'https://bplugins.com/products/html5-audio-player/pricing';
 
   const tabController = () => {
     setTimeout(() => {
@@ -298,13 +297,7 @@ const Settings = (props) => {
   );
 };
 
-export default compose(
-  withSelect((select) => {
-    return {
-      siteUrl: select('core').getSite()?.url,
-    };
-  })
-)(Settings);
+export default Settings;
 
 
 export const ItemSettings = ({ attributes, arrKey, index, setAttributes }) => {

@@ -292,34 +292,6 @@ class H5AP {
 
   /**
    *
-   * @param {*} selector
-   * @param {*} options
-   */
-  quickPlayer(quickPlayer) {
-    const $ = jQuery;
-    const options = $(quickPlayer).data("options");
-    options.i18n = {};
-    if (typeof h5ap_i18n != "undefined") {
-      options.i18n = h5ap_i18n;
-    }
-    const { seekTime, controls, i18n, autoplay, muted } = options;
-    const player = new Plyr($(quickPlayer).find("audio"), {
-      controls,
-      i18n,
-      seekTime,
-      autoplay,
-      muted,
-      speed: { selected: 1, options: h5apPlayer?.speed.map(Number) },
-    });
-
-    if (autoplay) {
-      startAutoplay(player);
-    }
-
-  }
-
-  /**
-   *
    * @param {String} stickyPlayer
    */
   stickyPlayer(stickyPlayer) {

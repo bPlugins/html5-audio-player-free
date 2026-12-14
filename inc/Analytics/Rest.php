@@ -12,11 +12,12 @@ class Rest
 
 	public static function register_routes()
 	{
-		// Public by design: pages are often fully cached, so no nonce can be required here. Collector validates everything.
+		// Open to visitors while Analytics is on: pages are often fully cached, so no nonce can be required here.
+		// Collector validates everything and creates a new track only for audio the site signed.
 		register_rest_route(self::NAMESPACE_V1, '/listen', [
 			'methods'             => \WP_REST_Server::CREATABLE,
 			'callback'            => [Collector::class, 'handle'],
-			'permission_callback' => '__return_true',
+			'permission_callback' => [Options::class, 'enabled'],
 		]);
 
 		register_rest_route(self::NAMESPACE_V1, '/stats/overview', [

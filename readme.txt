@@ -48,7 +48,7 @@ Upgrade to the [**Pro version**](https://bplugins.com/products/html5-audio-playe
 
 **What’s Included in Pro:**
 * **AI Transcript Generator (New)**: Stop typing transcripts by hand. Click "Generate with AI" and the transcript of your audio is written for you, for a single audio or for every track of a playlist. It uses the open-source Whisper AI model and runs right in your browser: no API key, no monthly fee, no per-minute cost, and your audio is never uploaded anywhere. Choose Automatic (recommended), Fast, Accurate or Best; Bangla audio uses a Bangla-trained model for much better results. Pick one of 18 common languages or let it detect the language automatically (about 99 languages supported), and watch the progress bar until it is done. Like any speech recognition, it can misspell names and rare words, so review the text before you save.
-* **Transcripts for Every Playlist & Download (New)**: Show a read-along transcript for each track of the Narrow and Extensive playlists and the [player] Playlist type (including your saved Playlists), and let visitors download any transcript as .vtt or .txt.
+* **Transcripts for Every Playlist & Download (New)**: Show a read-along transcript for each track of the Narrow and Extensive playlists and the saved player ([h5ap_player]) Playlist type (including your saved Playlists), and let visitors download any transcript as .vtt or .txt.
 * **Advanced Audio Analytics (New)**: Custom date ranges, comparison with the previous period, top tracks with filters & sorting, average listen time, completion rate, unique listeners, per-track listen-depth reports, per-player stats, "Plays" column and edit screen metabox.
 * **Advanced Playlist Skins**: Access premium Narrow and Extensive playlist layouts with collapsible track descriptions and customized styling.
 * **Playback Speed & Skip Controls**: Full playback speed selector (0.5x, 0.75x, 1x, 1.25x, 1.5x, 1.75x, 2x) and fast-forward / rewind skip buttons across all playlist skins (Narrow & Extensive layouts).
@@ -58,9 +58,9 @@ Upgrade to the [**Pro version**](https://bplugins.com/products/html5-audio-playe
 * **Multiple Radio Stations (Playlists)**: Unified player interface allowing users to switch between multiple radio stations or channels.
 * **Recently Played Track History**: Display live song timelines and titles fetched dynamically from Icecast/Shoutcast server metadata.
 * **Backup/Fallback Stream URL**: Automatic failover switching to secondary audio streams if the primary server goes offline.
-* **Full Color Customization**: Set custom primary, background, hover, active, and alternating track colors to match your brand.
+* **More Color Options**: Hover, active and alternating track colors, plus primary and background colors for the Audio Player block and saved players. (The free Audio Playlist block and Elementor widget already have primary, background and text colors.)
 * **Track Title & Artist Typography**: Fully customize typography (Google Fonts, size, weight, style, text transform, line height, letter spacing) for Narrow and Extensive playlist skins in Block Editor and Admin Settings.
-* **Download Button**: Enable or disable direct download options for tracks and episodes.
+* **Download Controls**: Hide the download link of Audio Playlist tracks, and add a download button to the other players.
 * **Advanced Navigation & Seeking**: Add custom forward/rewind skip intervals, start/end time offsets, and disable pause locks.
 * **State Saving**: Remember the user's playback timeline and resume tracks from where they last left off.
 * **Single Button Player**: A clean, single-action play button suitable for inline audio samples.
@@ -194,10 +194,10 @@ Used to play audio files shared from Google Drive. When a visitor plays such a f
 Terms of Service: https://policies.google.com/terms – Privacy Policy: https://policies.google.com/privacy
 
 = Radio stream information ("now playing") =
-To show the song that is playing, your server connects to the radio stream address you entered and reads the song title from it. This happens only for stream hosts you add to the "White List Stream URL" list in Settings. The terms and privacy policy of that radio host apply.
+To show the song that is playing, your server connects to the radio stream address you entered and reads the song title from it. This happens only for stream hosts you add to the "White List Stream URL" list in Settings. The request is started by any visitor who has a radio player open: the player asks your site for the song title every 20 seconds, and your site answers from a 15-second cache, so the radio host gets at most one request from your server about every 15 seconds per stream while someone is listening. The radio host sees your server's IP address, not the visitor's. The terms and privacy policy of that radio host apply.
 
 = Podcast RSS feeds =
-If you set a podcast RSS feed URL in the Audio Playlist block, your server downloads that feed (through WordPress) to list the episodes, and visitors' browsers play the episodes from the podcast host. The feed address is chosen by you; the terms and privacy policy of that podcast host apply.
+If you set a podcast RSS feed URL in the Audio Playlist block, your server downloads that feed (through WordPress) to list the episodes, and visitors' browsers play the episodes from the podcast host. The feed is downloaded when any visitor opens a page with that block and the 12-hour cache is empty, and when an editor previews the block in the editor; so the podcast host gets at most one request from your server about every 12 hours per feed. When a visitor plays an episode, their browser loads it from the podcast host, which sees the visitor's IP address and browser details. The feed address is chosen by you; the terms and privacy policy of that podcast host apply.
 
 = Freemius =
 Freemius handles the optional usage-data opt-in and the checkout for the Pro version. Data is sent only if you opt in, or when you click a buy button on the Pricing or Feature Comparison tab: it opens checkout.freemius.com in a new browser tab, with the plan you picked. The plugin loads no Freemius script for this. See https://freemius.com/help/documentation/wordpress-sdk/opt-in-message/ for what the opt-in sends.
@@ -237,7 +237,7 @@ Yes, you can adjust colors, skins, sizes, and more. The plugin includes options 
 Yes, you can enable autoplay for audio. Note that some browsers may restrict autoplay behavior based on user settings.
 
 = Can I restrict downloads of the audio file? =
-The download button is a Pro feature. The free player has no download button.
+The free Audio Playlist block shows a download link for each track. Hiding that link, and a download button on the other players, are Pro features.
 
 = Can I show a preview or sample before full playback? =
 Setting a start and end time to play only a clip is a Pro feature.
@@ -246,7 +246,7 @@ Setting a start and end time to play only a clip is a Pro feature.
 Yes, you can use the plugin to showcase previews and link to purchase/download pages. Integration with eCommerce plugins can be handled separately.
 
 = Can I show a transcript (the text) of my audio? =
-Yes. Turn on "Show transcript" in the block, the [player] settings or the Elementor widget, then import an SRT/VTT file or type the text with times (for example: 1:15 Welcome to the show.). Visitors can read along, search and click a line to jump there. It also works for every track of a playlist and for the Sticky player. In the Pro version, "Generate with AI" writes the transcript for you, in your browser, with no API key or extra cost.
+Yes. Turn on "Show transcript" in the block, the saved player ([h5ap_player]) settings or the Elementor widget, then import an SRT/VTT file or type the text with times (for example: 1:15 Welcome to the show.). Visitors can read along, search and click a line to jump there. It also works for every track of a playlist and for the Sticky player. In the Pro version, "Generate with AI" writes the transcript for you, in your browser, with no API key or extra cost.
 
 = Does this plugin support playlists? =
 Yes, you can create playlists with multiple audio files. Different player types are available, including standard, playlist, and sticky player.
@@ -265,7 +265,8 @@ This section describes how to install the plugin and get it working.
 1. Upload the `html5-audio-player` folder to the `/wp-content/plugins/` directory, or install the plugin from Plugins > Add New.
 2. Activate the plugin through the 'Plugins' menu in WordPress.
 3. Add the Audio Player block, or create a player under HTML5 Audio Player and use its shortcode on a page, post or widget.
-4. To show a player from a theme template, place `<?php echo do_shortcode('[player id=123]'); ?>` in the template (use your player's ID).
+4. To show a player from a theme template, place `<?php echo do_shortcode('[h5ap_player id=123]'); ?>` in the template (use your player's ID).
+5. Shortcodes made with earlier versions, `[player id=123]` and `[audio_player]`, keep working; new players show the prefixed `[h5ap_player id=123]` and `[h5ap_audio_player]` names.
 
 
 == Screenshots ==
@@ -287,8 +288,18 @@ This section describes how to install the plugin and get it working.
 
 == Changelog ==
 
-= 2.11.2 - 13 December, 2026 =
+= 2.11.2 - 14 December, 2026 =
 * **Security:** The settings framework (Codestar) searches select options only for its built-in option types, and the search text is matched as plain text.
+* **Security:** Player and settings text in the admin is escaped, and the Duplicate link is escaped.
+* **Security:** Saved player fields (audio URL, poster, title, author) are sanitized when saved.
+* **Security:** Podcast previews, Google Drive checks and SoundCloud lookups for unsigned URLs are no longer stored in the database. The SoundCloud stream only redirects to SoundCloud hosts.
+* **Security:** Analytics counts new tracks only for audio shown by a player on the site. The listen route is closed while Analytics is off.
+* **Improvement:** Radio now-playing titles are read with the WordPress HTTP API first.
+* **Improvement:** The admin menu style loads only on the plugin's own screens.
+* **Improvement:** The copy buttons and docs use the prefixed [h5ap_player] shortcode. The old [player] and [audio_player] keep working, unless another plugin already uses those names.
+* **Fix:** The upgrade and whitelist links in the block editor work for Editors too (no "undefined" link).
+* **Fix:** The Feature Comparison and readme show the free playlist colours and download link correctly.
+* **Removed:** Unused code from the free build: the single play button script, the "apply to all audios" script, the ?bps= search page, the Video Player helpers and an admin test cookie.
 
 = 2.11.1 - 12 December, 2026 =
 * **Security:** The settings framework (Codestar) saves options only for users who can manage them, not on the nonce alone.

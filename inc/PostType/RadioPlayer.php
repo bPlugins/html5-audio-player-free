@@ -150,7 +150,7 @@ class RadioPlayer
     function add_duplicate_post_link($actions, $post)
     {
         if (current_user_can('edit_post', $post->ID) && $post->post_type == $this->post_type) {
-            $actions['duplicate'] = '<a href="' . wp_nonce_url('admin.php?action=h5ap_duplicate_post_as_draft&post=' . $post->ID, basename(__FILE__), 'duplicate_nonce') . '" title="' . esc_attr__('Duplicate this item', 'html5-audio-player') . '" rel="permalink">' . esc_html__('Duplicate', 'html5-audio-player') . '</a>';
+            $actions['duplicate'] = '<a href="' . esc_url(wp_nonce_url(admin_url('admin.php?action=h5ap_duplicate_post_as_draft&post=' . absint($post->ID)), basename(__FILE__), 'duplicate_nonce')) . '" title="' . esc_attr__('Duplicate this item', 'html5-audio-player') . '" rel="permalink">' . esc_html__('Duplicate', 'html5-audio-player') . '</a>';
         }
         return $actions;
     }

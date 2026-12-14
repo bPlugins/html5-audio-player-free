@@ -41,7 +41,7 @@ function h5ap_pro_render_h5ap_block_free_existing($attributes){
     } elseif ('empty' == $selectedPlayer || !$selectedPlayer) {
         echo '';
     } else {
-        echo do_shortcode("[player id=" . absint($selectedPlayer) . "]");
+        echo h5ap_player_shortcode(array('id' => absint($selectedPlayer))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the player markup is escaped where it is built.
     }
 
     echo '</div>';

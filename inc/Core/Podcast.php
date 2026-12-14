@@ -9,14 +9,19 @@ if (!defined('ABSPATH')) {
 
 class Podcast
 {
-    public static function parse_feed($url, $limit = 0)
+    /**
+     * @param bool $use_transient Cache the feed in the database for 12 hours (front end: the URL comes from a saved
+     *                            block). The editor preview passes false and uses the object cache only.
+     */
+    public static function parse_feed($url, $limit = 0, $use_transient = true)
     {
         if (empty($url)) {
             return [];
         }
 
+        $limit = max(0, (int) $limit);
         $cache_key = 'h5ap_podcast_feed_v2_' . md5($url . '_' . $limit);
-        $cached_data = get_transient($cache_key);
+        $cached_data = $use_transient ? get_transient($cache_key) : wp_cache_get($cache_key, 'h5ap');
 
         if ($cached_data !== false) {
             return $cached_data;
@@ -83,7 +88,11 @@ class Podcast
             $count++;
         }
 
-        set_transient($cache_key, $tracks, 12 * HOUR_IN_SECONDS);
+        if ($use_transient) {
+            set_transient($cache_key, $tracks, 12 * HOUR_IN_SECONDS);
+        } else {
+            wp_cache_set($cache_key, $tracks, 'h5ap', 12 * HOUR_IN_SECONDS);
+        }
 
         return $tracks;
     }

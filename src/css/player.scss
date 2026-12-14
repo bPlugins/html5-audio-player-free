@@ -470,36 +470,6 @@ button[bisactive="true"] svg {
   border-radius: 10px;
 }
 
-.h5ap_single_button span svg {
-  cursor: pointer;
-  fill: #ffffff;
-  height: 30px;
-  width: 30px;
-}
-
-.h5ap_single_button .play {
-  // margin-top: 2px;
-  margin-left: 2px;
-}
-
-.h5ap_single_button {
-  padding: 10px;
-  background: #333;
-  border-radius: 50%;
-  width: 50px;
-  height: 50px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto;
-  line-height: 0;
-  box-sizing: border-box;
-}
-
-.h5ap_single_button .pause {
-  display: none;
-}
-
 .h5ap_svg_hidden {
   display: none;
 }

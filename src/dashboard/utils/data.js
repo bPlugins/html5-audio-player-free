@@ -272,12 +272,12 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
                     {
                         num: 2,
                         title: 'Configure Settings',
-                        body: 'Customize skins, colors, playlist options, playback speed, and download settings. Click <strong>Publish</strong> to save the player.'
+                        body: 'Choose the player type and skin, colours, controls, autoplay, repeat and preload. Click <strong>Publish</strong> to save the player.'
                     },
                     {
                         num: 3,
                         title: 'Copy & Paste Shortcode',
-                        body: 'Copy the generated shortcode (e.g. <code>[player id="123"]</code>) from the player editing screen or the player list, and paste it into any page, post, or widget.'
+                        body: 'Copy the generated shortcode (e.g. <code>[h5ap_player id="123"]</code>) from the player editing screen or the player list, and paste it into any page, post, or widget.'
                     }
                 ]
             },
@@ -300,7 +300,7 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
                     {
                         num: 3,
                         title: 'Configure Settings & Save',
-                        body: 'In the widget settings, select your audio source (Media Library or URL), choose your preferred player layout skin (Simple, Fusion, Stamp, etc.), customize colors, and click <strong>Update</strong> to save.'
+                        body: 'In the widget settings, select your audio source (Media Library or URL), choose your preferred player layout skin, set width and colours, and click <strong>Update</strong> to save.'
                     }
                 ]
             } : {
@@ -323,10 +323,20 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
     },
     changelogs: [
         {
-            version: '2.11.2 - 13 December, 2026',
+            version: '2.11.2 - 14 December, 2026',
             type: 'enhancement',
             list: [
                 '<strong>Security:</strong> The settings framework (Codestar) searches select options only for its built-in option types, and the search text is matched as plain text.',
+                '<strong>Security:</strong> Player and settings text in the admin is escaped, and the Duplicate link is escaped.',
+                '<strong>Security:</strong> Saved player fields (audio URL, poster, title, author) are sanitized when saved.',
+                '<strong>Security:</strong> Podcast previews, Google Drive checks and SoundCloud lookups for unsigned URLs are no longer stored in the database. The SoundCloud stream only redirects to SoundCloud hosts.',
+                '<strong>Security:</strong> Analytics counts new tracks only for audio shown by a player on the site. The listen route is closed while Analytics is off.',
+                '<strong>Improvement:</strong> Radio now-playing titles are read with the WordPress HTTP API first.',
+                '<strong>Improvement:</strong> The admin menu style loads only on the plugin\'s own screens.',
+                '<strong>Improvement:</strong> The copy buttons and docs use the prefixed [h5ap_player] shortcode. The old [player] and [audio_player] keep working, unless another plugin already uses those names.',
+                '<strong>Fix:</strong> The upgrade and whitelist links in the block editor work for Editors too (no "undefined" link).',
+                '<strong>Fix:</strong> The Feature Comparison and readme show the free playlist colours and download link correctly.',
+                '<strong>Removed:</strong> Unused code from the free build: the single play button script, the "apply to all audios" script, the ?bps= search page, the Video Player helpers and an admin test cookie.',
             ]
         },
         {
@@ -402,7 +412,7 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
         'Backup Stream URL & Recently Played History',
         '7+ Additional Premium Player Skins',
         'Track Title & Artist Typography Controls (Narrow & Extensive)',
-        'Full Color & Style Customization',
+        'More Colour & Style Options',
         'Custom Audio Playback Speed Control'
     ]
 })
@@ -476,6 +486,12 @@ export const productInfo = {
                 },
                 {
                     "title": "Audio Playlist block with Podcast RSS feeds"
+                },
+                {
+                    "title": "Primary, background &amp; text colours (Audio Playlist block, Elementor widget)"
+                },
+                {
+                    "title": "Download link on Audio Playlist tracks"
                 },
                 {
                     "title": "Radio player with the now-playing song"
@@ -596,10 +612,10 @@ export const productInfo = {
                     "title": "7+ Exclusive Premium Player Skins"
                 },
                 {
-                    "title": "Shuffle Playlist & Hide Download Controls"
+                    "title": "Shuffle Playlist, Hide the Playlist Download Link & Download Button on Other Players"
                 },
                 {
-                    "title": "Full Player Color Customization (Primary, background & hover)"
+                    "title": "More colours: hover, active &amp; alternating rows, and primary/background colours for the Audio Player block and saved players"
                 },
                 {
                     "title": "Advanced Seek Controls & Save State (Resume playback)"

@@ -8,27 +8,6 @@ if (!defined('ABSPATH')) {
 class Functions{
 
     /**
-     * get settings form video playlist
-     */
-    public static function getPlaylistOption($id, $key, $default = null, $true = false){
-        $meta = metadata_exists( 'post', $id, 'h5vp_playlist_options' ) ? get_post_meta($id, 'h5vp_playlist_options', true) : '';
-        if(isset($meta[$key]) && $meta != ''){
-            if($true == true){
-                if($meta[$key] == '1'){
-                    return true;
-                }else if($meta[$key] == '0'){
-                    return false;
-                }
-            }else {
-                return $meta[$key];
-            }
-            
-        }else {
-            return $default;
-        }
-    }
-
-    /**
      * get single value from option table
      */
     public static function getOption($option_name, $default = false, $boolean = false){
@@ -89,89 +68,6 @@ class Functions{
         return $string;
     }
 
-
-    /**
-     * get provider form source
-     */
-    protected function getProvider($src){
-        $provider = 'library';
-    
-        if (!empty($src)) {
-          $yt_rx = '/^((?:https?:)?\/\/)?((?:www|m)\.)?((?:youtube\.com|youtu.be))(\/(?:[\w\-]+\?v=|embed\/|v\/)?)([\w\-]+)(\S+)?$/';
-          $has_match_youtube = preg_match($yt_rx, $src, $yt_matches);
-    
-          if ($has_match_youtube) {
-            return 'youtube';
-          }
-    
-          $vm_rx = '/(https?:\/\/)?(www\.)?(player\.)?vimeo\.com\/([a-z]*\/)*([‌​0-9]{6,11})[?]?.*/';
-          $has_match_vimeo = preg_match($vm_rx, $src, $vm_matches);
-    
-          if ($has_match_vimeo) {
-            return 'vimeo';
-          }
-        }
-    
-        return $provider;
-      }
-
-      /**
-       * scrambel data ( password and video file if it is protected)
-       */
-      public static function scramble($do = 'encode', $data = ''){
-        $originalKey = 'abcdefghijklmnopqrstuvwxyz1234567890';
-		$key = 'z1ntg4ihmwj5cr09byx8spl7ak6vo2q3eduf';
-		$resultData = '';
-		if($do == 'encode'){
-			if($data != ''){
-				$length = strlen($data);
-				for($i = 0; $i < $length; $i++){
-					$position = strpos($originalKey, $data[$i]);
-					if($position !== false){
-						$resultData .= $key[$position];
-					}else {
-						$resultData .= $data[$i];
-					}
-				}
-			}
-		}
-
-		if($do == 'decode'){
-			if($data != ''){
-				$length = strlen($data);
-				for($i = 0; $i < $length; $i++){
-					$position = strpos($key, $data[$i]);
-					if($position !== false){
-						$resultData .= $originalKey[$position];
-					}else {
-						$resultData .= $data[$i];
-					}
-				}
-			}
-		}
-
-		return $resultData;
-    }
-
-    /**
-     * get player settings //get_h5ap_setting
-     */
-    public static function playerMeta($id, $key, $default = null, $true = false){
-        $meta = metadata_exists( 'post', $id, '_h5ap_plyr' ) ? get_post_meta($id, '_h5ap_plyr', true) : '';
-        if(isset($meta[$key]) && $meta != ''){
-            if($true == true){
-                if($meta[$key] == '1'){
-                    return true;
-                }else if($meta[$key] == '0'){
-                    return false;
-                }
-            }else {
-                return $meta[$key];
-            }
-        }else {
-            return $default;
-        }
-    }
     /**
      * get Settings // h5ap_get_settings
      */

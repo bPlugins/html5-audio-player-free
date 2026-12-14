@@ -1,6 +1,4 @@
 import { __ } from '@wordpress/i18n';
-import { withSelect } from '@wordpress/data';
-import { compose } from '@wordpress/compose';
 import { Fragment, useEffect } from 'react'
 import PanelItem from "../../components/PanelItem/PanelItem";
 import './../../../../../bpl-tools/Components/style.scss';
@@ -15,10 +13,11 @@ import TranscriptPanel from './TranscriptPanel';
 import TranscriptColors from '../../components/Transcript/TranscriptColors.js';
 import LabelWithHelp from '../../components/LabelWithHelp/LabelWithHelp.js';
 
-const Settings = ({ attributes, setAttributes, siteUrl }) => {
+const Settings = ({ attributes, setAttributes }) => {
   const { source, controls, primaryColor, bgColor, controlColor, poster, hideThumbnail, skin, alignment, isSticky, title, artist, repeat, preload, radius, autoplay, muted, loader, width, lazyLoad, waveType = "equalizer" } = attributes;
 
-  const pricingURL = `${siteUrl}/wp-admin/admin.php?page=html5-audio-player-help-demo#/pricing`;
+  // Built by PHP with admin_url() (Help & Demos for administrators, bplugins.com for other users).
+  const pricingURL = (window.h5apEditorLinks && window.h5apEditorLinks.pricingUrl) || 'https://bplugins.com/products/html5-audio-player/pricing';
 
   const handleControl = (control) => {
     const newControls = { ...controls };
@@ -312,10 +311,4 @@ const Settings = ({ attributes, setAttributes, siteUrl }) => {
   );
 };
 
-export default compose(
-  withSelect((select) => {
-    return {
-      siteUrl: select('core').getSite()?.url,
-    };
-  })
-)(Settings);
+export default Settings;

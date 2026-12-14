@@ -41,8 +41,6 @@ class EnqueueAssets
         wp_enqueue_style('h5ap-public', H5AP_PLUGIN_DIR . 'assets/css/style.css', array(), H5AP_VERSION);
         wp_register_script('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/js/plyr.min.js', array('jquery'), H5AP_VERSION, false);
 
-        wp_register_script('h5ap-all', H5AP_PLUGIN_DIR . 'build/h5ap-all.js', array(), H5AP_VERSION, true);
-
         // Transcript script/style: registered here, enqueued only when a transcript is shown.
         \H5APPlayer\Helper\Transcript::register_assets();
 
@@ -65,9 +63,7 @@ class EnqueueAssets
 
         $h5ap_settings = array_merge($h5ap_settings, self::plyrAssetUrls());
 
-        wp_localize_script('h5ap-all', 'h5apPlayer', $h5ap_settings);
-        wp_localize_script('h5ap-all', 'h5apAll', $h5ap_settings);
-        // Also expose on the Plyr library script so window.h5apPlayer.ajaxUrl
+        // Exposed on the Plyr library script so window.h5apPlayer.ajaxUrl
         // (used to build the Google Drive proxy URL) is available wherever Plyr loads.
         wp_localize_script('bplugins-plyrio', 'h5apPlayer', $h5ap_settings);
 
@@ -118,13 +114,12 @@ class EnqueueAssets
      * Printed next to the Plyr script, so it is only on pages that have a player.
      */
     protected function loadingSpinner() {
-        $dir = dirname(__DIR__, 2) . '/assets/';
+        $dir = H5AP_PLUGIN_PATH . 'assets/';
         $script = is_readable($dir . 'js/loading-spinner.js') ? file_get_contents($dir . 'js/loading-spinner.js') : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file.
         $style = is_readable($dir . 'css/loading-spinner.css') ? file_get_contents($dir . 'css/loading-spinner.css') : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file.
 
         if ($script) {
             wp_add_inline_script('bplugins-plyrio', $script);
-            wp_add_inline_script('h5ap-all', $script); // "Apply to all audios" can load Plyr by itself.
         }
         if ($style) {
             wp_add_inline_style('h5ap-public', $style);
@@ -155,18 +150,17 @@ class EnqueueAssets
     public function adminAssets($screen) {
         $current_screen = get_current_screen();
 
-        // Enqueue custom sidebar navigation menu styles globally in admin
-        $menu_css_path = dirname(dirname(__DIR__)) . '/assets/css/admin-menu.css';
-        $menu_css_version = H5AP_VERSION;
-        wp_enqueue_style('h5ap-admin-menu', H5AP_PLUGIN_DIR . 'assets/css/admin-menu.css', array(), $menu_css_version);
-
-        // Menu colour theme on top of admin-menu.css. Return false from this filter (or delete the file) to get the previous look back.
-        $menu_theme_path = dirname(dirname(__DIR__)) . '/assets/css/admin-menu-theme.css';
-        if (apply_filters('h5ap_admin_menu_theme', true) && file_exists($menu_theme_path)) {
-            wp_enqueue_style('h5ap-admin-menu-theme', H5AP_PLUGIN_DIR . 'assets/css/admin-menu-theme.css', array('h5ap-admin-menu'), H5AP_VERSION);
-        }
-
         if (strpos($screen, 'html5-audio-player') !== false || (isset($current_screen->post_type) && ($current_screen->post_type === 'audioplayer' || $current_screen->post_type === 'radioplayer'))) {
+            // Sidebar submenu styles: only on the plugin's own screens (its pages, players, radio players and their
+            // categories and tags). Elsewhere the menu keeps the WordPress look.
+            wp_enqueue_style('h5ap-admin-menu', H5AP_PLUGIN_DIR . 'assets/css/admin-menu.css', array(), H5AP_VERSION);
+
+            // Menu colour theme on top of admin-menu.css. Return false from this filter (or delete the file) to get the previous look back.
+            $menu_theme_path = H5AP_PLUGIN_PATH . 'assets/css/admin-menu-theme.css';
+            if (apply_filters('h5ap_admin_menu_theme', true) && file_exists($menu_theme_path)) {
+                wp_enqueue_style('h5ap-admin-menu-theme', H5AP_PLUGIN_DIR . 'assets/css/admin-menu-theme.css', array('h5ap-admin-menu'), H5AP_VERSION);
+            }
+
             wp_enqueue_style('h5ap-admin', H5AP_PLUGIN_DIR . 'assets/css/style.css', array(), H5AP_VERSION);
             wp_enqueue_style('h5ap-metabox-fields', H5AP_PLUGIN_DIR . 'assets/css/metabox-fields.css', array('h5ap-admin'), H5AP_VERSION);
             wp_enqueue_script('h5ap-autoplay-mute', H5AP_PLUGIN_DIR . 'assets/js/autoplay-mute.js', array('jquery'), H5AP_VERSION, true);
@@ -222,7 +216,7 @@ class EnqueueAssets
         // Shortcode chip with copy button: player/radio lists and the player edit screen.
         $is_player_screen = isset($current_screen->post_type) && ($current_screen->post_type === 'audioplayer' || $current_screen->post_type === 'radioplayer');
         if ($is_player_screen && in_array($screen, array('edit.php', 'post.php', 'post-new.php'), true)) {
-            $plugin_path = dirname(dirname(__DIR__));
+            $plugin_path = untrailingslashit(H5AP_PLUGIN_PATH);
             $chip_css = $plugin_path . '/assets/css/shortcode-chip.css';
             $chip_js = $plugin_path . '/assets/js/shortcode-chip.js';
             wp_enqueue_style('h5ap-shortcode-chip', H5AP_PLUGIN_DIR . 'assets/css/shortcode-chip.css', array(), H5AP_VERSION);

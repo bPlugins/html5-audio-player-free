@@ -21,7 +21,6 @@ class GlobalChanges
 		add_action('wp_footer', [$this, 'h5ap_wp_head']);
 		// Scripts and styles go through the enqueue API (after EnqueueAssets enqueues 'h5ap-public' at priority 10).
 		add_action('wp_enqueue_scripts', [$this, 'addCSS'], 20);
-		add_action('wp_enqueue_scripts', [$this, 'single_button_script'], 20);
 
 		add_action('admin_footer', [$this, 'admin_icons']);
 		if (is_admin()) {
@@ -83,20 +82,6 @@ class GlobalChanges
 		$custom_css = wp_strip_all_tags((string) Functions::getSetting('h5ap_custom_css', ''));
 
 		$css = '
-			span.h5ap_single_button {
-				display: inline-flex;
-				justify-content: center;
-				align-items: center;
-			}
-
-			.h5ap_single_button span {
-				line-height: 0;
-			}
-
-			span#h5ap_single_button span svg {
-				cursor: pointer;
-			}
-
 			#skin_default .plyr__control,
 			#skin_default .plyr__time {
 				color: ' . $primary_color . '
@@ -132,14 +117,6 @@ class GlobalChanges
 	{
 		$value = trim((string) $value);
 		return preg_match('/^[#a-zA-Z0-9(),.%\s-]{1,64}$/', $value) ? $value : $fallback;
-	}
-
-	/**
-	 * Play/pause behaviour of the single play buttons on the front end.
-	 */
-	public function single_button_script()
-	{
-		wp_enqueue_script('h5ap-single-button', H5AP_PLUGIN_DIR . 'assets/js/single-button.js', [], H5AP_VERSION, true);
 	}
 
 	// HIDE everything in PUBLISH metabox except Move to Trash & PUBLISH button

@@ -110,7 +110,18 @@ if ( ! defined( 'ABSPATH' ) ) {
         });
 
         foreach ($scripts as $script_url) {
-            if (strpos($script_url, 'sndcdn.com') === false && strpos($script_url, 'soundcloud.com') === false) {
+            if (strpos($script_url, '//') === 0) {
+                $script_url = 'https:' . $script_url;
+            }
+            // Only scripts served from SoundCloud's own hosts (compared on the parsed host name).
+            $script_host = strtolower((string) wp_parse_url($script_url, PHP_URL_HOST));
+            $is_sc_host = false;
+            foreach (array('sndcdn.com', 'soundcloud.com') as $sc_domain) {
+                if ($script_host === $sc_domain || substr($script_host, -(strlen($sc_domain) + 1)) === '.' . $sc_domain) {
+                    $is_sc_host = true;
+                }
+            }
+            if (!$is_sc_host || stripos($script_url, 'https://') !== 0) {
                 continue;
             }
 
@@ -165,6 +176,14 @@ if ( ! defined( 'ABSPATH' ) ) {
         if (current_user_can('edit_posts')) {
             return true;
         }
+        return h5ap_proxy_request_signed($url);
+    }
+
+    /**
+     * True when the request carries a valid signature for $url, that is the URL was printed on a page by the plugin.
+     */
+    function h5ap_proxy_request_signed($url)
+    {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a signature of the URL is checked below instead of a nonce (the URL sits in cached pages, where a nonce would expire).
         $sig = isset($_GET['sig']) ? sanitize_text_field(wp_unslash($_GET['sig'])) : '';
         return $sig !== '' && hash_equals(h5ap_proxy_sig($url), $sig);
@@ -265,6 +284,33 @@ if ( ! defined( 'ABSPATH' ) ) {
         }
         return $fallback;
     }
+
+/**
+ * Sanitizes an audio or image source saved from the player screen: a URL (also //host/… and /path), or the
+ * ['url' => …] array an upload field can hold. A value that is not a URL is kept as plain text, so a saved
+ * relative file name is not turned into "http://…".
+ */
+function h5ap_sanitize_media_value($value)
+{
+    if (is_array($value)) {
+        foreach ($value as $key => $item) {
+            if (is_array($item)) {
+                continue;
+            }
+            // url and thumbnail hold addresses; the other keys (id, alt, title, …) are plain text.
+            $value[$key] = in_array($key, array('url', 'thumbnail'), true) ? h5ap_sanitize_media_value($item) : sanitize_text_field((string) $item);
+        }
+        return $value;
+    }
+    $value = trim((string) $value);
+    if ($value === '') {
+        return '';
+    }
+    if (preg_match('#^(https?:)?//#i', $value) || strpos($value, '/') === 0) {
+        return esc_url_raw($value);
+    }
+    return sanitize_text_field($value);
+}
 
 /**
  * The block's colours, sizes and alignment are written into a <style> tag by the block's script, so a saved value

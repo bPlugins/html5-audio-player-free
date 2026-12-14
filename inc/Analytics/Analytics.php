@@ -15,6 +15,9 @@ class Analytics
 
 	protected $page_hook = '';
 
+	/** Track signatures of the audio printed on this page: [source => signature]. */
+	protected static $track_sigs = [];
+
 	public function register()
 	{
 		add_action('admin_init', [Installer::class, 'maybe_install']);
@@ -22,6 +25,7 @@ class Analytics
 		add_action('init', [Options::class, 'register_settings_section'], 1);
 		add_action('rest_api_init', [Rest::class, 'register_routes']);
 		add_action('wp_enqueue_scripts', [$this, 'front_config'], 99);
+		add_action('wp_footer', [__CLASS__, 'print_track_sigs'], 5);
 		add_action('admin_menu', [$this, 'admin_menu'], 20);
 		add_action('admin_enqueue_scripts', [$this, 'admin_assets']);
 		add_action('admin_enqueue_scripts', [$this, 'badge_label'], 20);
@@ -36,7 +40,7 @@ class Analytics
 
 	public static function asset_path($path)
 	{
-		return dirname(__DIR__, 2) . '/' . $path;
+		return H5AP_PLUGIN_PATH . ltrim($path, '/');
 	}
 
 	// Marks the block wrapper with the CPT post it came from, so per-player totals can be shown in the admin lists.
@@ -63,6 +67,45 @@ class Analytics
 			$post_id = (int) $match[1];
 		}
 		return $post_id ? ' data-h5ap-ref="' . esc_attr($post_id) . '"' : '';
+	}
+
+	/**
+	 * Remembers a signature for every audio address in a player's settings, so the listen counter can create a new
+	 * track only for audio this site printed (see Collector::source_signed()). Called while a player is rendered.
+	 */
+	public static function remember_sources($value)
+	{
+		if (!Options::enabled()) {
+			return;
+		}
+		if (is_array($value)) {
+			foreach ($value as $item) {
+				self::remember_sources($item);
+			}
+			return;
+		}
+		if (!is_string($value) || strlen($value) > 2048 || count(self::$track_sigs) >= 500) {
+			return;
+		}
+		$value = trim($value);
+		if (!preg_match('#^(https?:)?//|^/[^/]#i', $value)) {
+			return;
+		}
+		$sig = Collector::track_sig($value);
+		if ($sig !== '') {
+			self::$track_sigs[$value] = $sig;
+		}
+	}
+
+	/**
+	 * Prints the remembered signatures once, in the footer, before the player scripts send any listen.
+	 */
+	public static function print_track_sigs()
+	{
+		if (empty(self::$track_sigs) || !Options::enabled() || !function_exists('wp_print_inline_script_tag')) {
+			return;
+		}
+		wp_print_inline_script_tag('window.h5apTrackSigs = Object.assign(window.h5apTrackSigs || {}, ' . wp_json_encode(self::$track_sigs, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES) . ');', array('id' => 'h5ap-track-sigs'));
 	}
 
 	public function front_config()

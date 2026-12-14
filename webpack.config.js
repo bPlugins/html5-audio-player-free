@@ -13,7 +13,6 @@ const entry = {
   admin: "./src/js/admin.js",
   dashboard: "./src/dashboard/admin.js",
   player: "./src/js/player.js",
-  "h5ap-all": "./src/js/h5ap-all.js",
   analytics: "./src/analytics/index.js",
   transcript: "./src/js/transcript.js",
 };

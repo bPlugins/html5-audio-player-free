@@ -268,6 +268,9 @@ class Simple extends Widget_Base
 		$arm .= $settings['baudio_muted'] == 'true' ? ' muted' : '';
 
 		$s = $settings;
+		if (class_exists('\\H5APPlayer\\Analytics\\Analytics') && !empty($settings['baudio_url']) && is_string($settings['baudio_url'])) {
+			\H5APPlayer\Analytics\Analytics::remember_sources($settings['baudio_url']);
+		}
 		$global_preload = class_exists('\H5APPlayer\Helper\Functions') ? \H5APPlayer\Helper\Functions::getSetting('h5ap_preload', 'metadata') : 'metadata';
 		$preload = !empty($s['baudio_preload']) ? $s['baudio_preload'] : $global_preload;
 		$options = array(

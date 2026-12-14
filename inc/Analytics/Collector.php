@@ -66,7 +66,10 @@ class Collector
 	private static function handle_event(array $event, array $context)
 	{
 		$type = isset($event['k']) && $event['k'] === 'radio' ? 'radio' : 'audio';
-		$track_id = self::track_id(isset($event['s']) ? $event['s'] : '', isset($event['n']) ? $event['n'] : '', $type);
+		$source = isset($event['s']) ? $event['s'] : '';
+		// A new track is created only for audio this site printed on a page; tracks already counted keep counting.
+		$signed = self::source_signed($source, isset($event['g']) ? $event['g'] : '');
+		$track_id = self::track_id($source, isset($event['n']) ? $event['n'] : '', $type, $signed);
 		if (!$track_id) {
 			return;
 		}
@@ -177,7 +180,49 @@ class Collector
 		));
 	}
 
-	private static function track_id($source, $title, $type)
+	/**
+	 * Signature of an audio address for the listen counter, made on the normalized address (so "?download=false",
+	 * http/https and the order of query keys do not matter) with the site's secret key.
+	 */
+	public static function track_sig($source)
+	{
+		$normalized = Url::normalize((string) $source);
+		if ($normalized === '') {
+			return '';
+		}
+		// Decoded, so "a b.mp3" in the settings and "a%20b.mp3" from the browser give the same signature.
+		return substr(hash_hmac('sha256', 'h5ap-track|' . rawurldecode($normalized), wp_salt('auth')), 0, 32);
+	}
+
+	/**
+	 * True when the page printed this audio: the event carries its track signature, or the source is one of the
+	 * plugin's Google Drive / SoundCloud proxy addresses, which carry the proxy signature of the original link.
+	 */
+	private static function source_signed($source, $sig)
+	{
+		if (!is_string($source) || $source === '') {
+			return false;
+		}
+		if (is_string($sig) && $sig !== '' && hash_equals(self::track_sig($source), $sig)) {
+			return true;
+		}
+		$query = (string) wp_parse_url($source, PHP_URL_QUERY);
+		if ($query === '' || !function_exists('h5ap_proxy_sig')) {
+			return false;
+		}
+		parse_str($query, $args);
+		$action = isset($args['action']) && is_string($args['action']) ? $args['action'] : '';
+		$inner  = '';
+		if ($action === 'h5ap_gdrive_proxy' && isset($args['url']) && is_string($args['url'])) {
+			$inner = $args['url'];
+		} elseif ($action === 'h5ap_soundcloud_stream' && isset($args['sc_url']) && is_string($args['sc_url'])) {
+			$inner = $args['sc_url'];
+		}
+		$proxy_sig = isset($args['sig']) && is_string($args['sig']) ? $args['sig'] : '';
+		return $inner !== '' && $proxy_sig !== '' && hash_equals(h5ap_proxy_sig($inner), $proxy_sig);
+	}
+
+	private static function track_id($source, $title, $type, $signed = false)
 	{
 		if (!is_string($source)) {
 			return 0;
@@ -214,7 +259,7 @@ class Collector
 			return self::$track_cache[$key] = (int) $row->id;
 		}
 
-		if (!self::can_create_track()) {
+		if (!$signed || !self::can_create_track()) {
 			return 0;
 		}
 

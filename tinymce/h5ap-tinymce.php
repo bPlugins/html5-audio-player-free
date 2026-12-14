@@ -56,8 +56,8 @@ add_action('admin_init', 'h5ap_tinymce_register_assets');
 
 
 //-------------------------------------------------------------------------------------------------	
-$h5ap_request_uri = isset($_SERVER['REQUEST_URI']) ? esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])) : '';
-if (strstr($h5ap_request_uri, 'wp-admin/post-new.php') || strstr($h5ap_request_uri, 'wp-admin/post.php')) {
+// Only on the post edit screens (WordPress sets $pagenow before plugins load).
+if (is_admin() && isset($GLOBALS['pagenow']) && in_array($GLOBALS['pagenow'], array('post.php', 'post-new.php'), true)) {
 
 	// ADD STYLE & SCRIPT
 	add_action('admin_head', 'h5ap_tinymce_enqueue');
@@ -95,8 +95,7 @@ if (strstr($h5ap_request_uri, 'wp-admin/post-new.php') || strstr($h5ap_request_u
 add_action('admin_footer', 'h5ap_tinymce_popup');
 function h5ap_tinymce_popup()
 {
-	$h5ap_request_uri = isset($_SERVER['REQUEST_URI']) ? esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])) : '';
-	if (strstr($h5ap_request_uri, 'wp-admin/post-new.php') || strstr($h5ap_request_uri, 'wp-admin/post.php')) {
+	if (isset($GLOBALS['pagenow']) && in_array($GLOBALS['pagenow'], array('post.php', 'post-new.php'), true)) {
 
 		if (get_post_type(get_the_ID()) != 'audioplayer') {
 			// START GENERATE POPUP CONTENT

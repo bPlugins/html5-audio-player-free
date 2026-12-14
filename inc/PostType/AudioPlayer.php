@@ -98,14 +98,14 @@ class AudioPlayer
 
     function h5ap_columns_content_only_audioplayer($column_name, $post_ID){
         if ($column_name == 'shortcode') {
-            echo \H5APPlayer\Helper\ShortcodeChip::html('[player id="' . absint($post_ID) . '"]'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside ShortcodeChip.
+            echo \H5APPlayer\Helper\ShortcodeChip::html('[h5ap_player id="' . absint($post_ID) . '"]'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside ShortcodeChip.
         }
     }
 
    function h5ap_shortcode_area() {
         global $post;
         if ($post->post_type == 'audioplayer') {
-            echo \H5APPlayer\Helper\ShortcodeChip::box('[player id="' . absint($post->ID) . '"]'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside ShortcodeChip.
+            echo \H5APPlayer\Helper\ShortcodeChip::box('[h5ap_player id="' . absint($post->ID) . '"]'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside ShortcodeChip.
         }
     }
 
@@ -127,7 +127,7 @@ class AudioPlayer
         }
         // Only two values are read, and neither is saved here: the player type and the audio source.
         $type = isset($_POST['_h5ap_plyr']['h5ap_player_type']) ? sanitize_key(wp_unslash($_POST['_h5ap_plyr']['h5ap_player_type'])) : 'opt-1';
-        $audio = isset($_POST['_h5ap_plyr']['h5vp_default_audio']) ? wp_unslash($_POST['_h5ap_plyr']['h5vp_default_audio']) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only tested for being empty, never saved here.
+        $audio = isset($_POST['_h5ap_plyr']['h5vp_default_audio']) ? h5ap_sanitize_media_value(wp_unslash($_POST['_h5ap_plyr']['h5vp_default_audio'])) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by h5ap_sanitize_media_value(); only tested for being empty here.
         // phpcs:enable WordPress.Security.NonceVerification.Missing
         if (!in_array($type, ['opt-1', 'opt-3'], true)) {
             return $data;
@@ -171,7 +171,7 @@ class AudioPlayer
     function add_duplicate_post_link($actions, $post)
     {
         if (current_user_can('edit_post', $post->ID) && $post->post_type == $this->post_type) {
-            $actions['duplicate'] = '<a href="' . wp_nonce_url('admin.php?action=h5ap_duplicate_post_as_draft&post=' . $post->ID, basename(__FILE__), 'duplicate_nonce') . '" title="' . esc_attr__('Duplicate this item', 'html5-audio-player') . '" rel="permalink">' . esc_html__('Duplicate', 'html5-audio-player') . '</a>';
+            $actions['duplicate'] = '<a href="' . esc_url(wp_nonce_url(admin_url('admin.php?action=h5ap_duplicate_post_as_draft&post=' . absint($post->ID)), basename(__FILE__), 'duplicate_nonce')) . '" title="' . esc_attr__('Duplicate this item', 'html5-audio-player') . '" rel="permalink">' . esc_html__('Duplicate', 'html5-audio-player') . '</a>';
         }
         return $actions;
     }

@@ -24,6 +24,19 @@ use H5APPlayer\Helper\Functions;
                 'ajaxUrl' => admin_url('admin-ajax.php'),
                 'podcastNonce' => wp_create_nonce('h5ap_parse_podcast_feed'),
             ]);
+
+            // Links used in the block settings, built with admin_url() (works in a subfolder install). Users who
+            // cannot manage options get the bplugins.com pricing page and no Settings link.
+            $can_manage = current_user_can('manage_options');
+            $links = [
+                'pricingUrl'   => $can_manage ? admin_url('admin.php?page=html5-audio-player-help-demo#/pricing') : 'https://bplugins.com/products/html5-audio-player/pricing',
+                'whitelistUrl' => $can_manage ? admin_url('admin.php?page=html5-audio-player-settings#tab=white-list-stream-url') : '',
+            ];
+            foreach (['h5ap-audioplayer-editor-script', 'h5ap-audioplaylist-editor-script', 'h5ap-radio-player-editor-script'] as $handle) {
+                if (wp_script_is($handle, 'registered')) {
+                    wp_add_inline_script($handle, 'window.h5apEditorLinks = ' . wp_json_encode($links) . ';', 'before');
+                }
+            }
         }
 
         function enqueue_block_assets()

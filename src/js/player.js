@@ -76,16 +76,6 @@ initGlobalPlayHandler();
      * for playlist
      */
 
-    /**
-     * for quick Player
-     */
-    const quickPlayers = document.querySelectorAll(".h5ap_quick_player");
-    Object.keys(quickPlayers).map((item) => {
-      const quickPlayer = $(quickPlayers[item]);
-      H5AP_Obj.quickPlayer(quickPlayer);
-    });
-
-    // Single Play button
   });
 
   /**

@@ -119,6 +119,36 @@ const cleanTitle = (title) => {
  * Tracks one Plyr player. getInfo() returns the track currently loaded: { src, title }.
  * Returns a detach function that sends what's pending; call it before destroying the player.
  */
+// Signature the server printed for an audio address (window.h5apTrackSigs, see Analytics::remember_sources()).
+// The player may use the address in another form (absolute, with "?download=false"), so a few forms are tried;
+// the server checks the signature on the normalized address.
+function trackSig(src) {
+	const sigs = window.h5apTrackSigs;
+	if (!src || !sigs || typeof sigs !== 'object') {
+		return '';
+	}
+	const origin = window.location && window.location.origin ? window.location.origin : '';
+	const forms = [src];
+	const noQuery = src.split('?')[0];
+	forms.push(noQuery);
+	if (origin && src.indexOf(origin) === 0) {
+		forms.push(src.slice(origin.length), noQuery.slice(origin.length));
+	}
+	forms.slice().forEach((form) => {
+		try {
+			forms.push(decodeURI(form));
+		} catch (e) {
+			// ignore
+		}
+	});
+	for (let i = 0; i < forms.length; i++) {
+		if (typeof sigs[forms[i]] === 'string') {
+			return sigs[forms[i]];
+		}
+	}
+	return '';
+}
+
 export default function trackPlayer(player, getInfo, options = {}) {
 	try {
 		if (!config() || !player || typeof player.on !== 'function' || isEditingContext()) {
@@ -154,7 +184,7 @@ function attach(player, getInfo, options) {
 		return { src, title: cleanTitle(info && info.title) };
 	};
 
-	const base = (src, title) => ({ s: src, n: title, k: kind, r: ref });
+	const base = (src, title) => ({ s: src, n: title, k: kind, r: ref, g: trackSig(src) });
 
 	const flushCurrent = () => {
 		if (!current || !current.dirty) {

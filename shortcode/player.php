@@ -3,9 +3,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-add_shortcode('player', 'h5ap_player_shortcode');
-// The same shortcode with the plugin's prefix (the [player] name is kept for players already in content).
+// [h5ap_player id="…"] is the shortcode the plugin hands out. The old [player] name is kept for content made with
+// earlier versions, registered only if no other plugin uses that name.
 add_shortcode('h5ap_player', 'h5ap_player_shortcode');
+if (!shortcode_exists('player')) {
+  add_shortcode('player', 'h5ap_player_shortcode');
+}
 
 function h5ap_player_shortcode($atts) {
   $h5ap_atts = shortcode_atts(array(

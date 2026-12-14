@@ -35,12 +35,12 @@ class AudioPlayer
 
     $prefix = '_h5ap_plyr';
     \CSF::createMetabox($prefix, array(
-      'title' => \__('Player Configuration', 'html5-audio-player'),
+      'title' => \esc_html__('Player Configuration', 'html5-audio-player'),
       'post_type' => 'audioplayer',
     ));
 
     \CSF::createMetabox('_h5ap_plyr_skins', array(
-      'title' => \__('Pro Version Skins', 'html5-audio-player'),       
+      'title' => \esc_html__('Pro Version Skins', 'html5-audio-player'),       
       'post_type' => 'audioplayer',
       'context' => 'side',
     ));
@@ -49,6 +49,9 @@ class AudioPlayer
   }
 
   public function configure($prefix) {
+
+    // Badge markup stays outside the translated text, so a translation cannot add HTML.
+    $h5ap_new_badge = ' <span class="h5ap-new-badge" style="background:#04a504;color:#fff;font-size:10px;padding:2px 6px;border-radius:0;margin-left:6px;font-weight:600;">NEW</span>';
 
     $h5ap_crown_icon = '<span class="h5ap-crown-icon" style="display: inline-flex; width: 18px; height: 18px; vertical-align: middle; margin-right: 5px; align-items: center; justify-content: center;"><img src="' . esc_url(H5AP_PLUGIN_DIR . 'assets/images/crown.png') . '" alt="pro-icon" style="width: 18px; height: 16px; display: block;" /></span>';
 
@@ -61,13 +64,13 @@ class AudioPlayer
         array(
           'id' => 'h5ap_player_type',
           'type' => 'button_set',
-          'title' => \__('Player Type', 'html5-audio-player'),
+          'title' => \esc_html__('Player Type', 'html5-audio-player'),
           'class' => 'abu-button-set-trigger',
           'options' => array(
             'opt-1' => 'Standard Player',
             'opt-3' => 'Sticky Player',
           ),
-          'desc' => \__('Select player mode: Standard (single track) or Sticky (fixed screen bottom bar). For playlists, use the Audio Playlist block.', 'html5-audio-player'),
+          'desc' => \esc_html__('Select player mode: Standard (single track) or Sticky (fixed screen bottom bar). For playlists, use the Audio Playlist block.', 'html5-audio-player'),
           'default' => 'opt-1',
         ),
 
@@ -81,15 +84,16 @@ class AudioPlayer
           'dependency' => array('h5ap_player_type', 'any', 'opt-1,opt-3'),
           'content'    => '
             <div class="h5ap-section-header blue">
-              <span>🎵</span> ' . \__('1. Audio Source &amp; Metadata', 'html5-audio-player') . '
+              <span>🎵</span> ' . \esc_html__('1. Audio Source &amp; Metadata', 'html5-audio-player') . '
             </div>
           ',
         ),
         array(
           'id' => 'h5vp_default_audio',
           'type' => 'upload',
-          'title' => \__('Audio File', 'html5-audio-player'),
-          'desc' => \__('Upload or select an audio file to play.', 'html5-audio-player'),
+          'sanitize' => 'h5ap_sanitize_media_value',
+          'title' => \esc_html__('Audio File', 'html5-audio-player'),
+          'desc' => \esc_html__('Upload or select an audio file to play.', 'html5-audio-player'),
           'library' => 'audio',
           'dependency' => array('h5ap_player_type', 'any', 'opt-1,opt-3'),
           'button_title' => 'Upload Audio',
@@ -99,41 +103,44 @@ class AudioPlayer
         array(
           'id' => 'title_sticky',
           'type' => 'text',
-          'title' => \__('Title', 'html5-audio-player'),
+          'sanitize' => 'sanitize_text_field',
+          'title' => \esc_html__('Title', 'html5-audio-player'),
           'default' => 'Audio Title',
-          'desc' => \__('Enter the title of the audio', 'html5-audio-player'),
+          'desc' => \esc_html__('Enter the title of the audio', 'html5-audio-player'),
           'dependency' => array('h5ap_player_type', '==', 'opt-3'),
         ),
         array(
           'id' => 'poster_sticky',
           'type' => 'upload',
+          'sanitize' => 'h5ap_sanitize_media_value',
           'library' => 'image',
-          'title' => \__('Poster', 'html5-audio-player'),
-          'button_title' => \__('Add or Upload Poster Image', 'html5-audio-player'),
-          'remove_title' => \__('Remove', 'html5-audio-player'),
-          'desc' => \__('100x100 px photo is the standard poster size, accepted file type .png, .jpeg, .jpg ', 'html5-audio-player'),
+          'title' => \esc_html__('Poster', 'html5-audio-player'),
+          'button_title' => \esc_html__('Add or Upload Poster Image', 'html5-audio-player'),
+          'remove_title' => \esc_html__('Remove', 'html5-audio-player'),
+          'desc' => \esc_html__('100x100 px photo is the standard poster size, accepted file type .png, .jpeg, .jpg ', 'html5-audio-player'),
           'dependency' => array('h5ap_player_type', '==', 'opt-3'),
         ),
         array(
           'id' => 'standard_skin',
           'type' => 'button_set',
-          'title' => \__('Player Skin', 'html5-audio-player'),
+          'title' => \esc_html__('Player Skin', 'html5-audio-player'),
           'options' => array(
             'default' => 'Default',
             'fusion' => 'Fusion',
             'stamp' => 'Stamp',
             'wave' => 'Wave',
           ),
-          'desc' => \__('Choose a visual skin for the standard player.', 'html5-audio-player'),
+          'desc' => \esc_html__('Choose a visual skin for the standard player.', 'html5-audio-player'),
           'default' => 'default',
           'dependency' => array('h5ap_player_type', '==', 'opt-1'),
         ),
         array(
           'id' => 'title',
           'type' => 'text',
-          'title' => \__('Title', 'html5-audio-player'),
+          'sanitize' => 'sanitize_text_field',
+          'title' => \esc_html__('Title', 'html5-audio-player'),
           'default' => 'Audio Title',
-          'desc' => \__('Enter the title of the audio', 'html5-audio-player'),
+          'desc' => \esc_html__('Enter the title of the audio', 'html5-audio-player'),
           'dependency' => array(
             array('h5ap_player_type', '==', 'opt-1'),
             array('standard_skin', 'not-any', 'default'),
@@ -142,9 +149,10 @@ class AudioPlayer
         array(
           'id' => 'author',
           'type' => 'text',
-          'title' => \__('Author', 'html5-audio-player'),
+          'sanitize' => 'sanitize_text_field',
+          'title' => \esc_html__('Author', 'html5-audio-player'),
           'default' => 'Author Name',
-          'desc' => \__('Enter the author of the audio', 'html5-audio-player'),
+          'desc' => \esc_html__('Enter the author of the audio', 'html5-audio-player'),
           'dependency' => array(
             array('h5ap_player_type', '==', 'opt-1'),
             array('standard_skin', 'any', 'wave'),
@@ -153,11 +161,12 @@ class AudioPlayer
         array(
           'id' => 'sticky_poster',
           'type' => 'upload',
+          'sanitize' => 'h5ap_sanitize_media_value',
           'library' => 'image',
-          'title' => \__('Poster', 'html5-audio-player'),
-          'button_title' => \__('Add or Upload Poster Image', 'html5-audio-player'),
-          'remove_title' => \__('Remove', 'html5-audio-player'),
-          'desc' => \__('100x100 px photo is the standard poster size, accepted file type .png, .jpeg, .jpg ', 'html5-audio-player'),
+          'title' => \esc_html__('Poster', 'html5-audio-player'),
+          'button_title' => \esc_html__('Add or Upload Poster Image', 'html5-audio-player'),
+          'remove_title' => \esc_html__('Remove', 'html5-audio-player'),
+          'desc' => \esc_html__('100x100 px photo is the standard poster size, accepted file type .png, .jpeg, .jpg ', 'html5-audio-player'),
           'dependency' => array(
             array('h5ap_player_type', '==', 'opt-1'),
             array('standard_skin', 'not-any', 'default,stamp'),
@@ -166,8 +175,8 @@ class AudioPlayer
         array(
           'id' => 'hide_poster',
           'type' => 'switcher',
-          'title' => \__('Hide Poster Image <span class="h5ap-new-badge" style="background:#04a504;color:#fff;font-size:10px;padding:2px 6px;border-radius:0;margin-left:6px;font-weight:600;">NEW</span>', 'html5-audio-player'),
-          'desc' => \__('Show the Fusion player without any image (the default image is not loaded either).', 'html5-audio-player'),
+          'title' => \esc_html__('Hide Poster Image', 'html5-audio-player') . $h5ap_new_badge,
+          'desc' => \esc_html__('Show the Fusion player without any image (the default image is not loaded either).', 'html5-audio-player'),
           'default' => false,
           'dependency' => array(
             array('h5ap_player_type', '==', 'opt-1'),
@@ -177,8 +186,8 @@ class AudioPlayer
         array(
           'id'         => 'waveType',
           'type'       => 'select',
-          'title'      => \__('Waveform Style <span class="h5ap-new-badge" style="background:#04a504;color:#fff;font-size:10px;padding:2px 6px;border-radius:0;margin-left:6px;font-weight:600;">NEW</span>', 'html5-audio-player'),
-          'desc'       => \__('Choose between dynamic jumping equalizer bars or a SoundCloud-style static waveform.', 'html5-audio-player'),
+          'title'      => \esc_html__('Waveform Style', 'html5-audio-player') . $h5ap_new_badge,
+          'desc'       => \esc_html__('Choose between dynamic jumping equalizer bars or a SoundCloud-style static waveform.', 'html5-audio-player'),
           'options'    => array(
             'equalizer' => 'Real-time Equalizer (Jumping Bars)',
             'waveform'  => 'Static Waveform (SoundCloud Style)',
@@ -201,14 +210,14 @@ class AudioPlayer
           ),
           'content'    => '
             <div class="h5ap-section-header green">
-              <span>🎛️</span> ' . \__('2. Controls &amp; Components', 'html5-audio-player') . '
+              <span>🎛️</span> ' . \esc_html__('2. Controls &amp; Components', 'html5-audio-player') . '
             </div>
           ',
         ),
         array(
           'id' => 'controls',
           'type' => 'button_set',
-          'title' => \__('Control buttons and Components', 'html5-audio-player'),
+          'title' => \esc_html__('Control buttons and Components', 'html5-audio-player'),
           'multiple' => true,
           'options' => array(
             'play'         => 'Play',
@@ -220,8 +229,8 @@ class AudioPlayer
             'settings'     => 'Setting Button',
           ),
           'default' => array('play', 'progress', 'current-time', 'mute', 'volume', 'settings'),
-          'help' => \__('Click on the item to turn ON/OFF', 'html5-audio-player'),
-          'desc' => \__('Enable/Disable audio player controls. Note: Play button is mandatory and always enabled for proper player functionality.', 'html5-audio-player'),
+          'help' => \esc_html__('Click on the item to turn ON/OFF', 'html5-audio-player'),
+          'desc' => \esc_html__('Enable/Disable audio player controls. Note: Play button is mandatory and always enabled for proper player functionality.', 'html5-audio-player'),
           'dependency' => array(
             'h5ap_player_type|standard_skin',
             '==|==',
@@ -236,15 +245,15 @@ class AudioPlayer
           'dependency' => array('h5ap_player_type', '==', 'opt-1'),
           'content'    => '
             <div class="h5ap-section-header amber">
-              <span>🎨</span> ' . \__('3. Theme, Colors &amp; Styling', 'html5-audio-player') . '
+              <span>🎨</span> ' . \esc_html__('3. Theme, Colors &amp; Styling', 'html5-audio-player') . '
             </div>
           ',
         ),
         array(
           'id' => 'control_color',
           'type' => 'color',
-          'title' => \__('Control color', 'html5-audio-player'),
-          'desc' => \__('Set the color for the player control buttons (like play, pause, volume).', 'html5-audio-player'),
+          'title' => \esc_html__('Control color', 'html5-audio-player'),
+          'desc' => \esc_html__('Set the color for the player control buttons (like play, pause, volume).', 'html5-audio-player'),
           'dependency' => array(
             'h5ap_player_type|standard_skin',
             '==|any',
@@ -259,8 +268,8 @@ class AudioPlayer
             'px',
             '%'
           ),
-          'title' => \__('Player Width', 'html5-audio-player'),
-          'desc' => \__('Set the maximum width of the standard player (in pixels or percentage).', 'html5-audio-player'),
+          'title' => \esc_html__('Player Width', 'html5-audio-player'),
+          'desc' => \esc_html__('Set the maximum width of the standard player (in pixels or percentage).', 'html5-audio-player'),
           'default' => array(
             'width' => '100',
             'unit' => '%',
@@ -270,8 +279,8 @@ class AudioPlayer
         array(
           'id' => 'plp_align',
           'type' => 'button_set',
-          'title' => \__('Player Alignment', 'html5-audio-player'),
-          'desc' => \__('Set the horizontal alignment of the player within its container.', 'html5-audio-player'),
+          'title' => \esc_html__('Player Alignment', 'html5-audio-player'),
+          'desc' => \esc_html__('Set the horizontal alignment of the player within its container.', 'html5-audio-player'),
           'options' => [
             'start' => 'Left',
             'center' => 'Center',
@@ -283,8 +292,8 @@ class AudioPlayer
         array(
           'id' => 'radius',
           'type' => 'slider',
-          'title' => \__('Border radius', 'html5-audio-player'),
-          'desc' => \__('Defines the radius of the Player\'s corners.', 'html5-audio-player'),
+          'title' => \esc_html__('Border radius', 'html5-audio-player'),
+          'desc' => \esc_html__('Defines the radius of the Player\'s corners.', 'html5-audio-player'),
           'min' => 0,
           'max' => 50,
           'step' => 1,
@@ -302,39 +311,39 @@ class AudioPlayer
           'dependency' => array('h5ap_player_type', '==', 'opt-1'),
           'content'    => '
             <div class="h5ap-section-header indigo">
-              <span>⚡</span> ' . \__('4. Playback Behavior &amp; Options', 'html5-audio-player') . '
+              <span>⚡</span> ' . \esc_html__('4. Playback Behavior &amp; Options', 'html5-audio-player') . '
             </div>
           ',
         ),
         array(
           'id' => 'autoplay',
           'type' => 'switcher',
-          'title' => \__('AutoPlay', 'html5-audio-player'),
-          'desc' => \__('AutoPlay starts the player muted, because browsers block sound that starts on its own. While AutoPlay is on, Muted stays on; visitors can unmute from the player. <a href="https://developers.google.com/web/updates/2017/09/autoplay-policy-changes" target="_blank" >Read More</a>', 'html5-audio-player'),
+          'title' => \esc_html__('AutoPlay', 'html5-audio-player'),
+          'desc' => \esc_html__('AutoPlay starts the player muted, because browsers block sound that starts on its own. While AutoPlay is on, Muted stays on; visitors can unmute from the player.', 'html5-audio-player') . ' <a href="' . \esc_url('https://developers.google.com/web/updates/2017/09/autoplay-policy-changes') . '" target="_blank" rel="noopener noreferrer">' . \esc_html__('Read More', 'html5-audio-player') . '</a>',
           'default' => false,
           'dependency' => array('h5ap_player_type', '==', 'opt-1')
         ),
         array(
           'id' => 'muted',
           'type' => 'switcher',
-          'title' => \__('Muted', 'html5-audio-player'),
-          'desc' => \__('Start playback muted. Always on while AutoPlay is on; with AutoPlay off you can choose.', 'html5-audio-player'),
+          'title' => \esc_html__('Muted', 'html5-audio-player'),
+          'desc' => \esc_html__('Start playback muted. Always on while AutoPlay is on; with AutoPlay off you can choose.', 'html5-audio-player'),
           'default' => false,
           'dependency' => array('h5ap_player_type', '==', 'opt-1')
         ),
         array(
           'id' => 'repeat',
           'type' => 'switcher',
-          'title' => \__('Repeat', 'html5-audio-player'),
-          'desc' => \__('Enable this to automatically loop the audio playback once it finishes.', 'html5-audio-player'),
+          'title' => \esc_html__('Repeat', 'html5-audio-player'),
+          'desc' => \esc_html__('Enable this to automatically loop the audio playback once it finishes.', 'html5-audio-player'),
           'default' => '0',
           'dependency' => array('h5ap_player_type', '==', 'opt-1', 'all'),
         ),
         array(
           'id'         => 'preload',
           'type'       => 'radio',
-          'title'      => \__('Preload Strategy', 'html5-audio-player'),
-          'desc'       => \__('Specify how much audio data browser preloads on page load.', 'html5-audio-player'),
+          'title'      => \esc_html__('Preload Strategy', 'html5-audio-player'),
+          'desc'       => \esc_html__('Specify how much audio data browser preloads on page load.', 'html5-audio-player'),
           'options'    => array(
             'auto'     => 'Auto - Preload entire audio file when page loads.',
             'metadata' => 'Metadata - Preload only audio metadata (duration, headers) when page loads.',
@@ -346,20 +355,20 @@ class AudioPlayer
         array(
           'id' => 'disable_loader',
           'type' => 'switcher',
-          'title' => \__('Disable Loading', 'html5-audio-player'),
-          'desc' => \__('Enable this option if you want to disable the loading animation', 'html5-audio-player'),
+          'title' => \esc_html__('Disable Loading', 'html5-audio-player'),
+          'desc' => \esc_html__('Enable this option if you want to disable the loading animation', 'html5-audio-player'),
           'default' => '0',
           'dependency' => array('h5ap_player_type', '==', 'opt-1')
         ),
         array(
           'id'      => 'lazy_load',
           'type'    => 'button_set',
-          'title'   => \__('Lazy Load', 'html5-audio-player'),
-          'desc' => \__('Load player only when in viewport. (Unavailable when "Enable Sticky" is active).', 'html5-audio-player'),
+          'title'   => \esc_html__('Lazy Load', 'html5-audio-player'),
+          'desc' => \esc_html__('Load player only when in viewport. (Unavailable when "Enable Sticky" is active).', 'html5-audio-player'),
           'options' => array(
-            'default' => \__('Inherit (Global Settings)', 'html5-audio-player'),
-            'on'      => \__('Enable', 'html5-audio-player'),
-            'off'     => \__('Disable', 'html5-audio-player'),
+            'default' => \esc_html__('Inherit (Global Settings)', 'html5-audio-player'),
+            'on'      => \esc_html__('Enable', 'html5-audio-player'),
+            'off'     => \esc_html__('Disable', 'html5-audio-player'),
           ),
           'default' => 'default',
           'dependency' => array(
@@ -370,8 +379,8 @@ class AudioPlayer
         array(
           'id' => 'enable_sticky',
           'type' => 'switcher',
-          'title' => \__('Enable Sticky', 'html5-audio-player'),
-          'desc' => \__('Keep player visible while scrolling. (Hides Lazy Load since sticky players must load immediately).', 'html5-audio-player'),
+          'title' => \esc_html__('Enable Sticky', 'html5-audio-player'),
+          'desc' => \esc_html__('Keep player visible while scrolling. (Hides Lazy Load since sticky players must load immediately).', 'html5-audio-player'),
           'default' => false,
           'dependency' => array(
             array('h5ap_player_type|standard_skin', '==|any', 'opt-1|default,fusion,stamp,wave')
@@ -454,7 +463,7 @@ class AudioPlayer
     ));
 
     \CSF::createSection('_h5ap_plyr_skins', array(
-      'title' => \__('The following skins are available in the pro version.', 'html5-audio-player'),
+      'title' => \esc_html__('The following skins are available in the pro version.', 'html5-audio-player'),
       'post_type' => 'audioplayer',
       'context' => 'side',
       'fields' => array(

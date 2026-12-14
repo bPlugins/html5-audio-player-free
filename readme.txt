@@ -3,7 +3,7 @@ Contributors: bplugins, abuhayat, shamim10, farazi1
 Tags: mp3 player, audio, audio player, player, podcast
 Donate link: https://www.buymeacoffee.com/abuhayat/  
 Requires at least: 6.5
-Stable tag: 2.11.2
+Stable tag: 2.11.1
 Tested up to: 7.2
 Requires PHP: 7.1
 License: GPLv2 or later
@@ -132,7 +132,7 @@ Like that plugin? Hate it? Want a new feature? **[Send your feedback](https://bp
 
 == Source Code ==
 
-The human-readable source of every compiled file in `build/` (the `src/` folder, `package.json` and `webpack.config.js`) is on GitHub: [**HTML5 Audio Player on GitHub**](https://github.com/bPlugins/html5-audio-player-free). The code of this version is under the tag [v2.11.2](https://github.com/bPlugins/html5-audio-player-free/tree/v2.11.2). You can also report bugs and contribute there. The shared editor components come from [bpl-tools](https://github.com/bPlugins/bpl-tools).
+The human-readable source of every compiled file in `build/` (the `src/` folder, `package.json` and `webpack.config.js`) is on GitHub: [**HTML5 Audio Player on GitHub**](https://github.com/bPlugins/html5-audio-player-free). The code of this version is under the tag [v2.11.1](https://github.com/bPlugins/html5-audio-player-free/tree/v2.11.1). You can also report bugs and contribute there. The shared editor components come from [bpl-tools](https://github.com/bPlugins/bpl-tools).
 
 To build: put `bpl-tools` version [2.3.0](https://github.com/bPlugins/bpl-tools/tree/v2.3.0) (git tag v2.3.0) next to the plugin folder (`wp-content/plugins/bpl-tools`), then run `npm install` and `npx wp-scripts build --webpack-copy-php` in the plugin folder.
 
@@ -288,48 +288,17 @@ This section describes how to install the plugin and get it working.
 
 == Changelog ==
 
-= 2.11.2 - 14 December, 2026 =
-* **Security:** The settings framework (Codestar) searches select options only for its built-in option types, and the search text is matched as plain text.
-* **Security:** Player and settings text in the admin is escaped, and the Duplicate link is escaped.
-* **Security:** Saved player fields (audio URL, poster, title, author) are sanitized when saved.
-* **Security:** Podcast previews, Google Drive checks and SoundCloud lookups for unsigned URLs are no longer stored in the database. The SoundCloud stream only redirects to SoundCloud hosts.
-* **Security:** Analytics counts new tracks only for audio shown by a player on the site. The listen route is closed while Analytics is off.
-* **Improvement:** Radio now-playing titles are read with the WordPress HTTP API first.
-* **Improvement:** The admin menu style loads only on the plugin's own screens.
-* **Improvement:** The copy buttons and docs use the prefixed [h5ap_player] shortcode. The old [player] and [audio_player] keep working, unless another plugin already uses those names.
-* **Fix:** The upgrade and whitelist links in the block editor work for Editors too (no "undefined" link).
-* **Fix:** The Feature Comparison and readme show the free playlist colours and download link correctly.
-* **Removed:** Unused code from the free build: the single play button script, the "apply to all audios" script, the ?bps= search page, the Video Player helpers and an admin test cookie.
-
-= 2.11.1 - 12 December, 2026 =
-* **Security:** The settings framework (Codestar) saves options only for users who can manage them, not on the nonce alone.
-* **Security:** Block colours, sizes and alignment cannot add other CSS to the page.
-* **Security:** The radio "now playing" lookup checks a signature of the stream address instead of a nonce, so players on cached pages keep showing the song title.
-* **Security:** Image and link addresses on the player settings screen are escaped.
-* **Privacy:** Player icons, fonts and images come from the plugin, and demos, videos and checkout open in a new tab. Other connections are listed under External Services.
-* **Privacy:** The Pricing and Feature Compare pages show the plans saved in the plugin, so the dashboard makes no request to another server for them.
-* **Fix:** Sites that already used Analytics keep counting, keep their history and their retention setting after updating.
-* **Fix:** A player with a transcript no longer leaves an open container in the page.
-* **Fix:** Saving an old player or the settings keeps the values saved by earlier versions. Players of the old Playlist type are no longer set back to draft.
-* **Fix:** The "HTML5 Audio Player - Insert" block of older versions works in the editor again. A player skin that is not in the free plugin shows the Default skin.
-* **Fix:** With Delete Data on uninstall, only the categories and tags of the audio players are removed.
-* **Fix:** Google Drive audio is checked once with the WordPress HTTP API and then played from Google, instead of being streamed through your server with cURL.
-* **Fix:** Analytics keeps listen records for the number of days set in Settings > Analytics (30 to 730, 90 by default) as in 2.9.0, and shows Today and the last 7, 30 and 90 days.
-* **Fix:** The broken-audio alert lists the files that failed to play, with "Mark as fixed" for each file.
-* **Fix:** Uninstall removes the player categories and tags correctly, and keeps all data while the Pro version is installed.
-* **Fix:** Analytics stays off until it is turned on in the settings, also when the setting has never been saved.
-* **Fix:** The Elementor file-picker control is registered once, with the current Elementor hook. Each Elementor player has its own audio id.
-* **Fix:** "Duplicate" on a player no longer reads a value that may not be sent, so it shows no PHP notice.
-* **Improvement:** More texts can be translated.
-* **Improvement:** Updated bpl-tools, the shared admin library, to 2.3.0.
-* **Improvement:** New [h5ap_audio_player] shortcode (same as [audio_player], which still works). The classic editor button and the player icons use prefixed names.
-* **Improvement:** Posts that still contain the Pro shortcodes [single_button] or [h5ap_search_form] show nothing instead of the shortcode text when Pro is not active.
-* **Improvement:** Only the admin menu style loads on other admin screens. The Analytics "New" badge shows only in the settings of this plugin, and the player icons are added only on its own screens.
-* **Improvement:** Feature Compare, the readme and the settings screen list what the free version includes, and say "Pro adds" instead of "Unlock".
-* **Tweak:** [h5ap_inline_player], a Pro shortcode, shows nothing instead of the raw text when Pro is not active.
-* **Tweak:** The changelog of 2.7.5 and earlier moved to changelog.txt in the plugin folder.
-* **Removed:** The "Our Plugins" dashboard page, which could install and activate other plugins.
-* **Removed:** Pro-only styles and skin code (Card, Simple and the Simple sticky skin) that the free player never used, including the Simple sticky colour rule in the block style.
+= 2.11.1 - 14 December, 2026 =
+* **Security:** The settings framework saves options only for users who can manage them and searches only its own option types. Admin text, links and saved player fields are escaped or sanitized.
+* **Security:** Block styles cannot add other CSS, the radio title lookup checks a signed stream address, and the SoundCloud stream redirects only to SoundCloud hosts.
+* **Security:** Analytics stays off until it is turned on, counts only audio shown by a player on the site, and its listen route is closed while it is off.
+* **Privacy:** Icons, fonts, images and plans come from the plugin, so the dashboard makes no request to other servers. Google Drive audio is checked with the WordPress HTTP API.
+* **Fix:** Old players, settings, the old "Insert" block and Analytics history keep working after the update, and a skin that is not in the free plugin shows the Default skin.
+* **Fix:** The Elementor file picker is registered once, Duplicate shows no PHP notice, transcripts close their container, uninstall cleans up correctly, and the broken-audio list has "Mark as fixed".
+* **Improvement:** Prefixed shortcodes [h5ap_player] and [h5ap_audio_player]; the old [player] and [audio_player] keep working. Pro shortcodes show nothing when Pro is not active.
+* **Improvement:** Admin styles load only on the plugin's screens, radio titles use the WordPress HTTP API first, more texts can be translated, and bpl-tools is updated to 2.3.0.
+* **Tweak:** Feature Compare, the readme and the settings list what the free version includes and say "Pro adds". Older changelog entries moved to changelog.txt.
+* **Removed:** The "Our Plugins" install page, Pro-only styles and skin code, and unused scripts (single button, "apply to all" and the ?bps= search page).
 
 = 2.11.0 - 9 December, 2026 =
 * **Security:** Google Drive and SoundCloud proxies play only links made by the plugin. Using a page cache? Clear it once after updating.

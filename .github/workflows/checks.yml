@@ -41,3 +41,41 @@ jobs:
         run: |
           s=$(grep -m1 -i 'Stable tag:' readme.txt | sed -E 's/.*:[[:space:]]*//' | tr -d '\r ')
           grep -q -E "^= ?${s//./\\.}( |=)" readme.txt
+
+  build-and-plugin-check:
+    name: Clean build and Plugin Check on the release files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: html5-audio-player
+      # The build reads the shared bpl-tools library from a sibling folder, at the tag named in readme.txt.
+      - name: Check out bpl-tools at the tag named in readme.txt
+        run: |
+          tag=$(grep -oE 'bpl-tools/tree/v[0-9.]+' html5-audio-player/readme.txt | head -1 | sed 's#.*/tree/##')
+          test -n "$tag"
+          git clone --depth 1 --branch "$tag" https://github.com/bPlugins/bpl-tools.git bpl-tools
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer, wp-cli
+      - name: Build (the steps in readme.txt)
+        working-directory: html5-audio-player
+        run: |
+          composer install --no-dev --prefer-dist --no-interaction --no-progress
+          npm ci
+          npx wp-scripts build --webpack-copy-php
+          npm run i18n
+      - name: Copy the files that ship (gulpfile.js "bundle")
+        working-directory: html5-audio-player
+        run: |
+          npx gulp bundle
+          mkdir -p ../dist
+          mv bundled/html5-audio-player ../dist/
+      - uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: dist/html5-audio-player

@@ -130,16 +130,6 @@ class Simple extends Widget_Base
 			]
 		);
 
-		$this->add_control(
-			'baudio_seek_time',
-			[
-				'label' 		=> esc_html__('Seek Time', 'html5-audio-player'),
-				'type' 			=> Controls_Manager::NUMBER,
-				'placeholder'	=> esc_attr__('Input seek time here', 'html5-audio-player'),
-				'default'		=> 15,
-				'label_block'	=> false,
-			]
-		);
 
 		$this->add_control(
 			'baudio_preload',
@@ -275,7 +265,8 @@ class Simple extends Widget_Base
 		$preload = !empty($s['baudio_preload']) ? $s['baudio_preload'] : $global_preload;
 		$options = array(
 			'controls' => ['play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings'],
-			'seekTime' => $s['baudio_seek_time'],
+			// Custom seek intervals are a Pro feature; free uses 10 seconds, as its other players do.
+			'seekTime' => 10,
 			'preload' => $preload
 		);
 
@@ -291,7 +282,7 @@ class Simple extends Widget_Base
 
 <?php
 		if (class_exists('\\H5APPlayer\\Helper\\Transcript')) {
-			echo \H5APPlayer\Helper\Transcript::render_elementor($settings, 'h5ap-el-' . $this->get_id(), $this); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside render().
+			echo wp_kses(\H5APPlayer\Helper\Transcript::render_elementor($settings, 'h5ap-el-' . $this->get_id(), $this), \H5APPlayer\Helper\Kses::allowed());
 		}
 	}
 }

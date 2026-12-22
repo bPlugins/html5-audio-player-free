@@ -22,6 +22,7 @@ class Init {
             Services\EnqueueAssets::class,
             Model\GlobalChanges::class,
             Helper\Functions::class,
+            Helper\Kses::class,
             Analytics\Analytics::class,
         ];
     }

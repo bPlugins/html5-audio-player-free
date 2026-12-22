@@ -323,9 +323,14 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
     },
     changelogs: [
         {
-            version: '2.11.1 - 14 December, 2026',
+            version: '2.11.1 - 22 December, 2026',
             type: 'enhancement',
             list: [
+                '<strong>Security:</strong> Settings and player screen values are sanitized as they are read, plugin markup is escaped where it is printed, and block colours cannot load outside files.',
+                '<strong>Security:</strong> A podcast feed must be a public http(s) address, and a feed that fails is not fetched again on every page view.',
+                '<strong>Improvement:</strong> Radio titles are read only with the WordPress HTTP API (Shoutcast v1 servers show no title). Freemius notices show only on the plugin\'s screens.',
+                '<strong>Improvement:</strong> Updated React Router to 7.18.8 and Immer to 11.2.16. The settings framework no longer ships Font Awesome or the deprecated Chosen library; its icons use Dashicons.',
+                '<strong>Tweak:</strong> The [audio_player] shortcode uses only the free player controls, and the Elementor widget has no Seek Time option (Pro features).',
                 '<strong>Security:</strong> The settings framework saves options only for users who can manage them and searches only its own option types. Admin text, links and saved player fields are escaped or sanitized.',
                 '<strong>Security:</strong> Block styles cannot add other CSS, the radio title lookup checks a signed stream address, and the SoundCloud stream redirects only to SoundCloud hosts.',
                 '<strong>Security:</strong> Analytics stays off until it is turned on, counts only audio shown by a player on the site, and its listen route is closed while it is off.',
@@ -334,7 +339,7 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
                 '<strong>Fix:</strong> The Elementor file picker is registered once, Duplicate shows no PHP notice, transcripts close their container, uninstall cleans up correctly, and the broken-audio list has "Mark as fixed".',
                 '<strong>Improvement:</strong> Prefixed shortcodes [h5ap_player] and [h5ap_audio_player]; the old [player] and [audio_player] keep working. Pro shortcodes show nothing when Pro is not active.',
                 '<strong>Improvement:</strong> Admin styles load only on the plugin\'s screens, radio titles use the WordPress HTTP API first, more texts can be translated, and bpl-tools is updated to 2.3.0.',
-                '<strong>Tweak:</strong> Feature Compare, the readme and the settings list what the free version includes and say "Pro adds". Older changelog entries moved to changelog.txt.',
+                '<strong>Tweak:</strong> Feature Compare, the readme and the settings list what the free version includes and say "Pro adds".',
                 '<strong>Removed:</strong> The "Our Plugins" install page, Pro-only styles and skin code, and unused scripts (single button, "apply to all" and the ?bps= search page).',
             ]
         },

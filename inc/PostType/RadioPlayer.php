@@ -136,7 +136,7 @@ class RadioPlayer
     function h5ap_columns_content_only_radioplayer($column_name, $post_ID)
     {
         if ($column_name == 'shortcode') {
-            echo \H5APPlayer\Helper\ShortcodeChip::html('[h5ap_radio_player id="' . absint($post_ID) . '"]'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside ShortcodeChip.
+            echo wp_kses(\H5APPlayer\Helper\ShortcodeChip::html('[h5ap_radio_player id="' . absint($post_ID) . '"]'), \H5APPlayer\Helper\Kses::allowed());
         }
     }
 

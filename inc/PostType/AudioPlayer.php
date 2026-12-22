@@ -98,14 +98,14 @@ class AudioPlayer
 
     function h5ap_columns_content_only_audioplayer($column_name, $post_ID){
         if ($column_name == 'shortcode') {
-            echo \H5APPlayer\Helper\ShortcodeChip::html('[h5ap_player id="' . absint($post_ID) . '"]'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside ShortcodeChip.
+            echo wp_kses(\H5APPlayer\Helper\ShortcodeChip::html('[h5ap_player id="' . absint($post_ID) . '"]'), \H5APPlayer\Helper\Kses::allowed());
         }
     }
 
    function h5ap_shortcode_area() {
         global $post;
         if ($post->post_type == 'audioplayer') {
-            echo \H5APPlayer\Helper\ShortcodeChip::box('[h5ap_player id="' . absint($post->ID) . '"]'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside ShortcodeChip.
+            echo wp_kses(\H5APPlayer\Helper\ShortcodeChip::box('[h5ap_player id="' . absint($post->ID) . '"]'), \H5APPlayer\Helper\Kses::allowed());
         }
     }
 
@@ -127,7 +127,7 @@ class AudioPlayer
         }
         // Only two values are read, and neither is saved here: the player type and the audio source.
         $type = isset($_POST['_h5ap_plyr']['h5ap_player_type']) ? sanitize_key(wp_unslash($_POST['_h5ap_plyr']['h5ap_player_type'])) : 'opt-1';
-        $audio = isset($_POST['_h5ap_plyr']['h5vp_default_audio']) ? h5ap_sanitize_media_value(wp_unslash($_POST['_h5ap_plyr']['h5vp_default_audio'])) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by h5ap_sanitize_media_value(); only tested for being empty here.
+        $audio = isset($_POST['_h5ap_plyr']['h5vp_default_audio']) ? map_deep(wp_unslash($_POST['_h5ap_plyr']['h5vp_default_audio']), 'sanitize_text_field') : '';
         // phpcs:enable WordPress.Security.NonceVerification.Missing
         if (!in_array($type, ['opt-1', 'opt-3'], true)) {
             return $data;

@@ -69,7 +69,6 @@ class Shortcode
         $repeat    = $h5ap_atts['repeat'];
         $shuffle   = $h5ap_atts['shuffle'];
         $lazy_load = $h5ap_atts['lazy_load'];
-        $start_time = $h5ap_atts['start_time'];
 
         if (empty($file) && absint($id)) {
             // The audio file saved on a post: only from a post the visitor is allowed to see.
@@ -130,9 +129,15 @@ class Shortcode
         $code_controls = $controls ? explode(',', $controls) : null;
         $final_controls = [];
 
+        // Only the controls of the free player (the same ones the block and the player screen offer). Restart,
+        // Rewind, Fast Forward and Download are Pro controls, so they are not read here.
+        $free_controls = ['play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings'];
         if (is_array($code_controls)) {
             foreach ($code_controls as $control) {
-                array_push($final_controls, trim($control));
+                $control = trim($control);
+                if (in_array($control, $free_controls, true)) {
+                    array_push($final_controls, $control);
+                }
             }
         }
 
@@ -156,7 +161,8 @@ class Shortcode
                 'autoplay' => $autoplay,
                 'muted' => $muted,
                 'preload' => $preload,
-                'startTime' => (int)$start_time,
+                // A start time offset is a Pro feature; the free player starts at the beginning.
+                'startTime' => 0,
                 'lazyLoad' => $lazy_load_val,
                 'options' => [
                     'volume' => 0.5

@@ -47,7 +47,7 @@ $wrapper_attributes = get_block_wrapper_attributes();
     id="<?php echo esc_attr($uniqueId); ?>"
     data-id="<?php echo esc_attr($uniqueId); ?>"
     data-attributes="<?php echo esc_attr($encoded_attributes); ?>"
-    <?php echo class_exists('\H5APPlayer\Analytics\Analytics') ? \H5APPlayer\Analytics\Analytics::ref_attr($attributes) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- value escaped inside ref_attr(). ?>
+    <?php $h5ap_ref = class_exists('\H5APPlayer\Analytics\Analytics') ? \H5APPlayer\Analytics\Analytics::ref_id($attributes) : 0; if ($h5ap_ref) { ?>data-h5ap-ref="<?php echo esc_attr($h5ap_ref); ?>"<?php } ?>
     data-nonce="<?php echo esc_attr(isset($attributes['source']) && is_string($attributes['source']) ? h5ap_proxy_sig(sanitize_url($attributes['source'])) : ''); ?>"
     <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
     <?php if ($loader) { ?>

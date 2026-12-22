@@ -8,7 +8,9 @@ dist
 zip
 bplugins_sdk_working
 /audio-player
-/vendor/
+# Composer installs vendor/ (Freemius); the modified Codestar Framework copy is kept in git.
+/vendor/*
+!/vendor/codestar-framework/
 languages/
 todo/
 # Secrets: never commit (Freemius deploy keys, env files, private keys)

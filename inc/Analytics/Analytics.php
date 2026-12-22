@@ -58,7 +58,10 @@ class Analytics
 		}
 	}
 
-	public static function ref_attr($attributes)
+	/**
+	 * The player post a block belongs to (0 when none), printed as data-h5ap-ref by the block templates.
+	 */
+	public static function ref_id($attributes)
 	{
 		$post_id = 0;
 		if (!empty($attributes['analyticsRef'])) {
@@ -66,7 +69,7 @@ class Analytics
 		} elseif (!empty($attributes['uniqueId']) && preg_match('/^player(\d+)$/', (string) $attributes['uniqueId'], $match)) {
 			$post_id = (int) $match[1];
 		}
-		return $post_id ? ' data-h5ap-ref="' . esc_attr($post_id) . '"' : '';
+		return $post_id;
 	}
 
 	/**
@@ -165,7 +168,7 @@ class Analytics
 		$icon = function ($paths) {
 			return '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths . '</svg>';
 		};
-		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- markup built above from escaped values and fixed SVG.
+		$kses = \H5APPlayer\Helper\Kses::allowed();
 		?>
 		<div class="h5ap-an" aria-busy="true">
 			<div class="h5ap-an-bar"><div class="h5ap-an-bar__inner">
@@ -177,7 +180,7 @@ class Analytics
 					<?php endif; ?>
 				</div>
 					<div class="h5ap-an-bar__actions">
-						<a class="h5ap-an-btn is-gradient" href="<?php echo esc_url($data['upgradeUrl']); ?>" target="_blank" rel="noopener noreferrer"><?php echo $icon('<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"></path>'); ?><?php esc_html_e('Upgrade to Pro', 'html5-audio-player'); ?></a>
+						<a class="h5ap-an-btn is-gradient" href="<?php echo esc_url($data['upgradeUrl']); ?>" target="_blank" rel="noopener noreferrer"><?php echo wp_kses($icon('<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"></path>'), $kses); ?><?php esc_html_e('Upgrade to Pro', 'html5-audio-player'); ?></a>
 					</div>
 			</div></div>
 
@@ -185,13 +188,13 @@ class Analytics
 				<section class="h5ap-an-hero h5ap-an-header">
 					<div class="h5ap-an-hero__text">
 						<div class="h5ap-an-tags">
-							<span class="h5ap-an-tag <?php echo $data['enabled'] ? 'is-live' : 'is-off'; ?>"><i aria-hidden="true"></i><?php echo $data['enabled'] ? esc_html__('Tracking on', 'html5-audio-player') : esc_html__('Tracking paused', 'html5-audio-player'); ?></span>
+							<span class="h5ap-an-tag <?php echo esc_attr($data['enabled'] ? 'is-live' : 'is-off'); ?>"><i aria-hidden="true"></i><?php echo $data['enabled'] ? esc_html__('Tracking on', 'html5-audio-player') : esc_html__('Tracking paused', 'html5-audio-player'); ?></span>
 							<span class="h5ap-an-tag is-solid"><?php esc_html_e('Free plan', 'html5-audio-player'); ?></span>
 						</div>
 						<h1><?php esc_html_e('Audio Analytics', 'html5-audio-player'); ?></h1>
 						<p><?php esc_html_e('See how your audio and radio players perform: plays and listening time.', 'html5-audio-player'); ?></p>
 					</div>
-					<div class="h5ap-an-range"><?php echo $bone('360px', '42px'); ?></div>
+					<div class="h5ap-an-range"><?php echo wp_kses($bone('360px', '42px'), $kses); ?></div>
 				</section>
 
 				<?php if ($data['installed']) : ?>
@@ -200,19 +203,19 @@ class Analytics
 						<section class="h5ap-an-overview">
 							<div class="h5ap-an-stats">
 								<?php for ($i = 0; $i < 2; $i++) : ?>
-									<div class="h5ap-an-stat"><?php echo $bone('50%', '14px') . $bone('60%', '34px') . $bone('75%', '14px'); ?></div>
+									<div class="h5ap-an-stat"><?php echo wp_kses($bone('50%', '14px') . $bone('60%', '34px') . $bone('75%', '14px'), $kses); ?></div>
 								<?php endfor; ?>
 							</div>
 							<div class="h5ap-an-overview__chart">
-								<div class="h5ap-an-overview__caption"><?php echo $bone('130px', '16px') . $bone('210px', '42px'); ?></div>
+								<div class="h5ap-an-overview__caption"><?php echo wp_kses($bone('130px', '16px') . $bone('210px', '42px'), $kses); ?></div>
 								<div class="h5ap-an-skel-chart"><span></span><span></span><span></span><span></span><span></span></div>
 							</div>
 						</section>
 						<section class="h5ap-an-panel is-flush">
-							<header class="h5ap-an-panel__head"><?php echo $stack($bone('150px', '26px'), $bone('260px', '14px')); ?></header>
+							<header class="h5ap-an-panel__head"><?php echo wp_kses($stack($bone('150px', '26px'), $bone('260px', '14px')), $kses); ?></header>
 							<div class="h5ap-an-skel-rows">
 								<?php for ($i = 0; $i < 5; $i++) : ?>
-									<div class="h5ap-an-skel-row"><?php echo $bone('30px', '30px') . $stack($bone((60 - ($i % 3) * 10) . '%', '14px'), $bone('60px', '12px')) . $bone('40px', '14px') . $bone('60px', '14px'); ?></div>
+									<div class="h5ap-an-skel-row"><?php echo wp_kses($bone('30px', '30px') . $stack($bone((60 - ($i % 3) * 10) . '%', '14px'), $bone('60px', '12px')) . $bone('40px', '14px') . $bone('60px', '14px'), $kses); ?></div>
 								<?php endfor; ?>
 							</div>
 						</section>
@@ -221,7 +224,6 @@ class Analytics
 			</main>
 		</div>
 		<?php
-		// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	public function admin_assets($hook)

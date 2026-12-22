@@ -18,7 +18,8 @@ if (!defined('ABSPATH')) {
 }
 
 if (function_exists('h5ap_fs')) {
-	h5ap_fs()->set_basename(true, __FILE__);
+	// The Pro version is already loaded: this is the free version (Freemius's setting for a free build).
+	h5ap_fs()->set_basename(false, __FILE__);
 } else {
 	define('H5AP_PLUGIN_DIR', plugin_dir_url(__FILE__));
 	define('H5AP_PLUGIN_PATH', plugin_dir_path(__FILE__));
@@ -79,6 +80,28 @@ if (function_exists('h5ap_fs')) {
 		h5ap_fs();
 		// Signal that SDK was initiated.
 		do_action('h5ap_fs_loaded');
+
+		// Freemius's notices (the opt-in reminder and account messages) show only on this plugin's own screens and on
+		// the Plugins screen, not on every admin page.
+		h5ap_fs()->add_filter('show_admin_notice', function ($show, $msg) {
+			if (!$show || !function_exists('get_current_screen')) {
+				return $show;
+			}
+			$screen = get_current_screen();
+			if (!$screen) {
+				return $show;
+			}
+			return in_array($screen->id, ['plugins', 'plugins-network'], true)
+				|| in_array($screen->post_type, ['audioplayer', 'radioplayer'], true)
+				|| strpos($screen->id, 'html5-audio-player') !== false;
+		}, 10, 2);
+
+		// Activated with WP-CLI: no one is waiting in the browser, so the next admin page is not sent to the opt-in.
+		register_activation_hook(__FILE__, function () {
+			if (defined('WP_CLI') && WP_CLI) {
+				delete_transient('fs_plugin_html5-audio-player_activated');
+			}
+		});
 	}
 
 	if (class_exists('H5APPlayer\\Init')) {

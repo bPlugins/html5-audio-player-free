@@ -3,7 +3,7 @@
  * Plugin Name: HTML5 Audio Player - Podcast & MP3 Player
  * Plugin URI:  https://bplugins.com/products/html5-audio-player/
  * Description: You can easily integrate html5 audio player in your WordPress website using this plugin.
- * Version: 2.11.1
+ * Version: 2.11.2
  * Requires at least: 6.5
  * Requires PHP: 7.1
  * Author: bPlugins
@@ -23,7 +23,7 @@ if (function_exists('h5ap_fs')) {
 } else {
 	define('H5AP_PLUGIN_DIR', plugin_dir_url(__FILE__));
 	define('H5AP_PLUGIN_PATH', plugin_dir_path(__FILE__));
-	define('H5AP_VERSION', '2.11.1');
+	define('H5AP_VERSION', '2.11.2');
 
 	// The analytics cleanup is scheduled again on the next load after reactivation.
 	register_deactivation_hook(__FILE__, function () {
@@ -64,6 +64,8 @@ if (function_exists('h5ap_fs')) {
 					'has_affiliation'     => false,
 					'menu'                => array(
 						'slug'           => 'html5-audio-player',
+						// The opt-in replaces only the plugin's main page; Settings, Analytics and the players stay reachable before it is answered.
+						'override_exact' => true,
 						'support'        => false,
 						'contact'        => false,
 						'affiliation'      => false,
@@ -96,11 +98,29 @@ if (function_exists('h5ap_fs')) {
 				|| strpos($screen->id, 'html5-audio-player') !== false;
 		}, 10, 2);
 
-		// Activated with WP-CLI: no one is waiting in the browser, so the next admin page is not sent to the opt-in.
-		register_activation_hook(__FILE__, function () {
+		// Freemius forgets a "Skip" when the same version is activated again and shows the opt-in once more. The choice is
+		// read before Freemius's own activation code (priority 10) and given back after it.
+		$h5ap_activate_hook = 'activate_' . plugin_basename(__FILE__);
+		add_action($h5ap_activate_hook, function () {
+			$GLOBALS['h5ap_fs_skipped'] = h5ap_fs()->is_anonymous();
+		}, 5);
+		add_action($h5ap_activate_hook, function () {
+			if (!empty($GLOBALS['h5ap_fs_skipped']) && !h5ap_fs()->is_registered() && !h5ap_fs()->is_anonymous()) {
+				h5ap_fs()->skip_connection();
+			}
+			// Activated with WP-CLI: no one is waiting in the browser, so the next admin page is not sent to the opt-in.
 			if (defined('WP_CLI') && WP_CLI) {
 				delete_transient('fs_plugin_html5-audio-player_activated');
 			}
+		}, 20);
+
+		// Only the first activation on a site opens the opt-in page; later activations stay on the Plugins screen.
+		h5ap_fs()->add_filter('redirect_on_activation', function ($redirect) {
+			if (get_option('h5ap_fs_redirected')) {
+				return false;
+			}
+			update_option('h5ap_fs_redirected', 1, false);
+			return $redirect;
 		});
 	}
 

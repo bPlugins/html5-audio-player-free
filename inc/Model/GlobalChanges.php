@@ -7,7 +7,6 @@ if (!defined('ABSPATH')) {
 }
 
 use H5APPlayer\Helper\Functions;
-use H5APPlayer\Model\Pipe;
 
 class GlobalChanges
 {
@@ -100,7 +99,9 @@ class GlobalChanges
 				color: ' . $hover_color . '
 			}
 
-			.plyr {
+			/* Only this plugin\'s players (blocks, shortcodes and the Elementor widget), not other plugins\' Plyr players. */
+			.wp-block-h5ap-tailwind .plyr,
+			.h5ap_standard_player .plyr {
 				--plyr-color-main: ' . $primary_color . '
 			}
 
@@ -126,7 +127,7 @@ class GlobalChanges
 			return;
 		}
 		$screen = function_exists('get_current_screen') ? get_current_screen() : null;
-		if (!$screen || !in_array($screen->post_type, ['audioplayer', 'quick_audio_player', 'audiolist'], true)) {
+		if (!$screen || !$screen->post_type === 'audioplayer') {
 			return;
 		}
 		wp_register_style('h5ap-publish-box', false, [], H5AP_VERSION);

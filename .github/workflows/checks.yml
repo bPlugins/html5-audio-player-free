@@ -42,6 +42,23 @@ jobs:
           s=$(grep -m1 -i 'Stable tag:' readme.txt | sed -E 's/.*:[[:space:]]*//' | tr -d '\r ')
           grep -q -E "^= ?${s//./\\.}( |=)" readme.txt
 
+  phpcs:
+    name: PHPCS (security, database, i18n, PHP 7.1+)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: none
+      - name: Install PHPCS, WordPress Coding Standards and PHPCompatibilityWP
+        run: |
+          composer global config --no-interaction allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global require --no-interaction --no-progress wp-coding-standards/wpcs:^3 phpcompatibility/phpcompatibility-wp:"*"
+      - name: Run PHPCS (rules in phpcs.xml.dist)
+        run: "$(composer global config bin-dir --absolute --quiet)/phpcs"
+
   build-and-plugin-check:
     name: Clean build and Plugin Check on the release files
     runs-on: ubuntu-latest

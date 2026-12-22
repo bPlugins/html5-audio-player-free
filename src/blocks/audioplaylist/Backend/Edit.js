@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
+import { cleanStyleAttributes } from '../../../utils/cleanStyle';
 import { useBlockProps } from '@wordpress/block-editor';
 import Settings from "./settings";
 import Playlist from '../Common/Playlist';
@@ -7,7 +8,9 @@ import PlaylistTranscriptPreview from '../../components/Transcript/PlaylistTrans
 
 
 const Edit = (props) => {
-  const { attributes, setAttributes, clientId } = props;
+  const { attributes: savedAttributes, setAttributes, clientId } = props;
+  // Unsafe style values are emptied for the preview and the settings (the saved content is not changed).
+  const attributes = useMemo(() => cleanStyleAttributes(savedAttributes), [savedAttributes]);
   const [podcastAudios, setPodcastAudios] = useState([]);
   const [isFetchingPodcast, setIsFetchingPodcast] = useState(false);
 

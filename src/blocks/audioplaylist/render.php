@@ -24,7 +24,10 @@ if (isset($attributes['sourceType']) && $attributes['sourceType'] === 'podcast')
     $attributes['audios'] = [];
     if (!empty($attributes['podcastRssUrl'])) {
         $limit = isset($attributes['podcastLimit']) ? intval($attributes['podcastLimit']) : 0;
-        $podcast_tracks = \H5APPlayer\Core\Podcast::parse_feed($attributes['podcastRssUrl'], $limit);
+        // A preview through the REST block renderer (any editor can ask for one) uses the object cache only, so it
+        // adds no database rows; published pages keep the 12-hour database cache.
+        $h5ap_use_transient = !(function_exists('wp_is_serving_rest_request') && wp_is_serving_rest_request());
+        $podcast_tracks = \H5APPlayer\Core\Podcast::parse_feed($attributes['podcastRssUrl'], $limit, $h5ap_use_transient);
         if (!empty($podcast_tracks)) {
             $attributes['audios'] = $podcast_tracks;
         }

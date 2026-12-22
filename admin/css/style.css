@@ -566,7 +566,7 @@
   height: 26px;
   border: 2px solid;
   border-radius: 2px;
-  animation: jumpInfinite 1.5s infinite;
+  animation: h5apJumpInfinite 1.5s infinite;
 }
 
 .down-arrow:after {
@@ -582,7 +582,7 @@
   transform: rotateZ(45deg);
 }
 
-@keyframes jumpInfinite {
+@keyframes h5apJumpInfinite {
   0% {
     margin-top: 0;
   }
@@ -594,21 +594,6 @@
   100% {
     margin-top: 0;
   }
-}
-
-/* Desing upgrade menu */
-.fs-submenu-item.html5-audio-player.pricing.upgrade-mode {
-  background: #04a504;
-  border-radius: 0;
-  color: #fff;
-  display: inline-block;
-  padding: 6px 40px 6px 15px;
-  transition: background 0.2s ease;
-}
-
-a:hover .fs-submenu-item.html5-audio-player.pricing.upgrade-mode,
-a:focus .fs-submenu-item.html5-audio-player.pricing.upgrade-mode {
-  background: #038a03;
 }
 
 
@@ -636,14 +621,14 @@ a:focus .fs-submenu-item.html5-audio-player.pricing.upgrade-mode {
   line-height: 1.4 !important;
 }
 
-/* Crown mark before the notice title */
+/* Star mark before the notice title */
 .h5ap-pro-notice-title::before {
   content: "";
   width: 28px;
   height: 28px;
   flex-shrink: 0;
   border-radius: 4px;
-  background: #e8f6e8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2304a504' d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z'/%3E%3C/svg%3E") center / 15px no-repeat;
+  background: #e8f6e8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2304a504' d='M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z'/%3E%3C/svg%3E") center / 15px no-repeat;
 }
 
 .h5ap-pro-notice-desc {
@@ -726,18 +711,14 @@ a:focus .fs-submenu-item.html5-audio-player.pricing.upgrade-mode {
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-/* The crown image has an orange background; a white crown drawn in CSS fits the green button. */
-.h5ap-pro-notice-button .h5ap-crown-icon {
-  display: none !important;
-}
-
+/* A white star drawn in CSS before the button text. */
 .h5ap-pro-notice-button::before {
   content: "";
   width: 16px;
   height: 16px;
   background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* Upgrade button with a short reassurance on its right; the note drops below when there is no room */
@@ -895,19 +876,6 @@ a:focus .fs-submenu-item.html5-audio-player.pricing.upgrade-mode {
 
 
 
-.h5ap-pro-badge {
-    display: inline-block;
-    margin-left: 2px;
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: #04a504;
-    color: #fff;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    line-height: 1.6;
-    vertical-align: middle;
-}
 
 @media (max-width: 600px) {
     .h5ap-transcript-tools {

@@ -2,10 +2,10 @@
 // @layer properties;
 // @layer theme, base, components, utilities;
 
+// The theme values are set on the radio player only, not on :root, so they cannot change other parts of the page.
 @layer theme {
 
-    :root,
-    :host {
+    .wp-block-h5ap-radio-player {
         --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
             'Noto Color Emoji';
         --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
@@ -51,8 +51,8 @@
         --radius-xl: 0.75rem;
         --radius-2xl: 1rem;
         --radius-3xl: 1.5rem;
-        --animate-ping: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
-        --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        --animate-ping: h5ap-tw-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+        --animate-pulse: h5ap-tw-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
         --blur-sm: 8px;
         --blur-xl: 24px;
         --default-transition-duration: 150ms;
@@ -665,227 +665,7 @@
     }
 }
 
-@property --tw-space-x-reverse {
-    syntax: "*";
-    inherits: false;
-    initial-value: 0;
-}
-
-@property --tw-border-style {
-    syntax: "*";
-    inherits: false;
-    initial-value: solid;
-}
-
-@property --tw-gradient-position {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-gradient-from {
-    syntax: "<color>";
-    inherits: false;
-    initial-value: #0000;
-}
-
-@property --tw-gradient-via {
-    syntax: "<color>";
-    inherits: false;
-    initial-value: #0000;
-}
-
-@property --tw-gradient-to {
-    syntax: "<color>";
-    inherits: false;
-    initial-value: #0000;
-}
-
-@property --tw-gradient-stops {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-gradient-via-stops {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-gradient-from-position {
-    syntax: "<length-percentage>";
-    inherits: false;
-    initial-value: 0%;
-}
-
-@property --tw-gradient-via-position {
-    syntax: "<length-percentage>";
-    inherits: false;
-    initial-value: 50%;
-}
-
-@property --tw-gradient-to-position {
-    syntax: "<length-percentage>";
-    inherits: false;
-    initial-value: 100%;
-}
-
-@property --tw-font-weight {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-tracking {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-shadow {
-    syntax: "*";
-    inherits: false;
-    initial-value: 0 0 #0000;
-}
-
-@property --tw-shadow-color {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-shadow-alpha {
-    syntax: "<percentage>";
-    inherits: false;
-    initial-value: 100%;
-}
-
-@property --tw-inset-shadow {
-    syntax: "*";
-    inherits: false;
-    initial-value: 0 0 #0000;
-}
-
-@property --tw-inset-shadow-color {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-inset-shadow-alpha {
-    syntax: "<percentage>";
-    inherits: false;
-    initial-value: 100%;
-}
-
-@property --tw-ring-color {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-ring-shadow {
-    syntax: "*";
-    inherits: false;
-    initial-value: 0 0 #0000;
-}
-
-@property --tw-inset-ring-color {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-inset-ring-shadow {
-    syntax: "*";
-    inherits: false;
-    initial-value: 0 0 #0000;
-}
-
-@property --tw-ring-inset {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-ring-offset-width {
-    syntax: "<length>";
-    inherits: false;
-    initial-value: 0px;
-}
-
-@property --tw-ring-offset-color {
-    syntax: "*";
-    inherits: false;
-    initial-value: #fff;
-}
-
-@property --tw-ring-offset-shadow {
-    syntax: "*";
-    inherits: false;
-    initial-value: 0 0 #0000;
-}
-
-@property --tw-backdrop-blur {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-backdrop-brightness {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-backdrop-contrast {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-backdrop-grayscale {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-backdrop-hue-rotate {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-backdrop-invert {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-backdrop-opacity {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-backdrop-saturate {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-backdrop-sepia {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-duration {
-    syntax: "*";
-    inherits: false;
-}
-
-@property --tw-scale-x {
-    syntax: "*";
-    inherits: false;
-    initial-value: 1;
-}
-
-@property --tw-scale-y {
-    syntax: "*";
-    inherits: false;
-    initial-value: 1;
-}
-
-@property --tw-scale-z {
-    syntax: "*";
-    inherits: false;
-    initial-value: 1;
-}
-
-@keyframes ping {
+@keyframes h5ap-tw-ping {
 
     75%,
     100% {
@@ -894,19 +674,19 @@
     }
 }
 
-@keyframes pulse {
+@keyframes h5ap-tw-pulse {
     50% {
         opacity: 0.5;
     }
 }
 
+// The starting values of the --tw-* properties, for the radio player's elements only (no global @property rules).
 @layer properties {
-    @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
-
-        *,
-        ::before,
-        ::after,
-        ::backdrop {
+        .wp-block-h5ap-radio-player,
+        .wp-block-h5ap-radio-player *,
+        .wp-block-h5ap-radio-player ::before,
+        .wp-block-h5ap-radio-player ::after,
+        .wp-block-h5ap-radio-player ::backdrop {
             --tw-space-x-reverse: 0;
             --tw-border-style: solid;
             --tw-gradient-position: initial;
@@ -948,5 +728,4 @@
             --tw-scale-y: 1;
             --tw-scale-z: 1;
         }
-    }
 }

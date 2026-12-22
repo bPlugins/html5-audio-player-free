@@ -5,7 +5,7 @@
   "description": "A responsive HTML5 audio player with customizable skins and controls.",
   "category": "media",
   "icon": "format-audio",
-  "version": "2.10.0",
+  "version": "2.11.2",
   "keywords": [
     "HTML5 Audio Player",
     "Media Player",
@@ -277,11 +277,7 @@
     "html": false,
     "lock": false
   },
-  "example": {
-    "attributes": {
-      "preview": true
-    }
-  },
+  "example": {},
   "editorStyle": [
     "file:./index.css",
     "bplugins-plyrio",

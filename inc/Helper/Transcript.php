@@ -623,16 +623,15 @@ class Transcript
      */
     private static function elementor_pro_card()
     {
-        $crown = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="flex:none;fill:#f59e0b"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
+        $star = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="flex:none;fill:#f59e0b"><path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z"/></svg>';
         $check = '<span aria-hidden="true" style="flex:none;color:#f59e0b;font-weight:700">&#10003;</span>';
         $item = function ($text) use ($check) {
             return '<li style="display:flex;gap:8px;margin:0 0 6px;line-height:1.5">' . $check . '<span>' . esc_html($text) . '</span></li>';
         };
 
         return '<div style="padding:12px;border:1px solid rgba(245,158,11,.45);border-left:3px solid #f59e0b;border-radius:4px;background:rgba(245,158,11,.08);font-style:normal">'
-            . '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">' . $crown
-            . '<strong style="font-size:13px">' . esc_html__('AI Transcript', 'html5-audio-player') . '</strong>'
-            . '<span style="padding:1px 6px;border-radius:4px;background:#f59e0b;color:#1d2327;font-size:9px;font-weight:700;letter-spacing:.04em;line-height:1.6">' . esc_html__('PRO', 'html5-audio-player') . '</span></div>'
+            . '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">' . $star
+            . '<strong style="font-size:13px">' . esc_html__('AI Transcript in the Pro version', 'html5-audio-player') . '</strong></div>'
             . '<ul style="margin:0 0 10px;padding:0;list-style:none;font-size:12px">'
             . $item(__('Generate the transcript from the audio with AI, right in your browser.', 'html5-audio-player'))
             . $item(__('Let visitors download the transcript as .vtt or .txt.', 'html5-audio-player'))

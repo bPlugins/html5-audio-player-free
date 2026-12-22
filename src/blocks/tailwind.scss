@@ -322,7 +322,7 @@
         flex: 1 1 0%;
     }
 
-    @keyframes pulse {
+    @keyframes h5ap-tw-pulse {
 
         50% {
             opacity: .5;
@@ -330,10 +330,10 @@
     }
 
     .animate-pulse {
-        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        animation: h5ap-tw-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
 
-    @keyframes spin {
+    @keyframes h5ap-tw-spin {
 
         to {
             transform: rotate(360deg);
@@ -341,7 +341,7 @@
     }
 
     .animate-spin-slow {
-        animation: spin 3s linear infinite;
+        animation: h5ap-tw-spin 3s linear infinite;
     }
 
     .cursor-pointer {
@@ -877,7 +877,7 @@
     }
 
     .animate-spin-slow {
-        animation: spin 20s linear infinite;
+        animation: h5ap-tw-spin 20s linear infinite;
     }
 
     .hover\:bg-amber-400:hover {

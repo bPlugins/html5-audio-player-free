@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useRef } from 'react'
+import { Fragment, useEffect, useMemo, useRef } from 'react'
+import { cleanStyleAttributes } from '../../../utils/cleanStyle';
 import { useBlockProps } from '@wordpress/block-editor';
 import { withSelect } from '@wordpress/data';
 
@@ -8,7 +9,9 @@ import OnlyBackend from '../../components/OnlyBackend';
 import ShortCode from './ShortCode/ShortCode';
 
 const Edit = (props) => {
-  const { attributes, setAttributes, clientId, postType, postId } = props;
+  const { attributes: savedAttributes, setAttributes, clientId, postType, postId } = props;
+  // Unsafe style values are emptied for the preview and the settings (the saved content is not changed).
+  const attributes = useMemo(() => cleanStyleAttributes(savedAttributes), [savedAttributes]);
   const { skin, defaultValue, uniqueId } = attributes;
   const containerRef = useRef(null);
   const isSkinMounted = useRef(false);
@@ -49,11 +52,12 @@ const Edit = (props) => {
 
 
 export default withSelect((select) => {
-  const { getCurrentPostId, getCurrentPostType } = select("core/editor");
+  // The Widgets and Site editors have no core/editor store.
+  const editor = select("core/editor");
   return {
-    isSaving: select('core/editor').isSavingPost(),
-    isSavingPost: select('core/editor').isSavingPost,
-    postType: getCurrentPostType(),
-    postId: getCurrentPostId(),
+    isSaving: editor?.isSavingPost?.() || false,
+    isSavingPost: editor?.isSavingPost,
+    postType: editor?.getCurrentPostType?.(),
+    postId: editor?.getCurrentPostId?.(),
   }
 })(Edit);

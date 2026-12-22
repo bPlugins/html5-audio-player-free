@@ -32,6 +32,9 @@ function bundle() {
       "!webpack.config.js",
       "!babel.config.js",
       "!tailwind.config.js",
+      "!phpcs.xml.dist",
+      // The Freemius SDK package also holds the icon of another bPlugins plugin.
+      "!vendor/freemius/wordpress-sdk/assets/img/html5-video-player.png",
     ])
     .pipe(gulp.dest("bundled/html5-audio-player"));
 }

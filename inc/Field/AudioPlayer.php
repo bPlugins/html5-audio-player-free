@@ -53,7 +53,6 @@ class AudioPlayer
     // Badge markup stays outside the translated text, so a translation cannot add HTML.
     $h5ap_new_badge = ' <span class="h5ap-new-badge" style="background:#04a504;color:#fff;font-size:10px;padding:2px 6px;border-radius:0;margin-left:6px;font-weight:600;">NEW</span>';
 
-    $h5ap_crown_icon = '<span class="h5ap-crown-icon" style="display: inline-flex; width: 18px; height: 18px; vertical-align: middle; margin-right: 5px; align-items: center; justify-content: center;"><img src="' . esc_url(H5AP_PLUGIN_DIR . 'assets/images/crown.png') . '" alt="pro-icon" style="width: 18px; height: 16px; display: block;" /></span>';
 
      \CSF::createSection($prefix, array(
       'fields' => array(
@@ -413,16 +412,16 @@ class AudioPlayer
                             <li><strong>Primary Color:</strong> Set a custom primary theme color for your player.</li>
                             <li><strong>Background Color:</strong> Set a custom background color for your player.</li>
                             <li><strong>Text Color:</strong> Set a custom text color for your player.</li>
-                            <li><strong>Pro Controls:</strong> Access advanced controls like Restart, Rewind, Fast Forward and Download.</li>
-                            <li><strong>Seek Time:</strong> Set the time, in seconds, to seek when a user hits fast forward or rewind.</li>
-                            <li><strong>Start Time:</strong> Set the specific time, in seconds, where the audio should start playing.</li>
+                                                        <li><strong>More Controls:</strong> Restart, Rewind, Fast Forward and Download buttons in these settings (the <code>[h5ap_audio_player controls=&quot;...&quot;]</code> shortcode already accepts them).</li>
+                            <li><strong>Seek Time:</strong> Set the fast forward and rewind step, in seconds.</li>
+                            <li><strong>Start Time:</strong> Set where the audio starts, in seconds, in these settings (the shortcode already accepts <code>start_time</code>).</li>
                             <li><strong>End Time:</strong> Set the specific time, in seconds, where the audio should stop playing.</li>
                             <li><strong>Disable Pause:</strong> Prevent users from pausing the audio playback.</li>
                             <li><strong>Save State:</strong> Save the player\'s time state so it resumes from where the user left off.</li>
                         </ul>
                         <div class="h5ap-pro-notice-cta">
                             <a href="' . esc_url(admin_url('admin.php?page=html5-audio-player-help-demo#/pricing')) . '" 
-                            class="h5ap-pro-notice-button"> ' . $h5ap_crown_icon . ' Upgrade to Pro</a>
+                            class="h5ap-pro-notice-button">Upgrade to Pro</a>
                             <span class="h5ap-pro-notice-note">Your players and settings are kept.</span>
                         </div>
                     </div>
@@ -452,7 +451,7 @@ class AudioPlayer
                         </ul>
                         <div class="h5ap-pro-notice-cta">
                             <a href="' . esc_url(admin_url('admin.php?page=html5-audio-player-help-demo#/pricing')) . '" 
-                            class="h5ap-pro-notice-button"> ' . $h5ap_crown_icon . ' Upgrade to Pro</a>
+                            class="h5ap-pro-notice-button">Upgrade to Pro</a>
                             <span class="h5ap-pro-notice-note">Your players and settings are kept.</span>
                         </div>
                     </div>

@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
 import Welcome from './Welcome';
@@ -29,7 +30,7 @@ const App = (props) => {
 
 				<Route path='pricing' element={<PricingBase pricingInfo={pricingInfo} options={{}} product={productInfo} {...props} />} />
 
-				<Route path='feature-comparison' element={<FeatureCompareBase plans={['free', 'pro']} product={productInfo} {...props} />} />
+				<Route path='feature-comparison' element={<FeatureCompareBase plans={['free', 'pro']} product={productInfo} {...props} hero={{ description: __('See what the Pro version adds to the free plugin.', 'html5-audio-player') }} ctaBanner={{ title: __('Want the Pro features?', 'html5-audio-player') }} />} />
 
 				<Route path='settings' element={<Settings {...props} />} />
 

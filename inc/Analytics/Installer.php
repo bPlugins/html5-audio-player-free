@@ -160,17 +160,4 @@ class Installer
 		}
 	}
 
-	public static function uninstall()
-	{
-		global $wpdb;
-		foreach (['listens', 'daily', 'tracks'] as $name) {
-			$table = self::table($name);
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- the plugin's own analytics tables.
-			$wpdb->query($wpdb->prepare('DROP TABLE IF EXISTS %i', $table));
-		}
-		delete_option(self::VERSION_OPTION);
-		delete_option('h5ap_analytics_salt');
-		delete_transient('h5ap_analytics_new_tracks');
-		wp_clear_scheduled_hook(Analytics::CRON_HOOK);
-	}
 }

@@ -29,8 +29,6 @@ if ($lazy_load_attr === 'default') {
 }
 $attributes['lazyLoad'] = $lazy_load;
 
-global $post_id;
-
 // Signatures for Google Drive / SoundCloud links, so the player script can use the audio proxy.
 $h5ap_proxy_sigs = h5ap_collect_proxy_sigs($attributes);
 // Track signatures for the listen counter (Analytics), printed once in the footer.

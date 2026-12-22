@@ -87,12 +87,15 @@ if ( ! defined( 'ABSPATH' ) ) {
             'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36',
         ]);
 
+        // When soundcloud.com cannot be read, the built-in ID is used and soundcloud.com is not asked again for an hour.
         if (is_wp_error($response)) {
+            set_transient('h5ap_soundcloud_client_id', $fallback_client_id, HOUR_IN_SECONDS);
             return $fallback_client_id;
         }
 
         $html = wp_remote_retrieve_body($response);
         if (empty($html)) {
+            set_transient('h5ap_soundcloud_client_id', $fallback_client_id, HOUR_IN_SECONDS);
             return $fallback_client_id;
         }
 
@@ -149,7 +152,8 @@ if ( ! defined( 'ABSPATH' ) ) {
             }
         }
 
-        // Return fallback if extraction fails but do not cache it long term
+        // No ID found: the built-in ID is used, and kept for an hour only.
+        set_transient('h5ap_soundcloud_client_id', $fallback_client_id, HOUR_IN_SECONDS);
         return $fallback_client_id;
     }
 
@@ -327,7 +331,7 @@ function h5ap_clean_style_attributes($attributes)
     foreach ($attributes as $key => $value) {
         if (is_array($value)) {
             $attributes[$key] = h5ap_clean_style_attributes($value);
-        } elseif (is_string($value) && is_string($key) && preg_match('/color|background|^bg$|gradient|width|radius|height|padding|margin|size|border|align/i', $key)) {
+        } elseif (is_string($value) && is_string($key) && preg_match('/color|background|^bg$|gradient|width|radius|height|padding|margin|size|border|align|font|letter|lineHeight|textTransform|textDecoration/i', $key)) {
             if (preg_match('#[;{}<>\\\\]|/\*|@import#i', $value) || preg_match('/(?:url|image|image-set|cross-fade|element|expression|paint|src)\s*\(|javascript:/i', $value)) {
                 $attributes[$key] = '';
             }

@@ -8,7 +8,7 @@ import { ColorControl } from './../../../../../bpl-tools/Components/ColorControl
 import { InlineMediaUpload } from './../../../../../bpl-tools/Components/MediaControl/MediaControl';
 import ItemsPanel from './../../../../../bpl-tools/Components/ItemsPanel/ItemsPanel';
 import Notice from './../../../../../bpl-tools/Components/Notice';
-import AdvertiseCard from './../../../../../bpl-tools/ProControls/AdvertiseCard';
+import AdvertiseCard from '../../components/AdvertiseCard';
 import NewBadge from '../../components/NewBadge/NewBadge.js';
 import { produce } from 'immer';
 import LabelWithHelp from '../../components/LabelWithHelp/LabelWithHelp.js';

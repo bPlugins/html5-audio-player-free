@@ -1,9 +1,8 @@
 import { __ } from '@wordpress/i18n';
-import { Fragment } from 'react'
 import { TabPanel, Panel, PanelBody, ToggleControl, SelectControl, TextControl, ResponsiveWrapper } from '@wordpress/components';
 import { AlignmentToolbar, BlockControls, InspectorControls } from '@wordpress/block-editor';
 import PanelItem from "../../components/PanelItem/PanelItem.js";
-import AdvertiseCard from '../../../../../bpl-tools/ProControls/AdvertiseCard';
+import AdvertiseCard from '../../components/AdvertiseCard';
 import '../../../../../bpl-tools/Components/style.scss';
 import BButtonGroup from '../../../../../bpl-tools/Components/BButtonGroup/BButtonGroup';
 import { InlineMediaUpload } from '../../../../../bpl-tools/Components/MediaControl/MediaControl';
@@ -20,7 +19,7 @@ import NewBadge from '../../components/NewBadge/NewBadge.js';
 import LabelWithHelp from '../../components/LabelWithHelp/LabelWithHelp.js';
 
 const Settings = ({ attributes, setAttributes }) => {
-  const { source, sourceType, statusText, poster, skin, alignment, isSticky, title, subtitle, lazyLoad, autoplay } = attributes;
+  const { source, sourceType, statusText, skin, alignment, isSticky, title, subtitle, lazyLoad, autoplay } = attributes;
 
   // Built by PHP with admin_url() (Help & Demos for administrators, bplugins.com for other users).
   const pricingURL = (window.h5apEditorLinks && window.h5apEditorLinks.pricingUrl) || 'https://bplugins.com/products/html5-audio-player/pricing';
@@ -124,12 +123,6 @@ const Settings = ({ attributes, setAttributes }) => {
                         />
                       )}
 
-
-                      {["Fusion", "Wave", "Card-1", "Card-2", "Simple-2", "Player9", "Player10", "Player11"].includes(skin) && (
-                        <Fragment>
-                          <InlineMediaUpload label={__("Poster/Thumbnail", "html5-audio-player")} value={poster} type={["image"]} onChange={(poster) => setAttributes({ poster })} />
-                        </Fragment>
-                      )}
 
                       <PanelItem className='mt15' label={__("Title", "html5-audio-player")} value={title} placeholder={__("Title", "html5-audio-player")} onChange={(title) => setAttributes({ title })} />
                       {skin === "DashboardStyle" && <PanelItem className='mt15' label={__("Sub Title", "html5-audio-player")} value={subtitle} placeholder={__("Sub Title", "html5-audio-player")} onChange={(subtitle) => setAttributes({ subtitle })} />}

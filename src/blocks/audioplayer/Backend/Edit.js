@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef } from 'react';
+import { cleanStyleAttributes } from '../../../utils/cleanStyle';
 import { useBlockProps } from '@wordpress/block-editor';
 
 import Settings from "./settings";
@@ -7,7 +8,9 @@ import OnlyBackend from '../../components/OnlyBackend';
 import TranscriptPreview from './TranscriptPreview';
 
 const Edit = (props) => {
-  const { attributes, setAttributes, clientId } = props;
+  const { attributes: savedAttributes, setAttributes, clientId } = props;
+  // Unsafe style values are emptied for the preview and the settings (the saved content is not changed).
+  const attributes = useMemo(() => cleanStyleAttributes(savedAttributes), [savedAttributes]);
   const { skin, defaultValue } = attributes;
   const containerRef = useRef(null);
   const isSkinMounted = useRef(false);

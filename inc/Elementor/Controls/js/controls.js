@@ -1,3 +1,5 @@
+// Wrapped in a function so the control view is not a global variable.
+(function () {
 var fileselectItemView = elementor.modules.controls.BaseData.extend({
   onReady: function () {
     var file_input_id = this.$el.find(".tnc-b-selected-fle-url").attr("id");
@@ -23,3 +25,4 @@ var fileselectItemView = elementor.modules.controls.BaseData.extend({
 });
 
 elementor.addControlView("b-select-file", fileselectItemView);
+})();

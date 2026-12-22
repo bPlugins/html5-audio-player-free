@@ -508,12 +508,6 @@
 		color: var(--an-title);
 		font-variant-numeric: tabular-nums;
 		overflow-wrap: anywhere;
-
-		&.is-blurred {
-			filter: blur(7px);
-			opacity: 0.5;
-			user-select: none;
-		}
 	}
 
 	&__foot {
@@ -589,29 +583,6 @@
 		font-size: 16px;
 		font-weight: 600;
 		color: var(--an-title);
-	}
-}
-
-.h5ap-an-unlock {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	align-self: flex-start;
-	padding: 5px 10px;
-	font-size: 12px;
-	font-weight: 600;
-	text-decoration: none;
-	color: var(--an-primary) !important;
-	background: var(--an-surface);
-	border: 1px solid var(--an-primary-line);
-
-	svg {
-		width: 13px;
-		height: 13px;
-	}
-
-	&:hover {
-		background: var(--an-primary-soft);
 	}
 }
 

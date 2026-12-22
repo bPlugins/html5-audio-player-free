@@ -38,7 +38,9 @@ class EnqueueAssets
      * Public Assets
      */
     public function publicAssets() {
-        wp_enqueue_style('h5ap-public', H5AP_PLUGIN_DIR . 'assets/css/style.css', array(), H5AP_VERSION);
+        // A style handle without a file: the plugin's small front-end rules are added to it inline.
+        wp_register_style('h5ap-public', false, array(), H5AP_VERSION);
+        wp_enqueue_style('h5ap-public');
         wp_register_script('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/js/plyr.min.js', array('jquery'), H5AP_VERSION, false);
 
         // Transcript script/style: registered here, enqueued only when a transcript is shown.
@@ -161,7 +163,8 @@ class EnqueueAssets
                 wp_enqueue_style('h5ap-admin-menu-theme', H5AP_PLUGIN_DIR . 'assets/css/admin-menu-theme.css', array('h5ap-admin-menu'), H5AP_VERSION);
             }
 
-            wp_enqueue_style('h5ap-admin', H5AP_PLUGIN_DIR . 'assets/css/style.css', array(), H5AP_VERSION);
+            wp_register_style('h5ap-admin', false, array(), H5AP_VERSION);
+            wp_enqueue_style('h5ap-admin');
             wp_enqueue_style('h5ap-metabox-fields', H5AP_PLUGIN_DIR . 'assets/css/metabox-fields.css', array('h5ap-admin'), H5AP_VERSION);
             wp_enqueue_script('h5ap-autoplay-mute', H5AP_PLUGIN_DIR . 'assets/js/autoplay-mute.js', array('jquery'), H5AP_VERSION, true);
             
@@ -206,19 +209,9 @@ class EnqueueAssets
             wp_enqueue_style('h5ap-help', H5AP_PLUGIN_DIR . 'admin/css/style.css', array(), H5AP_VERSION);
         }
 
-        if ('settings_page_html5ap_settings' == $screen) {
-            $cm_settings['codeEditor'] = wp_enqueue_code_editor(array('type' => 'text/css'));
-            wp_localize_script('jquery', 'cm_settings', $cm_settings);
-            wp_enqueue_script('wp-theme-plugin-editor');
-            wp_enqueue_style('wp-codemirror');
-        }
-
         // Shortcode chip with copy button: player/radio lists and the player edit screen.
         $is_player_screen = isset($current_screen->post_type) && ($current_screen->post_type === 'audioplayer' || $current_screen->post_type === 'radioplayer');
         if ($is_player_screen && in_array($screen, array('edit.php', 'post.php', 'post-new.php'), true)) {
-            $plugin_path = untrailingslashit(H5AP_PLUGIN_PATH);
-            $chip_css = $plugin_path . '/assets/css/shortcode-chip.css';
-            $chip_js = $plugin_path . '/assets/js/shortcode-chip.js';
             wp_enqueue_style('h5ap-shortcode-chip', H5AP_PLUGIN_DIR . 'assets/css/shortcode-chip.css', array(), H5AP_VERSION);
             wp_enqueue_script('h5ap-shortcode-chip', H5AP_PLUGIN_DIR . 'assets/js/shortcode-chip.js', array(), H5AP_VERSION, true);
         }

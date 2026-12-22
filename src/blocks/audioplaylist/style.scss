@@ -690,8 +690,8 @@
       8. Animations
     */
   .slide-in-top {
-    -webkit-animation: slide-in-top 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
-    animation: slide-in-top 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+    -webkit-animation: h5ap-slide-in-top 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+    animation: h5ap-slide-in-top 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
   }
 
   /* ----------------------------------------------
@@ -717,7 +717,7 @@
     }
   }
 
-  @keyframes slide-in-top {
+  @keyframes h5ap-slide-in-top {
     0% {
       -webkit-transform: translateY(-10px);
       transform: translateY(-10px);
@@ -732,8 +732,8 @@
   }
 
   .slide-out-top {
-    -webkit-animation: slide-out-top 0.5s cubic-bezier(0.55, 0.085, 0.68, 0.53) both;
-    animation: slide-out-top 0.5s cubic-bezier(0.55, 0.085, 0.68, 0.53) both;
+    -webkit-animation: h5ap-slide-out-top 0.5s cubic-bezier(0.55, 0.085, 0.68, 0.53) both;
+    animation: h5ap-slide-out-top 0.5s cubic-bezier(0.55, 0.085, 0.68, 0.53) both;
   }
 
   /* ----------------------------------------------
@@ -759,7 +759,7 @@
     }
   }
 
-  @keyframes slide-out-top {
+  @keyframes h5ap-slide-out-top {
     0% {
       -webkit-transform: translateY(0);
       transform: translateY(0);

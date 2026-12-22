@@ -1,8 +1,10 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import Playlist1 from "./playlist/playlist1/Playlist1";
 import Style from "./Style";
+import { cleanStyleAttributes } from '../../../utils/cleanStyle';
 
-const Playlist = ({ attributes, id }) => {
+const Playlist = ({ attributes: savedAttributes, id }) => {
+    const attributes = useMemo(() => cleanStyleAttributes(savedAttributes), [savedAttributes]);
     const { skin } = attributes;
     const skins = { Playlist1 };
     const containerRef = useRef(null);

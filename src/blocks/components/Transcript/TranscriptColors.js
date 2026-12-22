@@ -2,6 +2,7 @@ import { __ } from '@wordpress/i18n';
 import { Button, PanelRow } from '@wordpress/components';
 import '../../../../../bpl-tools/Components/style.scss';
 import { ColorControl } from '../../../../../bpl-tools/Components/ColorControl/ColorControl';
+import { cleanTranscriptColor } from '../../../utils/cleanStyle';
 
 // Colors of the transcript lines only (not the box). Same keys and CSS variables as Transcript::color_options() in PHP.
 // A color that is not set keeps the default look.
@@ -13,7 +14,11 @@ const COLORS = [
   { key: 'active', cssVar: '--h5ap-tr-active', label: __('Playing Line', 'html5-audio-player') },
 ];
 
-const colorsOf = (attributes) => (attributes.transcriptColors && typeof attributes.transcriptColors === 'object' ? attributes.transcriptColors : {});
+// Only valid colours (the same check as Transcript::sanitize_color() in PHP).
+const colorsOf = (attributes) => {
+  const saved = attributes.transcriptColors && typeof attributes.transcriptColors === 'object' ? attributes.transcriptColors : {};
+  return COLORS.reduce((colors, { key }) => (cleanTranscriptColor(saved[key]) ? { ...colors, [key]: cleanTranscriptColor(saved[key]) } : colors), {});
+};
 
 /**
  * Style values for the editor preview, for example { '--h5ap-tr-line-bg': '#fff' }.

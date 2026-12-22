@@ -7,6 +7,7 @@ import Stamp from "./players/stamp/Stamp";
 
 import Style from "./Style";
 import { resolveAudioSrc } from "../../../utils/gDriveProxy";
+import { cleanStyleAttributes } from '../../../utils/cleanStyle';
 
 const AudioPlayer = ({ attributes, id, isBackend = false }) => {
     const containerRef = useRef(null);
@@ -15,7 +16,7 @@ const AudioPlayer = ({ attributes, id, isBackend = false }) => {
     // Kept the same object between renders: the skins rebuild the player when it changes, which would restart the audio
     // (for example when the bar docks or undocks on scroll).
     const resolvedAttributes = useMemo(() => ({
-        ...attributes,
+        ...cleanStyleAttributes(attributes),
         source: resolveAudioSrc(attributes.source),
         preload: (attributes.lazyLoad && !isBackend) ? 'none' : attributes.preload
     }), [attributes, isBackend]);

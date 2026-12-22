@@ -180,7 +180,7 @@ class Analytics
 					<?php endif; ?>
 				</div>
 					<div class="h5ap-an-bar__actions">
-						<a class="h5ap-an-btn is-gradient" href="<?php echo esc_url($data['upgradeUrl']); ?>" target="_blank" rel="noopener noreferrer"><?php echo wp_kses($icon('<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"></path>'), $kses); ?><?php esc_html_e('Upgrade to Pro', 'html5-audio-player'); ?></a>
+						<a class="h5ap-an-btn is-gradient" href="<?php echo esc_url($data['upgradeUrl']); ?>" target="_blank" rel="noopener noreferrer"><?php echo wp_kses($icon('<path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z"></path>'), $kses); ?><?php esc_html_e('Upgrade to Pro', 'html5-audio-player'); ?></a>
 					</div>
 			</div></div>
 

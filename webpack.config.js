@@ -18,8 +18,49 @@ class ReplaceShortLinks {
       compilation.hooks.processAssets.tap({ name: "ReplaceShortLinks", stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 1 }, (assets) => {
         Object.keys(assets).filter((name) => name.endsWith(".js")).forEach((name) => {
           const js = assets[name].source().toString();
-          const cleaned = js.replace(/https:\/\/bit\.ly\/3cXEKWf/g, "https://github.com/immerjs/immer/blob/main/src/utils/errors.ts");
+          // bpl-tools' default texts and its padlock icon (used for "Secure checkout") are not shown with "unlock"
+          // wording or a lock in this free plugin; bpl-tools itself is not changed.
+          const cleaned = js
+            .replace(/https:\/\/bit\.ly\/3cXEKWf/g, "https://github.com/immerjs/immer/blob/main/src/utils/errors.ts")
+            .replace(/Ready to unlock everything\?/g, "Want the Pro features?")
+            .replace(/See exactly what unlocks when you upgrade\./g, "See what the Pro version adds to the free plugin.")
+            .replace(/\{x:"3",y:"11",width:"18",height:"11",rx:"2"\}/g, '{x:"0",y:"0",width:"0",height:"0"}')
+            .replace(/M7 11V7a5 5 0 0110 0v4/g, "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z");
           if (cleaned !== js) {
+            compilation.updateAsset(name, new sources.RawSource(cleaned));
+          }
+        });
+      });
+    });
+  }
+}
+
+// The shared bpl-tools styles (bundled into the block editor CSS) hold a few rules for the whole editor and some
+// for a Pro / sale box that this plugin does not use. They are dropped from this plugin's CSS; bpl-tools itself is
+// not changed.
+const SHARED_RULES_TO_DROP = [
+  ".edit-post-visual-editor .editor-styles-wrapper",
+  ".wp-block[data-align=full]",
+  ".components-button.has-icon .dashicon",
+  ".components-modal__content .right",
+  ".bPlNowEditing",
+  ".bPlInspectorInfo",
+  ".bPlInspectorInfo a",
+  ".bPlInspectorInfo .onSale",
+  ".bPlInspectorInfo .onSale *",
+  ".bPlInspectorInfo .onSale strong",
+];
+class DropSharedRules {
+  apply(compiler) {
+    const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const rules = SHARED_RULES_TO_DROP.map((selector) => new RegExp(`(^|})${escape(selector).replace(/ /g, "\\s+")}\\s*\\{[^{}]*\\}`, "g"));
+    compiler.hooks.thisCompilation.tap("DropSharedRules", (compilation) => {
+      const { Compilation, sources } = compiler.webpack;
+      compilation.hooks.processAssets.tap({ name: "DropSharedRules", stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 1 }, (assets) => {
+        Object.keys(assets).filter((name) => name.endsWith(".css")).forEach((name) => {
+          const css = assets[name].source().toString();
+          const cleaned = rules.reduce((text, rule) => text.replace(rule, "$1"), css);
+          if (cleaned !== css) {
             compilation.updateAsset(name, new sources.RawSource(cleaned));
           }
         });
@@ -46,7 +87,7 @@ module.exports = {
     // checkout; its imports (for example @dnd-kit and immer) resolve from this plugin's packages.
     modules: [path.resolve(__dirname, "node_modules"), "node_modules"],
   },
-  plugins: [...plugins, new ReplaceShortLinks()],
+  plugins: [...plugins, new ReplaceShortLinks(), new DropSharedRules()],
   optimization: {
     // Webpack's default minifier, but keep the "translators:" comments so the
     // translation template explains each placeholder.

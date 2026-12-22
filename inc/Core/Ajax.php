@@ -36,9 +36,9 @@ class Ajax
         $streamUrl = isset($_POST['url']) ? sanitize_url(wp_unslash($_POST['url'])) : '';
 
         // The player sends a signature of its stream URL. Unlike a nonce it does not expire, so players on cached pages
-        // keep working. Older pages send a nonce, and editors are allowed for the block preview.
+        // keep working. Editors are allowed for the block preview.
         $signed = $nonce !== '' && $streamUrl !== '' && hash_equals(h5ap_proxy_sig($streamUrl), $nonce);
-        if (!$signed && !wp_verify_nonce($nonce, 'h5ap_radio_player_rest') && !current_user_can('edit_posts')) {
+        if (!$signed && !current_user_can('edit_posts')) {
             wp_send_json_error('Invalid nonce');
         }
 
@@ -368,6 +368,11 @@ class Ajax
         $persistent = h5ap_proxy_request_signed($url);
         $cache_key = 'h5ap_sc_prog_url_' . md5($url);
         $prog_url = self::cacheGet($cache_key, $persistent);
+        // A track that SoundCloud could not resolve is not asked for again for an hour.
+        if ($prog_url === 'none') {
+            status_header(404);
+            exit('Could not resolve progressive stream for this URL.');
+        }
         if (!empty($prog_url) && !self::isSoundCloudHost($prog_url)) {
             $prog_url = '';
         }
@@ -407,6 +412,9 @@ class Ajax
                 if (!empty($prog_url)) {
                     self::cacheSet($cache_key, $prog_url, 30 * DAY_IN_SECONDS, $persistent);
                 }
+            }
+            if (empty($prog_url)) {
+                self::cacheSet($cache_key, 'none', HOUR_IN_SECONDS, $persistent);
             }
         }
 

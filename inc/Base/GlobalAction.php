@@ -22,15 +22,6 @@ class GlobalAction
             return;
         }
 
-        $settings = h5ap_get_settings('h5ap_settings', []);
-        $dimention = $settings('dimention', ['unit' => 'px', 'width' => '50']);
-        $s_unit = isset($dimention['unit']) ? $dimention['unit'] : 'px';
-        $s_width = isset($dimention['width']) ? $dimention['width'] : '50';
-
-        // Only a number and a CSS unit can reach the style sheet.
-        $s_width = is_numeric($s_width) ? (float) $s_width : 50;
-        $s_unit = in_array($s_unit, ['px', '%', 'em', 'rem', 'vw', 'vh'], true) ? $s_unit : 'px';
-
         $css = '
             .mejs-container:has(.plyr) {
                 height: auto;

@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { resolveAudioSrc } from '../../../utils/gDriveProxy';
 import trackPlayer from '../../../utils/h5apAnalytics';
+import { cleanStyleAttributes } from '../../../utils/cleanStyle';
 
 import './../tailwind.minimal.scss';
 
@@ -11,7 +12,8 @@ import Soft from './skins/Soft';
 import DashboardStyle from './skins/DashboardStyle';
 import useFetchStreamData from '../hooks/useFetchStreamData';
 
-const RadioPlayer = ({ attributes, id, nonce }) => {
+const RadioPlayer = ({ attributes: savedAttributes, id, nonce }) => {
+    const attributes = useMemo(() => cleanStyleAttributes(savedAttributes), [savedAttributes]);
     const containerRef = useRef(null);
     const { streamData, fetchStreamData, isLoading, error } = useFetchStreamData(attributes.source, nonce);
     const { title, subtitle, sourceType, skin, source, options, statusText, multiple_audio, autoplay } = attributes;

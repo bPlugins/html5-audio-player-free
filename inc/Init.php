@@ -12,7 +12,6 @@ class Init {
         return [
             Base\GlobalAction::class,
             Elementor\Widgets\Register::class,
-            Elementor\Controls\Register::class,
             PostType\AudioPlayer::class,
             PostType\RadioPlayer::class,
             Field\AudioPlayer::class,

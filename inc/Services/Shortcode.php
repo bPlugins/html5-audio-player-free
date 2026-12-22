@@ -69,6 +69,7 @@ class Shortcode
         $repeat    = $h5ap_atts['repeat'];
         $shuffle   = $h5ap_atts['shuffle'];
         $lazy_load = $h5ap_atts['lazy_load'];
+        $start_time = $h5ap_atts['start_time'];
 
         if (empty($file) && absint($id)) {
             // The audio file saved on a post: only from a post the visitor is allowed to see.
@@ -129,15 +130,12 @@ class Shortcode
         $code_controls = $controls ? explode(',', $controls) : null;
         $final_controls = [];
 
-        // Only the controls of the free player (the same ones the block and the player screen offer). Restart,
-        // Rewind, Fast Forward and Download are Pro controls, so they are not read here.
-        $free_controls = ['play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings'];
+        // The shortcode has always accepted every Plyr control (restart, rewind, fast-forward and download too) and a
+        // start_time, in the free plugin as well; existing shortcodes keep working. The Pro version adds these options
+        // to the block and player settings screens.
         if (is_array($code_controls)) {
             foreach ($code_controls as $control) {
-                $control = trim($control);
-                if (in_array($control, $free_controls, true)) {
-                    array_push($final_controls, $control);
-                }
+                array_push($final_controls, sanitize_key(trim($control)));
             }
         }
 
@@ -161,8 +159,7 @@ class Shortcode
                 'autoplay' => $autoplay,
                 'muted' => $muted,
                 'preload' => $preload,
-                // A start time offset is a Pro feature; the free player starts at the beginning.
-                'startTime' => 0,
+                'startTime' => absint($start_time),
                 'lazyLoad' => $lazy_load_val,
                 'options' => [
                     'volume' => 0.5

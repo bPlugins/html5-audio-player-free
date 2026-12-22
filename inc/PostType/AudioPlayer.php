@@ -250,7 +250,7 @@ class AudioPlayer
             /*
             * insert the post by wp_insert_post() function
             */
-            $new_post_id = wp_insert_post($args);
+            $new_post_id = wp_insert_post(wp_slash($args));
 
             /*
             * get all current post terms ad set them to the new post draft

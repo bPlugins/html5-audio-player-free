@@ -3,7 +3,7 @@ Contributors: bplugins, abuhayat, shamim10, farazi1
 Tags: mp3 player, audio, audio player, player, podcast
 Donate link: https://www.buymeacoffee.com/abuhayat/  
 Requires at least: 6.5
-Stable tag: 2.11.1
+Stable tag: 2.11.2
 Tested up to: 7.2
 Requires PHP: 7.1
 License: GPLv2 or later
@@ -21,31 +21,29 @@ https://youtube.com/watch?v=6ZHKarDpllQ
 
 [**HTML5 Audio Player**](https://bplugins.com/products/html5-audio-player/) is a powerful, lightweight, and fully responsive audio player plugin for WordPress. It lets you embed MP3 and OGG audio files into posts, pages, widget areas, or template files using shortcodes, no coding required.
 
-### 🎙️ Podcast Player & New Features Walkthrough
-
-Watch our in-depth video walkthrough showcasing the latest podcast features, RSS feed import, podcast subscribe buttons (Spotify, Apple Podcasts, Amazon Music, YouTube, RSS), static waveform visualizer, and advanced audio controls:
+### 🎙️ Podcast Player Walkthrough
 
 https://www.youtube.com/watch?v=jR1IS1OLmIA
 
 ### Key Features – Free Version
-* **Interactive Transcript – Read Along (New)**: Turn your audio into text that visitors can read, search and click. The line being spoken is highlighted, a click on any line jumps the audio to that moment, and the search box finds any word inside the audio. Works with the Standard player, the Sticky player (a "Transcript" button above the bar) and the Audio Playlist (every track has its own transcript, and the box follows the track that is playing). Import SRT/VTT captions or type it in. The transcript is real HTML, so search engines can index every word of your podcast or audio (SEO), and it makes your audio accessible for deaf and hard-of-hearing visitors. Works in the Gutenberg blocks, the [player] shortcode and the Elementor widget.
+* **Interactive Transcript – Read Along (New)**: Turn your audio into text that visitors can read, search and click. The line being spoken is highlighted, a click on any line jumps the audio to that moment, and the search box finds any word inside the audio. Works with the Standard player, the Sticky player (a "Transcript" button above the bar) and the Audio Playlist (every track has its own transcript, and the box follows the track that is playing). Import SRT/VTT captions or type it in. The transcript is real HTML that search engines can index, and it makes your audio accessible. Works in the Gutenberg blocks, the [player] shortcode and the Elementor widget.
 * **Audio Analytics (New)**: Built-in, privacy-friendly analytics dashboard (no cookies, IP never stored) with total plays, listening time, a daily chart (Today and the last 7, 30 or 90 days), a list of every track played in the period and a list of audio files that fail to play. Listen records are removed after 90 days by default (30 to 730 days in Settings > Analytics).
 * **Advanced Player Layouts**: Choose from Standard Player, Sticky Player (fixed bottom/top), and the Audio Playlist Player.
 * **Subscribe Links**: Add customizable subscribe buttons to podcast playlists linking directly to Spotify, Apple Podcasts, Amazon Music, YouTube Podcasts, and custom RSS feeds.
 * **Podcast RSS Feed Import**: Easily import podcast channels from any RSS feed URL (fetch and play unlimited episodes with custom fetch limits).
 * **Modern Player Skins**: Select from Default, Fusion, Stamp, and Wave skins (Wave skin includes real-time jumping bars visualizer and SoundCloud-style static waveform).
 * **Google Drive & SoundCloud Support**: Play shared files directly from Google Drive or stream tracks via SoundCloud URLs. Only Google Drive links made by the plugin are played.
-* **Lossless & Standard Formats**: Seamless playback of MP3, OGG, and FLAC audio files with native WordPress Media Library upload support.
+* **Formats**: MP3, OGG and FLAC files from the WordPress Media Library.
 * **Gutenberg & Widget Ready**: Embed players instantly using the custom Gutenberg block or versatile shortcodes on posts, pages, and sidebar widgets.
 * **Autoplay & Browser Compliance**: Smart fallback rules to start streams muted if modern browsers block autoplay audio playback.
 * **Custom Styling & Metadata**: Easily customize player width, border radius, poster thumbnails, audio titles, and artist details.
-* **Cross-Browser & Responsive**: Fully responsive layout optimized for all modern browsers, smartphones, tablets, and iOS/Android devices.
+* **Responsive**: Works in all modern browsers and on phones and tablets.
 
 ### Pro Version
 Upgrade to the [**Pro version**](https://bplugins.com/products/html5-audio-player/pricing) for full control over design, layouts, advanced podcast features and more radio options.
 
 **What’s Included in Pro:**
-* **AI Transcript Generator (New)**: Stop typing transcripts by hand. Click "Generate with AI" and the transcript of your audio is written for you, for a single audio or for every track of a playlist. It uses the open-source Whisper AI model and runs right in your browser: no API key, no monthly fee, no per-minute cost, and your audio is never uploaded anywhere. Choose Automatic (recommended), Fast, Accurate or Best; Bangla audio uses a Bangla-trained model for much better results. Pick one of 18 common languages or let it detect the language automatically (about 99 languages supported), and watch the progress bar until it is done. Like any speech recognition, it can misspell names and rare words, so review the text before you save.
+* **AI Transcript Generator (New)**: Click "Generate with AI" to write the transcript of a single audio or every track of a playlist. It uses the open-source Whisper model in your browser: no API key, no fee, and your audio is not uploaded. Supports about 99 languages; review the text before you save.
 * **Transcripts for Every Playlist & Download (New)**: Show a read-along transcript for each track of the Narrow and Extensive playlists and the saved player ([h5ap_player]) Playlist type (including your saved Playlists), and let visitors download any transcript as .vtt or .txt.
 * **Advanced Audio Analytics (New)**: Custom date ranges, comparison with the previous period, top tracks with filters & sorting, average listen time, completion rate, unique listeners, per-track listen-depth reports, per-player stats, "Plays" column and edit screen metabox.
 * **Advanced Playlist Skins**: Access premium Narrow and Extensive playlist layouts with collapsible track descriptions and customized styling.
@@ -58,8 +56,8 @@ Upgrade to the [**Pro version**](https://bplugins.com/products/html5-audio-playe
 * **Backup/Fallback Stream URL**: Automatic failover switching to secondary audio streams if the primary server goes offline.
 * **More Color Options**: Hover, active and alternating track colors, plus primary and background colors for the Audio Player block and saved players. (The free Audio Playlist block and Elementor widget already have primary, background and text colors.)
 * **Track Title & Artist Typography**: Fully customize typography (Google Fonts, size, weight, style, text transform, line height, letter spacing) for Narrow and Extensive playlist skins in Block Editor and Admin Settings.
-* **Download Controls**: Hide the download link of Audio Playlist tracks, and add a download button to the other players.
-* **Advanced Navigation & Seeking**: Add custom forward/rewind skip intervals, start/end time offsets, and disable pause locks.
+* **Download Controls**: Hide the download link of Audio Playlist tracks, and a Download button option in the block and saved player settings. (The free `[h5ap_audio_player controls="..."]` shortcode already accepts the download, restart, rewind and fast-forward buttons.)
+* **Playback Range & Seeking**: End time (play a clip), Seek Time and Start Time options in the block and saved player settings, and Disable Pause. (The free shortcode already accepts `start_time`, and the free Elementor widget has Seek Time.)
 * **State Saving**: Remember the user's playback timeline and resume tracks from where they last left off.
 * **Single Button Player**: A clean, single-action play button suitable for inline audio samples.
 * **Premium Support**: Dedicated support channel with priority bug fixes and updates.
@@ -96,7 +94,7 @@ https://youtu.be/B7HnUaAm9Xs
 
 == Source Code ==
 
-The human-readable source of every compiled file in `build/` (the `src/` folder, `package.json` and `webpack.config.js`) is on GitHub: [**HTML5 Audio Player on GitHub**](https://github.com/bPlugins/html5-audio-player-free). The code of this version is under the tag [v2.11.1](https://github.com/bPlugins/html5-audio-player-free/tree/v2.11.1). You can also report bugs and contribute there. The shared editor components come from [bpl-tools](https://github.com/bPlugins/bpl-tools).
+The human-readable source of every compiled file in `build/` (the `src/` folder, `package.json` and `webpack.config.js`) is on GitHub: [**HTML5 Audio Player on GitHub**](https://github.com/bPlugins/html5-audio-player-free). The code of this version is under the tag [v2.11.2](https://github.com/bPlugins/html5-audio-player-free/tree/v2.11.2). You can also report bugs and contribute there. The shared editor components come from [bpl-tools](https://github.com/bPlugins/bpl-tools).
 
 To build: put `bpl-tools` version [2.3.0](https://github.com/bPlugins/bpl-tools/tree/v2.3.0) (git tag v2.3.0) next to the plugin folder (`wp-content/plugins/bpl-tools`), then run `composer install`, `npm ci` and `npx wp-scripts build --webpack-copy-php` in the plugin folder. All JavaScript packages, also those bpl-tools uses, are installed from this plugin's `package.json`.
 
@@ -135,6 +133,11 @@ This plugin bundles the following third-party libraries. All are GPL-compatible.
 * License: MIT – https://github.com/clauderic/dnd-kit/blob/master/LICENSE
 * Purpose: Drag-and-drop ordering of the tracks in the Audio Playlist block settings (through bpl-tools' ItemsPanel).
 
+= cookie and set-cookie-parser (through React Router) =
+* Source: https://github.com/jshttp/cookie and https://github.com/nfriedly/set-cookie-parser
+* License: MIT
+* Purpose: Bundled by React Router in the dashboard; the plugin sets no cookies with them.
+
 = Lucide icons =
 * Source: https://github.com/lucide-icons/lucide
 * License: ISC – https://github.com/lucide-icons/lucide/blob/main/LICENSE
@@ -150,18 +153,18 @@ This plugin bundles the following third-party libraries. All are GPL-compatible.
 The plugin connects to the services below only in the situations described. Nothing is sent from your visitors' browsers to bPlugins, and the Audio Analytics feature stores its data in your own database only (no outside service).
 
 = SoundCloud =
-Used to play SoundCloud track URLs that you add to a player. When the visitor's browser loads such a track (on page load, as the player preloads the audio's details; with Preload set to None, when the visitor presses play), your server asks SoundCloud for the stream: it loads soundcloud.com and its public script files with a browser user agent to read the public client ID of SoundCloud's own web player (a built-in copy of that ID is used if it cannot be read), calls api-v2.soundcloud.com/resolve with the track URL and that client ID, and then fetches the stream URL. The client ID is kept for a day. The visitor's browser then plays the audio from SoundCloud's servers, which see the visitor's IP address and browser details. Nothing is sent if you do not use SoundCloud URLs.
+Used to play SoundCloud track URLs that you add to a player. When the visitor's browser loads such a track (on page load, as the player preloads the audio's details; with Preload set to None, when the visitor presses play), your server asks SoundCloud for the stream: it loads soundcloud.com and its public script files with a browser user agent to read the public client ID of SoundCloud's own web player (a built-in copy of that ID is used if it cannot be read), calls api-v2.soundcloud.com/resolve with the track URL and that client ID, and then fetches the stream URL. The client ID is kept for a day; if soundcloud.com or the track cannot be read, it is not asked again for an hour. The visitor's browser then plays the audio from SoundCloud's servers, which see the visitor's IP address and browser details. Nothing is sent if you do not use SoundCloud URLs.
 Terms of Use: https://soundcloud.com/terms-of-use – Privacy Policy: https://soundcloud.com/pages/privacy
 
 = Google Drive =
-Used to play audio files shared from Google Drive. When a visitor plays such a file, your server checks the file once with Google (docs.google.com / drive.google.com / googleapis.com / googleusercontent.com), sending the file address with its ID and asking for its first two bytes, and the visitor's browser is then sent to Google to play the file. Google receives the visitor's IP address and browser details. Nothing is sent if you do not use Google Drive URLs.
+Used to play audio files shared from Google Drive. When the visitor's browser loads such a file (on page load, as the player preloads its details; with Preload set to None, on play), your server checks the file once with Google (docs.google.com / drive.google.com / googleapis.com / googleusercontent.com), sending the file address with its ID and asking for its first two bytes, and the visitor's browser is then sent to Google to play the file. Google receives the visitor's IP address and browser details. Nothing is sent if you do not use Google Drive URLs.
 Terms of Service: https://policies.google.com/terms – Privacy Policy: https://policies.google.com/privacy
 
 = Radio stream information ("now playing") =
 To show the song that is playing, your server connects to the radio stream address you entered and reads the song title from it. This happens only for stream hosts you add to the "White List Stream URL" list in Settings. The request is started by any visitor who has a radio player open: the player asks your site for the song title every 20 seconds, and your site answers from a 15-second cache, so the radio host gets at most one request from your server about every 15 seconds per stream while someone is listening. The radio host sees your server's IP address, not the visitor's. The terms and privacy policy of that radio host apply.
 
 = Podcast RSS feeds =
-If you set a podcast RSS feed URL in the Audio Playlist block, your server downloads that feed (through WordPress) to list the episodes, and visitors' browsers play the episodes from the podcast host. The feed is downloaded when any visitor opens a page with that block and the 12-hour cache is empty, and when an editor previews the block in the editor; so the podcast host gets at most one request from your server about every 12 hours per feed. When a visitor plays an episode, their browser loads it from the podcast host, which sees the visitor's IP address and browser details. The feed address is chosen by you; the terms and privacy policy of that podcast host apply.
+If a podcast RSS feed URL is set in an Audio Playlist block (anyone who can edit posts, Contributors and up, can set one), your server downloads that feed through WordPress to list the episodes. Only http(s) addresses on public hosts are fetched. The feed is downloaded when a visitor opens a page with that block and the 12-hour cache is empty, and when the block is previewed in the editor; a feed that cannot be read is tried again after an hour at the earliest. So the podcast host gets at most one request from your server about every 12 hours per feed (every hour while it fails), plus editor previews. When a visitor plays an episode, their browser loads it from the podcast host, which sees the visitor's IP address and browser details. The terms and privacy policy of that podcast host apply.
 
 = Freemius =
 Freemius handles the optional usage-data opt-in and the checkout for the Pro version. Data is sent only if you opt in, or when you click a buy button on the Pricing or Feature Comparison tab: it opens checkout.freemius.com in a new browser tab, with the plan you picked. The plugin loads no Freemius script for this. See https://freemius.com/help/documentation/wordpress-sdk/opt-in-message/ for what the opt-in sends.
@@ -189,7 +192,7 @@ You can install the plugin directly from your WordPress dashboard. Go to Plugins
 No, but you can try our “[**HTML5 Video Player**](https://bplugins.com/products/html5-video-player/)” plugin.
 
 = What type of audio can I play? =
-You can play .mp3, .oog, and .wav audio files.
+You can play .mp3, .ogg, and .wav audio files.
 
 = Does the player work on mobile devices? =
 Yes, audio players are fully responsive and work on smartphones and tablets, including iOS and Android.
@@ -235,29 +238,35 @@ This section describes how to install the plugin and get it working.
 
 == Screenshots ==
 
-1. Add New Audio
-2. Player Configuration
-3. Preview
-4. Preview
-5. Preview
-6. Preview
-7. Add New Playlist
-8. Playlist Player Configuration
-9. Playlist Preview
-10. Settings
-11. Sticky Configuration
-12. Gutenberg Block
-13. Gutenberg Block Settings
+1. Add a saved player (older screen)
+2. Saved player settings. Card, Simple and Player 9-11 skins are Pro
+3. Player skins. Some skins shown are Pro
+4. Player skins. Some skins shown are Pro
+5. Player skins. Some skins shown are Pro
+6. Player skins. Some skins shown are Pro
+7. Saved playlist player (Pro)
+8. Saved playlist player settings (Pro)
+9. Playlist player preview (Pro)
+10. Settings (older screen)
+11. Sticky player settings. Save State, Download Button and Initial Volume are Pro
+12. Audio Player block in the editor
+13. Audio Player block settings. Save State, Disable Pause, Seek Time, Start Time, Download and the colours are Pro
+14. Radio Player block skins
 
 
 == Changelog ==
 
-= 2.11.1 - 22 December, 2026 =
-* **Security:** Settings and player screen values are sanitized as they are read, plugin markup is escaped where it is printed, and block colours cannot load outside files.
-* **Security:** A podcast feed must be a public http(s) address, and a feed that fails is not fetched again on every page view.
-* **Improvement:** Radio titles are read only with the WordPress HTTP API (Shoutcast v1 servers show no title). Freemius notices show only on the plugin's screens.
-* **Improvement:** Updated React Router to 7.18.8 and Immer to 11.2.16. The settings framework no longer ships Font Awesome or the deprecated Chosen library; its icons use Dashicons.
-* **Tweak:** The [audio_player] shortcode uses only the free player controls, and the Elementor widget has no Seek Time option (Pro features).
+= 2.11.2 - 22 December, 2026 =
+* **Security:** Settings and player screen values are sanitized as they are read, plugin markup is escaped where it is printed, and block colours and sizes accept only colour and size values, in the editor too.
+* **Security:** A podcast feed must be a public http(s) address. Failed podcast feeds and SoundCloud lookups are retried only after an hour, and editor previews do not store feeds.
+* **Fix:** The Freemius opt-in opens only on the first activation and does not return after Skip. Its notice shows only on the plugin's screens and the Plugins page.
+* **Fix:** The Radio Player block works in the Widgets editor, and Duplicate keeps backslashes in player content.
+* **Improvement:** Radio titles are read only with the WordPress HTTP API (Shoutcast v1 servers show no title). Updated React Router to 7.18.8 and Immer to 11.2.16. The settings framework no longer ships Font Awesome or the deprecated Chosen library.
+* **Improvement:** Plugin styles, animations and the radio player's Tailwind styles apply only to this plugin's blocks, and the player colour applies only to this plugin's players.
+* **Tweak:** Free and Pro lists name only what Pro adds, upgrade links use a neutral icon, and screenshot captions mark Pro screens.
+* **Removed:** Unused code, styles and files.
+
+= 2.11.1 - 14 December, 2026 =
 * **Security:** The settings framework saves options only for users who can manage them and searches only its own option types. Admin text, links and saved player fields are escaped or sanitized.
 * **Security:** Block styles cannot add other CSS, the radio title lookup checks a signed stream address, and the SoundCloud stream redirects only to SoundCloud hosts.
 * **Security:** Analytics stays off until it is turned on, counts only audio shown by a player on the site, and its listen route is closed while it is off.
@@ -363,7 +372,7 @@ This section describes how to install the plugin and get it working.
 * **Fix:** Added fallback mechanism to ensure standard playback controls (progress bar, current time, duration, mute, volume) always render properly when control settings are missing or incomplete.
 
 = 2.8.1 - 30 July, 2026 =
-* **Update:** Unlocked SoundCloud-style Static Waveform visualizer (WaveSurfer.js) in the Wave skin for Free users.
+* **Update:** The SoundCloud-style static waveform (WaveSurfer.js) in the Wave skin is now part of the free plugin.
 * **Update:** Removed 5-episode fetch limit on Podcast RSS feeds, allowing free users to fetch unlimited podcast episodes and set custom episode fetch limits.
 
 = 2.8.0 - 27 July, 2026 =
@@ -424,9 +433,9 @@ This section describes how to install the plugin and get it working.
 
 = 2.6.0 - 10 May, 2026 =
 * **New:** Users can now turn shuffle on or off from Gutenberg and dashboard settings.
-* **Update:** Massive structural update unlocking several previously PRO features to the Free version (Sticky player, standard skins, poster images, border radius, repeat, and more).
+* **Update:** Massive structural update moving several previously Pro features into the free version (Sticky player, standard skins, poster images, border radius, repeat, and more).
 * **Update:** Cleaned up the free dashboard to neatly present premium-only settings via intuitive notice cards.
-* **Update:** Fully redesigned the Playlist Premium unlock notice block.
+* **Update:** Fully redesigned the Playlist Pro notice block.
 * **Update:** Update brand new Dashboard.
 * **Fix:** Printing Garbage / Raw JSON on the Page.
 * **Fix:** Not Possible to Customise PRO Playlist Skin.

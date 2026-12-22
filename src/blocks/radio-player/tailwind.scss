@@ -685,7 +685,7 @@
         transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skew(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
     }
 
-    @keyframes ping {
+    @keyframes h5ap-tw-ping {
 
         75%,
         to {
@@ -695,17 +695,17 @@
     }
 
     .animate-ping {
-        animation: ping 1s cubic-bezier(0, 0, .2, 1) infinite
+        animation: h5ap-tw-ping 1s cubic-bezier(0, 0, .2, 1) infinite
     }
 
-    @keyframes pulse {
+    @keyframes h5ap-tw-pulse {
         50% {
             opacity: .5
         }
     }
 
     .animate-pulse {
-        animation: pulse 2s cubic-bezier(.4, 0, .6, 1) infinite
+        animation: h5ap-tw-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite
     }
 
     .cursor-pointer {

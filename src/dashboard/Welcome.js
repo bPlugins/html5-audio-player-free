@@ -2,7 +2,11 @@ import { __, sprintf } from '@wordpress/i18n';
 
 import '../../../bpl-tools/Admin/Welcome/style.scss';
 import '../../../bpl-tools/Admin/Welcome/ProAds/style.scss';
-import { Overview, GettingStarted, Changelog, Info } from '../../../bpl-tools/Admin/Welcome';
+// The parts of the shared Welcome page, imported one by one so the plan-switching (Pro) parts are not bundled.
+import GettingStarted from '../../../bpl-tools/Admin/Welcome/GettingStarted';
+import Changelog from '../../../bpl-tools/Admin/Welcome/Changelog';
+import Info from '../../../bpl-tools/Admin/Welcome/Info';
+import Overview from './Overview';
 import Button from '../../../bpl-tools/Components/Button/Button';
 import { checkIcon } from '../../../bpl-tools/Admin/utils/icons';
 
@@ -39,7 +43,7 @@ const ProAds = ({ name, media, proFeatures }) => {
 };
 
 const Welcome = (props) => {
-	const { isPremium, gettingStarted, pages, changelogsLimit, changelogsReadMoreLabel } = props;
+	const { gettingStarted, pages, changelogsLimit, changelogsReadMoreLabel } = props;
 	const hasTabs = gettingStarted?.tabs?.length > 0;
 
 	return <div className='bPlDashboardWelcome'>
@@ -52,10 +56,10 @@ const Welcome = (props) => {
 		<div className='contentRow'>
 			<Changelog {...props} limit={changelogsLimit} loadMoreLabel={changelogsReadMoreLabel} />
 
-			{!isPremium ? <ProAds {...props} /> : <Info {...props} />}
+			<ProAds {...props} />
 		</div>
 
-		{!isPremium && <Info {...props} />}
+		<Info {...props} />
 	</div>;
 };
 export default Welcome;

@@ -7,7 +7,7 @@ import { InlineMediaUpload } from './../../../../../bpl-tools/Components/MediaCo
 import Notice from './../../../../../bpl-tools/Components/Notice';
 import { TabPanel, Panel, PanelBody, PanelRow, ToggleControl, __experimentalUnitControl as UnitControl, SelectControl, RadioControl, RangeControl } from '@wordpress/components';
 import { AlignmentToolbar, BlockControls, InspectorControls } from '@wordpress/block-editor';
-import AdvertiseCard from '../../../../../bpl-tools/ProControls/AdvertiseCard';
+import AdvertiseCard from '../../components/AdvertiseCard';
 import NewBadge from '../../components/NewBadge/NewBadge.js';
 import TranscriptPanel from './TranscriptPanel';
 import TranscriptColors from '../../components/Transcript/TranscriptColors.js';
@@ -50,15 +50,15 @@ const Settings = ({ attributes, setAttributes }) => {
   const getStylePremiumNoticeText = () => {
     const features = [];
 
-    if (["Default", "Simple 1", "Simple 2", "Player11", "Player10", "Player9", "Card 2", "Card 1"].includes(skin.replace("-", " "))) {
+    if (skin === "Default") {
       features.push(__('Primary / Progress Color', 'html5-audio-player'));
     }
 
-    if (["Default", "Wave", "Card 1", "Card 2", "Simple 1", "Simple 2", "Player11", "Player10", "Player9", "Stamp", "Fusion"].includes(skin.replace("-", " "))) {
+    if (["Default", "Wave", "Stamp", "Fusion"].includes(skin)) {
       features.push(__('Background Color', 'html5-audio-player'));
     }
 
-    if (["Player11", "Player10", "Player9", "Card 2", "Card 1", "Wave", "Simple 1"].includes(skin.replace("-", " "))) {
+    if (skin === "Wave") {
       features.push(__('Text Color', 'html5-audio-player'));
     }
 
@@ -120,7 +120,7 @@ const Settings = ({ attributes, setAttributes }) => {
 
                         <InlineMediaUpload className='mt10' label={__("Upload Audio File", "html5-audio-player")} types={["audio"]} value={source} onChange={(source) => setAttributes({ source })} placeholder="Audio URL" />
 
-                        {["Fusion", "Wave", "Card-1", "Card-2", "Simple-2", "Player9", "Player10", "Player11"].includes(skin) && (
+                        {["Fusion", "Wave"].includes(skin) && (
                           <Fragment>
                             {!(skin === "Fusion" && hideThumbnail) && (
                               <InlineMediaUpload className='mt10' label={__("Poster/Thumbnail", "html5-audio-player")} value={poster} type={["image"]} onChange={(poster) => setAttributes({ poster })} />
@@ -152,13 +152,13 @@ const Settings = ({ attributes, setAttributes }) => {
                            />
                          )}
 
-                        {!['Default', "Simple-1", "Simple-2"].includes(skin) && (
+                        {skin !== 'Default' && (
                           <Fragment>
                             <PanelItem className='mt10' label={__("Title", "html5-audio-player")} value={title} placeholder={__("Audio Title", "html5-audio-player")} onChange={(title) => setAttributes({ title })} />
                           </Fragment>
                         )}
 
-                        {!['Default', 'Fusion', 'Stamp', "Simple-1", "Simple-2"].includes(skin) && (
+                        {!['Default', 'Fusion', 'Stamp'].includes(skin) && (
                           <Fragment>
                             <PanelItem className='mt10' label={__("Artist", "html5-audio-player")} value={artist} placeholder={__("Artist", "html5-audio-player")} onChange={(artist) => setAttributes({ artist })} />
                           </Fragment>
@@ -198,7 +198,7 @@ const Settings = ({ attributes, setAttributes }) => {
                           />
                         )}
 
-                        {["Default", "Fusion", "Stamp", "Wave", "Simple-1", "Simple-2"].includes(skin) &&
+                        {["Default", "Fusion", "Stamp", "Wave"].includes(skin) &&
                           <ToggleControl className="mt15" label={<LabelWithHelp label={__("Enable Sticky", "html5-audio-player")} help={__("Keep player visible while scrolling. (Hides Lazy Load since sticky players must load immediately).", "html5-audio-player")} />} id="isSticky" checked={isSticky} onChange={() => setAttributes({ isSticky: !isSticky })} />
                         }
                         <Notice status='premium' isIcon={true} className="mt15">{getSettingsPremiumNoticeText()}</Notice>
@@ -221,7 +221,7 @@ const Settings = ({ attributes, setAttributes }) => {
                             <Notice status='premium' isIcon={true}>
                               {__('Controls like ', 'html5-audio-player')}
                               {controlSettings.filter(item => !["Play", "Progress", "Mute", "Volume", "Duration", "Current Time", "Settings"].includes(item)).join(', ')}
-                              {__(' are available in the Pro version.', 'html5-audio-player')}
+                              {__(' in the block settings are available in the Pro version. The [h5ap_audio_player controls="..."] shortcode already accepts them.', 'html5-audio-player')}
                             </Notice>
                           </Fragment>
                         )
@@ -246,7 +246,7 @@ const Settings = ({ attributes, setAttributes }) => {
                             isResetValueOnUnitChange={true}
                           />
                         </PanelRow>
-                        {["Default", "Fusion", "Stamp", "Wave", "Card 2", "Simple 1"].includes(skin.replace("-", " ")) && (
+                        {["Default", "Fusion", "Stamp", "Wave"].includes(skin) && (
                           <PanelRow>
                             <UnitControl
                               label={__("Radius", "html5-audio-player")}
@@ -263,7 +263,7 @@ const Settings = ({ attributes, setAttributes }) => {
                           </PanelRow>
                         )}
 
-                        {["Default", "Player11", "Player10", "Player9", "Simple 2", "Simple 1", "Card 2", "Card 1", "Wave", "Stamp", "Fusion"].includes(skin.replace("-", " ")) && (
+                        {["Default", "Wave", "Stamp", "Fusion"].includes(skin) && (
                           <Fragment>
                             <ColorControl label={__("Control Color", "html5-audio-player")} value={controlColor} defaultColor={"#4a5464"} onChange={(controlColor) => setAttributes({ controlColor })} />
                           </Fragment>

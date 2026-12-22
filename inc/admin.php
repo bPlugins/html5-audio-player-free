@@ -20,7 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 			if (strpos($hook, 'html5-audio-player') !== false && strpos($hook, 'html5-audio-player-analytics') === false) {
 				wp_enqueue_style('h5ap-admin-style', H5AP_PLUGIN_DIR . 'build/dashboard.css', [], H5AP_VERSION);
 
-				wp_enqueue_script('h5ap-admin-script', H5AP_PLUGIN_DIR . 'build/dashboard.js', ['react', 'react-dom',  'wp-components', 'wp-i18n', 'wp-api', 'wp-util', 'lodash', 'wp-media-utils', 'wp-data', 'wp-core-data', 'wp-api-request'], H5AP_VERSION, true);
+				// The scripts the bundle uses come from its asset file; the Welcome page also reads the current user from
+				// the core data store.
+				$h5ap_asset_file = plugin_dir_path(__DIR__) . 'build/dashboard.asset.php';
+				$h5ap_asset = file_exists($h5ap_asset_file) ? include $h5ap_asset_file : [];
+				$h5ap_deps = array_unique(array_merge(isset($h5ap_asset['dependencies']) ? $h5ap_asset['dependencies'] : [], ['wp-core-data']));
+				wp_enqueue_script('h5ap-admin-script', H5AP_PLUGIN_DIR . 'build/dashboard.js', $h5ap_deps, isset($h5ap_asset['version']) ? $h5ap_asset['version'] : H5AP_VERSION, true);
 				
 				wp_set_script_translations('h5ap-admin-script', 'html5-audio-player', plugin_dir_path(__DIR__) . 'languages');
 

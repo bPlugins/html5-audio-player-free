@@ -1,71 +1,61 @@
-jQuery(document).ready(function ($) {
-  var sliderList = jQuery("#h5ap_tinymce_select");
+/**
+ * Classic editor: the "HTML5 Audio Player" button opens a dialog with the saved players
+ * and inserts the chosen player's shortcode.
+ */
+(function ($) {
+	'use strict';
 
-  // END LOAD MEDIA
+	var config = window.h5apTinymce || {};
+	var text = config.i18n || {};
 
-  jQuery("body").delegate("#h5ap_tinymce_button", "click", function () {
-    var mg_H = 300;
-    var mg_W = 550;
-    sliderList.find("option").remove();
-    jQuery("<option/>").val(0).text("Loading...").appendTo(sliderList);
+	function fillList(players) {
+		var $select = $('#h5ap_tinymce_select').empty();
+		$select.append($('<option/>').val('').text(text.choose));
+		$.each(players || [], function (index, player) {
+			$select.append($('<option/>').val(player.id).text(player.title));
+		});
+	}
 
-    setTimeout(function () {
-      tb_show("Insert Html5 Audio Player", "#TB_inline?height=" + mg_H + "&width=" + mg_W + "&inlineId=h5ap_tinymce_modal");
-      jQuery("#TB_window").css("height", mg_H);
-      jQuery("#TB_window").css("width", mg_W);
-      jQuery("#TB_window").css("top", (jQuery(window).height() - mg_H) / 6 + "px");
-      jQuery("#TB_window").css("left", (jQuery(window).width() - mg_W) / 4 + "px");
-      jQuery("#TB_window").css("margin-top", (jQuery(window).height() - mg_H) / 6 + "px");
-      jQuery("#TB_window").css("margin-left", (jQuery(window).width() - mg_W) / 4 + "px");
-      jQuery("#TB_window").css("height", "auto");
-      jQuery("#TB_ajaxContent").css("height", "auto");
-      jQuery("select#h5ap_tinymce_select").val("select");
+	function loadPlayers() {
+		$('#h5ap_tinymce_select').empty().append($('<option/>').val('').text(text.loading));
+		$.post(window.ajaxurl, { action: 'h5ap_tinymce_player_list', nonce: config.nonce }, null, 'json')
+			.done(fillList)
+			.fail(function () {
+				fillList([]);
+			});
+	}
 
-      //load ajax to grab slider list ( we need this methode to avoid conflict in media editor with another plugin )
-      grabslider();
-    }, 300);
-  });
+	function insert(shortcode) {
+		if (typeof window.send_to_editor === 'function') {
+			// Core helper: inserts into the active editor (visual or text) and closes ThickBox.
+			window.send_to_editor(shortcode);
+			return;
+		}
+		var editor = window.tinymce && window.tinymce.get(window.wpActiveEditor || 'content');
+		if (editor && !editor.isHidden()) {
+			editor.execCommand('mceInsertContent', false, shortcode);
+		} else {
+			var $area = $('#' + (window.wpActiveEditor || 'content'));
+			$area.val($area.val() + shortcode);
+		}
+		if (typeof window.tb_remove === 'function') {
+			window.tb_remove();
+		}
+	}
 
-  // add the shortcode to the post editor
-  jQuery("#h5ap_tinymce_insert").on("click", function () {
-    if (jQuery("#h5ap_tinymce_select").val() != "select") {
-      var sccode;
-      sccode = "[h5ap_player id=" + jQuery("#h5ap_tinymce_select option:selected").val() + "]";
+	$(document).on('click', '#h5ap_tinymce_button', function (event) {
+		event.preventDefault();
+		window.wpActiveEditor = $(this).data('editor') || 'content';
+		window.tb_show(text.title, '#TB_inline?width=480&height=180&inlineId=h5ap_tinymce_modal');
+		loadPlayers();
+	});
 
-      if (jQuery("#wp-content-editor-container > textarea").is(":visible")) {
-        var val = jQuery("#wp-content-editor-container > textarea").val() + sccode;
-        jQuery("#wp-content-editor-container > textarea").val(val);
-      } else {
-        tinyMCE.activeEditor.execCommand("mceInsertContent", 0, sccode);
-      }
-
-      tb_remove();
-    } else {
-      alert("Please select slider first!");
-      //tb_remove();
-    }
-  });
-
-  function grabslider() {
-    jQuery.ajax({
-      url: ajaxurl,
-      data: {
-        action: "h5ap_tinymce_player_list",
-        grabslider: "yes",
-        nonce: h5apTinymce.nonce,
-      },
-      dataType: "JSON",
-      type: "POST",
-      success: function (response) {
-        sliderList.find("option").remove();
-        jQuery("<option/>").val("select").text("- Select Player -").appendTo(sliderList);
-        jQuery.each(response, function (i, option) {
-          jQuery("<option/>").val(option.val).text(option.title).appendTo(sliderList);
-        });
-      },
-      error: function (errorThrown) {
-        jQuery("<option/>").val("select").text("- Select Player -").appendTo(sliderList);
-      },
-    }); // End Grab
-  }
-});
+	$(document).on('click', '#h5ap_tinymce_insert', function () {
+		var id = parseInt($('#h5ap_tinymce_select').val(), 10);
+		if (!id) {
+			window.alert(text.none);
+			return;
+		}
+		insert('[h5ap_player id=' + id + ']');
+	});
+})(jQuery);

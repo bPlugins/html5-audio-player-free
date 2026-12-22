@@ -1,31 +1,24 @@
-/*
- * Easy Image Slider Pro
- * Wordpress Admin TinyMCE v.1.0.0
- * Copyright (c) 2012 GhozyLab, Inc. - http://ghozylab.com/
-*/
-
-.h5ap_tinymce_input {
-	padding: 7px;
-	border-bottom:1px solid #ddd;
-	border-top:1px solid #fff;
-	overflow:hidden;
-	width: 505px;
+/* Classic editor: "HTML5 Audio Player" button and its dialog. */
+.h5ap-insert-button img {
+	vertical-align: middle;
+	margin: -2px 4px 0 0;
 }
 
-.h5ap_tinymce_actions {
-	position:relative;
-	bottom:0px;
-	padding:13px 0 2px 8px;
-	border-top:1px solid #fff;
-	overflow:hidden;
-	width:495px;
+.h5ap-insert-dialog {
+	padding: 16px 4px 0;
 }
 
-.h5ap_tinymce_select_field {
-	width:330px !important;
-	}
-	
-	.label_option {
-		display: block; float: left; width: 165px; height: 30px; line-height: 25px;
-		}
-	
+.h5ap-insert-dialog label {
+	display: block;
+	margin-bottom: 6px;
+	font-weight: 600;
+}
+
+.h5ap-insert-dialog select {
+	width: 100%;
+	max-width: 100%;
+}
+
+.h5ap-insert-dialog .h5ap-insert-actions {
+	margin: 16px 0 0;
+}

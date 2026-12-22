@@ -49,6 +49,26 @@ class Settings
 
     $this->performance_settings();
     $this->white_listed_stream_url();
+    $this->soundcloud_settings();
+  }
+
+  public function soundcloud_settings()
+  {
+    \CSF::createSection($this->prefix, array(
+      'title' => \esc_html__('SoundCloud', 'html5-audio-player'),
+      'fields' => array(
+        array(
+          'id'       => 'soundcloud_client_id',
+          'type'     => 'text',
+          'title'    => \esc_html__('SoundCloud Client ID', 'html5-audio-player'),
+          'default'  => '',
+          'sanitize' => function ($value) {
+            return preg_replace('/[^A-Za-z0-9]/', '', (string) $value);
+          },
+          'desc'     => \esc_html__('Optional. The client ID of your own app registered at soundcloud.com/you/apps. With it, SoundCloud tracks play in this plugin\'s player. Without it, a SoundCloud track in the Audio Player block, a saved player or the Elementor widget plays in SoundCloud\'s own embed player.', 'html5-audio-player'),
+        ),
+      )
+    ));
   }
 
   public function performance_settings()

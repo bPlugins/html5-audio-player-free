@@ -9,6 +9,15 @@ wp_enqueue_style('h5ap-public');
 use H5APPlayer\Helper\LocalizeScript;
 
 $attributes = h5ap_clean_style_attributes($attributes);
+
+// Without the site owner's own SoundCloud client ID (Settings > SoundCloud), a SoundCloud track plays in
+// SoundCloud's official embed player.
+if (isset($attributes['source']) && h5ap_is_soundcloud_page_url($attributes['source']) && '' === h5ap_get_soundcloud_client_id()) {
+    $h5ap_sc_width = (isset($attributes['width']) && is_string($attributes['width'])) ? $attributes['width'] : '100%';
+    echo wp_kses(h5ap_soundcloud_embed_html($attributes['source'], $h5ap_sc_width), h5ap_soundcloud_embed_allowed_html());
+    return;
+}
+
 if (isset($attributes['source'])) {
     $attributes['source'] = h5ap_resolve_gdrive_url(h5ap_resolve_soundcloud_url($attributes['source']));
 }

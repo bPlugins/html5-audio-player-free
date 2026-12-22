@@ -267,6 +267,12 @@ class Simple extends Widget_Base
 		$arm .= $settings['baudio_autoplay'] === 'true' ? ' autoplay' : '';
 		$arm .= $settings['baudio_muted'] == 'true' ? ' muted' : '';
 
+		// Without the site owner's own SoundCloud client ID, a SoundCloud track plays in SoundCloud's embed player.
+		if (h5ap_is_soundcloud_page_url($settings['baudio_url'] ?? '') && '' === h5ap_get_soundcloud_client_id()) {
+			echo wp_kses(h5ap_soundcloud_embed_html($settings['baudio_url']), h5ap_soundcloud_embed_allowed_html());
+			return;
+		}
+
 		$s = $settings;
 		if (class_exists('\\H5APPlayer\\Analytics\\Analytics') && !empty($settings['baudio_url']) && is_string($settings['baudio_url'])) {
 			\H5APPlayer\Analytics\Analytics::remember_sources($settings['baudio_url']);

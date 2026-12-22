@@ -400,7 +400,7 @@ if ( ! class_exists( 'CSF_Setup' ) ) {
         'color_group',
         'content',
         'date',
-        'datetime',
+        // bPlugins change: 'datetime' (flatpickr) removed; no field in this plugin uses it.
         'dimensions',
         'fieldset',
         'gallery',

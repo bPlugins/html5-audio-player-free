@@ -376,25 +376,16 @@ class Ajax
         if (!empty($prog_url) && !self::isSoundCloudHost($prog_url)) {
             $prog_url = '';
         }
+        // The site owner's own SoundCloud app ID (Settings > SoundCloud). Without it, SoundCloud is not contacted.
         $client_id = h5ap_get_soundcloud_client_id();
+        if ('' === $client_id) {
+            status_header(404);
+            exit('No SoundCloud client ID is set.');
+        }
 
         if (empty($prog_url)) {
             $resolve_url = 'https://api-v2.soundcloud.com/resolve?url=' . rawurlencode($url) . '&client_id=' . $client_id;
-            $response = wp_safe_remote_get($resolve_url, [
-                'timeout'    => 15,
-                'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36',
-            ]);
-
-            $response_code = wp_remote_retrieve_response_code($response);
-            if ($response_code === 401 || $response_code === 403) {
-                delete_transient('h5ap_soundcloud_client_id');
-                $client_id = h5ap_get_soundcloud_client_id();
-                $resolve_url = 'https://api-v2.soundcloud.com/resolve?url=' . rawurlencode($url) . '&client_id=' . $client_id;
-                $response = wp_safe_remote_get($resolve_url, [
-                    'timeout'    => 15,
-                    'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36',
-                ]);
-            }
+            $response = wp_safe_remote_get($resolve_url, array('timeout' => 15));
 
             if (!is_wp_error($response)) {
                 $body = wp_remote_retrieve_body($response);
@@ -425,23 +416,7 @@ class Ajax
 
         // Now fetch the actual CDN URL
         $stream_url = $prog_url . '?client_id=' . $client_id;
-        $response = wp_safe_remote_get($stream_url, [
-            'timeout'    => 15,
-            'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36',
-        ]);
-
-        $response_code = wp_remote_retrieve_response_code($response);
-        if ($response_code === 401 || $response_code === 403) {
-            // client_id might be expired/invalid. Delete cache and fetch new client_id.
-            delete_transient('h5ap_soundcloud_client_id');
-            $client_id = h5ap_get_soundcloud_client_id();
-            
-            $stream_url = $prog_url . '?client_id=' . $client_id;
-            $response = wp_safe_remote_get($stream_url, [
-                'timeout'    => 15,
-                'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36',
-            ]);
-        }
+        $response = wp_safe_remote_get($stream_url, array('timeout' => 15));
 
         if (!is_wp_error($response)) {
             $body = wp_remote_retrieve_body($response);

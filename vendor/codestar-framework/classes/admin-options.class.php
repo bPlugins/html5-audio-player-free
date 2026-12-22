@@ -203,12 +203,17 @@ if ( ! class_exists( 'CSF_Options' ) ) {
     // set options
     public function set_options( $ajax = false ) {
 
-      // bPlugins change: the request is unslashed and sanitized as it is read. Each field's own sanitize callback
-      // still runs below. The settings page has only plain-text fields (switches, numbers, hostnames).
+      // bPlugins change: only the form's own keys are read, each unslashed and sanitized as it is read. Each field's
+      // own sanitize callback still runs below. The settings page has only plain-text fields (switches, numbers, hostnames).
       if ( $ajax && ! empty( $_POST['data'] ) ) {
         $response = json_decode( sanitize_text_field( wp_unslash( $_POST['data'] ) ), true );
       } else {
-        $response = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+        $response = array();
+        foreach ( array( 'csf_options_nonce'. $this->unique, $this->unique, 'csf_transient', 'csf_import_data' ) as $request_key ) {
+          if ( isset( $_POST[ $request_key ] ) ) {
+            $response[ $request_key ] = map_deep( wp_unslash( $_POST[ $request_key ] ), 'sanitize_text_field' );
+          }
+        }
       }
       $response  = is_array( $response ) ? $response : array();
 

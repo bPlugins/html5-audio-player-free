@@ -73,88 +73,75 @@ if ( ! defined( 'ABSPATH' ) ) {
         };
     }
 
+    /**
+     * The SoundCloud client ID of the site owner's own registered SoundCloud app (Settings > SoundCloud).
+     * Empty by default: then SoundCloud tracks play in SoundCloud's own embed player.
+     *
+     * @return string
+     */
     function h5ap_get_soundcloud_client_id()
     {
-        $cached_client_id = get_transient('h5ap_soundcloud_client_id');
-        if ($cached_client_id) {
-            return $cached_client_id;
+        $settings = get_option('h5ap_settings', array());
+        $client_id = is_array($settings) && isset($settings['soundcloud_client_id']) ? (string) $settings['soundcloud_client_id'] : '';
+        return preg_replace('/[^A-Za-z0-9]/', '', $client_id);
+    }
+
+    /**
+     * True for a SoundCloud track page address (not the API, and not the plugin's own stream proxy).
+     *
+     * @param mixed $url Audio address.
+     * @return bool
+     */
+    function h5ap_is_soundcloud_page_url($url)
+    {
+        if (empty($url) || !is_string($url)) {
+            return false;
         }
+        $host = strtolower((string) wp_parse_url(trim($url), PHP_URL_HOST));
+        return ($host === 'soundcloud.com' || substr($host, -strlen('.soundcloud.com')) === '.soundcloud.com')
+            && $host !== 'api.soundcloud.com' && $host !== 'api-v2.soundcloud.com';
+    }
 
-        $fallback_client_id = 'tUy37JutyVy6r6JSMLnScSmBwA5DoTXE';
-        $homepage_url = 'https://soundcloud.com';
-        $response = wp_safe_remote_get($homepage_url, [
-            'timeout'    => 10,
-            'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36',
-        ]);
+    /**
+     * The tags and attributes of the SoundCloud embed player, for wp_kses().
+     *
+     * @return array
+     */
+    function h5ap_soundcloud_embed_allowed_html()
+    {
+        return array(
+            'div'    => array('class' => true, 'style' => true),
+            'iframe' => array('title' => true, 'width' => true, 'height' => true, 'style' => true, 'allow' => true, 'loading' => true, 'src' => true),
+        );
+    }
 
-        // When soundcloud.com cannot be read, the built-in ID is used and soundcloud.com is not asked again for an hour.
-        if (is_wp_error($response)) {
-            set_transient('h5ap_soundcloud_client_id', $fallback_client_id, HOUR_IN_SECONDS);
-            return $fallback_client_id;
+    /**
+     * SoundCloud's official embed player for a track, used when no SoundCloud client ID is set.
+     *
+     * @param string $url   SoundCloud track address.
+     * @param string $width CSS width of the player.
+     * @return string Escaped HTML.
+     */
+    function h5ap_soundcloud_embed_html($url, $width = '100%')
+    {
+        $src = add_query_arg(
+            array(
+                'url'           => rawurlencode(esc_url_raw(trim($url))),
+                'auto_play'     => 'false',
+                'show_comments' => 'false',
+                'visual'        => 'false',
+            ),
+            'https://w.soundcloud.com/player/'
+        );
+        if (!preg_match('/^\d+(\.\d+)?(px|%)$/', (string) $width)) {
+            $width = '100%';
         }
-
-        $html = wp_remote_retrieve_body($response);
-        if (empty($html)) {
-            set_transient('h5ap_soundcloud_client_id', $fallback_client_id, HOUR_IN_SECONDS);
-            return $fallback_client_id;
-        }
-
-        // Find script tags
-        preg_match_all('/<script[^>]+src="([^"]+)"/i', $html, $matches);
-        $scripts = isset($matches[1]) ? $matches[1] : [];
-
-        // Sort to prioritize scripts with 'assets/'
-        usort($scripts, function($a, $b) {
-            $a_asset = strpos($a, 'assets/') !== false;
-            $b_asset = strpos($b, 'assets/') !== false;
-            if ($a_asset && !$b_asset) return -1;
-            if (!$a_asset && $b_asset) return 1;
-            return 0;
-        });
-
-        foreach ($scripts as $script_url) {
-            if (strpos($script_url, '//') === 0) {
-                $script_url = 'https:' . $script_url;
-            }
-            // Only scripts served from SoundCloud's own hosts (compared on the parsed host name).
-            $script_host = strtolower((string) wp_parse_url($script_url, PHP_URL_HOST));
-            $is_sc_host = false;
-            foreach (array('sndcdn.com', 'soundcloud.com') as $sc_domain) {
-                if ($script_host === $sc_domain || substr($script_host, -(strlen($sc_domain) + 1)) === '.' . $sc_domain) {
-                    $is_sc_host = true;
-                }
-            }
-            if (!$is_sc_host || stripos($script_url, 'https://') !== 0) {
-                continue;
-            }
-
-            $script_res = wp_safe_remote_get($script_url, [
-                'timeout'    => 10,
-                'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36',
-            ]);
-
-            if (is_wp_error($script_res)) {
-                continue;
-            }
-
-            $content = wp_remote_retrieve_body($script_res);
-            if (!empty($content)) {
-                if (preg_match('/client_id\s*:\s*["\']([a-zA-Z0-9]{32})["\']/i', $content, $m)) {
-                    $client_id = $m[1];
-                    set_transient('h5ap_soundcloud_client_id', $client_id, DAY_IN_SECONDS);
-                    return $client_id;
-                }
-                if (preg_match('/client_id\s*=\s*["\']([a-zA-Z0-9]{32})["\']/i', $content, $m)) {
-                    $client_id = $m[1];
-                    set_transient('h5ap_soundcloud_client_id', $client_id, DAY_IN_SECONDS);
-                    return $client_id;
-                }
-            }
-        }
-
-        // No ID found: the built-in ID is used, and kept for an hour only.
-        set_transient('h5ap_soundcloud_client_id', $fallback_client_id, HOUR_IN_SECONDS);
-        return $fallback_client_id;
+        return sprintf(
+            '<div class="h5ap-soundcloud-embed" style="width:%1$s;"><iframe title="%2$s" width="100%%" height="166" style="border:0;" allow="autoplay" loading="lazy" src="%3$s"></iframe></div>',
+            esc_attr($width),
+            esc_attr__('SoundCloud player', 'html5-audio-player'),
+            esc_url($src)
+        );
     }
 
     /**
@@ -233,7 +220,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
         $url = trim($url);
 
-        if (stripos($url, 'soundcloud.com') !== false && stripos($url, 'api.soundcloud.com') === false && stripos($url, 'h5ap_soundcloud_stream') === false) {
+        if ('' !== h5ap_get_soundcloud_client_id() && stripos($url, 'soundcloud.com') !== false && stripos($url, 'api.soundcloud.com') === false && stripos($url, 'h5ap_soundcloud_stream') === false) {
             return admin_url('admin-ajax.php?action=h5ap_soundcloud_stream&sc_url=' . rawurlencode($url) . '&sig=' . h5ap_proxy_sig($url));
         }
 

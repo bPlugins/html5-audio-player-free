@@ -32,7 +32,7 @@ https://www.youtube.com/watch?v=jR1IS1OLmIA
 * **Subscribe Links**: Add customizable subscribe buttons to podcast playlists linking directly to Spotify, Apple Podcasts, Amazon Music, YouTube Podcasts, and custom RSS feeds.
 * **Podcast RSS Feed Import**: Easily import podcast channels from any RSS feed URL (fetch and play unlimited episodes with custom fetch limits).
 * **Modern Player Skins**: Select from Default, Fusion, Stamp, and Wave skins (Wave skin includes real-time jumping bars visualizer and SoundCloud-style static waveform).
-* **Google Drive & SoundCloud Support**: Play shared files directly from Google Drive or stream tracks via SoundCloud URLs. Only Google Drive links made by the plugin are played.
+* **Google Drive & SoundCloud Support**: Play shared files from Google Drive, and SoundCloud tracks (in SoundCloud's embed player, or in this player with your own SoundCloud Client ID).
 * **Formats**: MP3, OGG and FLAC files from the WordPress Media Library.
 * **Gutenberg & Widget Ready**: Embed players instantly using the custom Gutenberg block or versatile shortcodes on posts, pages, and sidebar widgets.
 * **Autoplay & Browser Compliance**: Smart fallback rules to start streams muted if modern browsers block autoplay audio playback.
@@ -108,10 +108,10 @@ This plugin bundles the following third-party libraries. All are GPL-compatible.
 * Purpose: The audio player. Its icons and the blank media file are loaded from the plugin, not from cdn.plyr.io.
 
 = Codestar Framework 2.3.1 =
-* License: GPLv2 or later – https://www.gnu.org/licenses/gpl-2.0.html
+* License: GPLv2 – `vendor/codestar-framework/LICENSE.txt` (Codestar allows the Premium edition in free WordPress.org plugins)
 * Source: https://codestarframework.com (the Premium edition, bought and licensed by bPlugins; the free edition on https://github.com/Codestar/codestar-framework does not include the Metabox class that the player meta box needs)
 * Purpose: Settings page and the player meta box. Only the Admin Options and Metabox parts are included; the other Premium parts (customizer, menus, profile, taxonomy, widget, comment, shortcode generator) were removed because this plugin does not use them.
-* Changes made by bPlugins: capability and option-name checks on its AJAX actions, form values sanitized as they are read, no fonts or scripts loaded from CDNs or Google, and the plugin's own text domain (html5-audio-player). Font Awesome, the icon picker, the typography field and the deprecated Chosen library were removed; the few icons it shows use WordPress's Dashicons. The modified copy is in the GitHub repository (`vendor/codestar-framework`).
+* Changes made by bPlugins: capability and option-name checks on its AJAX actions, form values sanitized as they are read, no fonts or scripts loaded from CDNs or Google, and the plugin's own text domain (html5-audio-player). Font Awesome, the icon picker, the typography field, the flatpickr date picker and the deprecated Chosen library were removed; the few icons it shows use WordPress's Dashicons. The modified copy is in the GitHub repository (`vendor/codestar-framework`).
 
 = Freemius SDK 2.13.5 =
 * Source: https://github.com/Freemius/wordpress-sdk
@@ -153,7 +153,7 @@ This plugin bundles the following third-party libraries. All are GPL-compatible.
 The plugin connects to the services below only in the situations described. Nothing is sent from your visitors' browsers to bPlugins, and the Audio Analytics feature stores its data in your own database only (no outside service).
 
 = SoundCloud =
-Used to play SoundCloud track URLs that you add to a player. When the visitor's browser loads such a track (on page load, as the player preloads the audio's details; with Preload set to None, when the visitor presses play), your server asks SoundCloud for the stream: it loads soundcloud.com and its public script files with a browser user agent to read the public client ID of SoundCloud's own web player (a built-in copy of that ID is used if it cannot be read), calls api-v2.soundcloud.com/resolve with the track URL and that client ID, and then fetches the stream URL. The client ID is kept for a day; if soundcloud.com or the track cannot be read, it is not asked again for an hour. The visitor's browser then plays the audio from SoundCloud's servers, which see the visitor's IP address and browser details. Nothing is sent if you do not use SoundCloud URLs.
+Used to play SoundCloud track URLs that you add to a player. Without a SoundCloud Client ID in Settings > SoundCloud (empty by default), the track is shown in SoundCloud's official embed player (an iframe from w.soundcloud.com), which loads when the visitor's browser loads the page; SoundCloud receives the visitor's IP address and browser details. If you enter the client ID of your own app registered with SoundCloud, your server asks api-v2.soundcloud.com for the track's stream with that ID when the visitor's browser loads the track (on page load as the player preloads it, or on play with Preload set to None), and the visitor's browser then plays the audio from SoundCloud's servers. A track that cannot be read is not asked for again for an hour. Nothing is sent if you do not use SoundCloud URLs.
 Terms of Use: https://soundcloud.com/terms-of-use – Privacy Policy: https://soundcloud.com/pages/privacy
 
 = Google Drive =
@@ -259,10 +259,11 @@ This section describes how to install the plugin and get it working.
 = 2.11.2 - 22 December, 2026 =
 * **Security:** Settings and player screen values are sanitized as they are read, plugin markup is escaped where it is printed, and block colours and sizes accept only colour and size values, in the editor too.
 * **Security:** A podcast feed must be a public http(s) address. Failed podcast feeds and SoundCloud lookups are retried only after an hour, and editor previews do not store feeds.
+* **Change:** SoundCloud tracks use your own SoundCloud Client ID (Settings > SoundCloud). Without it, they play in SoundCloud's official embed player. The plugin no longer reads an ID from soundcloud.com.
 * **Fix:** The Freemius opt-in opens only on the first activation and does not return after Skip. Its notice shows only on the plugin's screens and the Plugins page.
 * **Fix:** The Radio Player block works in the Widgets editor, and Duplicate keeps backslashes in player content.
 * **Improvement:** The classic editor's "HTML5 Audio Player" button is rewritten with the plugin's own code, and its texts can be translated.
-* **Improvement:** Radio titles are read only with the WordPress HTTP API (Shoutcast v1 servers show no title). Updated React Router to 7.18.8 and Immer to 11.2.16. The settings framework no longer ships Font Awesome or the deprecated Chosen library.
+* **Improvement:** Radio titles are read only with the WordPress HTTP API (Shoutcast v1 servers show no title). Updated React Router to 7.18.8 and Immer to 11.2.16. The settings framework no longer ships Font Awesome, flatpickr or the deprecated Chosen library, reads only its own form fields, and includes its GPL licence.
 * **Improvement:** Plugin styles, animations and the radio player's Tailwind styles apply only to this plugin's blocks, and the player colour applies only to this plugin's players.
 * **Tweak:** Free and Pro lists name only what Pro adds, upgrade links use a neutral icon, and screenshot captions mark Pro screens.
 * **Tweak:** The plugin name is "HTML5 Audio Player - The Ultimate No-Code Podcast, MP3 & Audio Player" again, and the Help & Demos link is highlighted again.

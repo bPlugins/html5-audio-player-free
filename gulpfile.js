@@ -20,6 +20,7 @@ function bundle() {
       "!gulpfile.js",
       "!package-lock.json",
       "!.gitignore",
+      "!**/.DS_Store",
       "!**/*.map",
       "!.eslintrc.js",
       "!pnpm-lock.yaml",

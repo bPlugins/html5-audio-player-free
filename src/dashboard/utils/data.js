@@ -328,10 +328,11 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
             list: [
                 '<strong>Security:</strong> Settings and player screen values are sanitized as they are read, plugin markup is escaped where it is printed, and block colours and sizes accept only colour and size values, in the editor too.',
                 '<strong>Security:</strong> A podcast feed must be a public http(s) address. Failed podcast feeds and SoundCloud lookups are retried only after an hour, and editor previews do not store feeds.',
+                '<strong>Change:</strong> SoundCloud tracks use your own SoundCloud Client ID (Settings &gt; SoundCloud). Without it, they play in SoundCloud\'s official embed player. The plugin no longer reads an ID from soundcloud.com.',
                 '<strong>Fix:</strong> The Freemius opt-in opens only on the first activation and does not return after Skip. Its notice shows only on the plugin\'s screens and the Plugins page.',
                 '<strong>Fix:</strong> The Radio Player block works in the Widgets editor, and Duplicate keeps backslashes in player content.',
                 '<strong>Improvement:</strong> The classic editor\'s "HTML5 Audio Player" button is rewritten with the plugin\'s own code, and its texts can be translated.',
-                '<strong>Improvement:</strong> Radio titles are read only with the WordPress HTTP API (Shoutcast v1 servers show no title). Updated React Router to 7.18.8 and Immer to 11.2.16. The settings framework no longer ships Font Awesome or the deprecated Chosen library.',
+                '<strong>Improvement:</strong> Radio titles are read only with the WordPress HTTP API (Shoutcast v1 servers show no title). Updated React Router to 7.18.8 and Immer to 11.2.16. The settings framework no longer ships Font Awesome, flatpickr or the deprecated Chosen library, reads only its own form fields, and includes its GPL licence.',
                 '<strong>Improvement:</strong> Plugin styles, animations and the radio player\'s Tailwind styles apply only to this plugin\'s blocks, and the player colour applies only to this plugin\'s players.',
                 '<strong>Tweak:</strong> Free and Pro lists name only what Pro adds, upgrade links use a neutral icon, and screenshot captions mark Pro screens.',
                 '<strong>Tweak:</strong> The plugin name is "HTML5 Audio Player - The Ultimate No-Code Podcast, MP3 &amp; Audio Player" again, and the Help &amp; Demos link is highlighted again.',

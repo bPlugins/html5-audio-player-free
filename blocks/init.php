@@ -31,19 +31,17 @@ function h5ap_pro_render_h5ap_block_free_existing($attributes){
         $contentAlign = 'left';
     }
 
-    ob_start();
-    echo '<div class="h5ap_block_free_existing" style="text-align:' . esc_attr($contentAlign) . ';">';
+    // The block's HTML is returned to WordPress, not printed. The player markup comes from the [h5ap_player]
+    // shortcode function, which escapes it where it is built.
+    $html = '<div class="h5ap_block_free_existing" style="text-align:' . esc_attr($contentAlign) . ';">';
 
-    if ('empty' == $selectedPlayer && current_user_can('edit_posts')) {
-        echo esc_html__('No Audio Player is Selected', 'html5-audio-player');
-    } elseif (!$selectedPlayer && current_user_can('edit_posts')) {
-        echo esc_html__('No Audio Player is Selected', 'html5-audio-player');
-    } elseif ('empty' == $selectedPlayer || !$selectedPlayer) {
-        echo '';
+    if ('empty' == $selectedPlayer || !$selectedPlayer) {
+        if (current_user_can('edit_posts')) {
+            $html .= esc_html__('No Audio Player is Selected', 'html5-audio-player');
+        }
     } else {
-        echo h5ap_player_shortcode(array('id' => absint($selectedPlayer))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the player markup is escaped where it is built.
+        $html .= h5ap_player_shortcode(array('id' => absint($selectedPlayer)));
     }
 
-    echo '</div>';
-    return ob_get_clean();
+    return $html . '</div>';
 }

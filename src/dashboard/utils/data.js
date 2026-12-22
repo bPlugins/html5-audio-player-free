@@ -10,7 +10,7 @@ export const dashboardInfo = (info) => {
 
     return {
         name: `HTML5 Audio Player`,
-        displayName: `HTML5 Audio Player - Podcast & MP3 Player`,
+        displayName: `HTML5 Audio Player - The Ultimate No-Code Podcast, MP3 & Audio Player`,
         description:
             "HTML5 Audio Player is a powerful, highly customizable audio player plugin that allows you to embed single audio tracks, playlists, podcasts, and radio streams into any page or post.",
         slug,
@@ -334,6 +334,7 @@ export const welcomeInfo = (adminUrl, isElementorActive) => ({
                 '<strong>Improvement:</strong> Radio titles are read only with the WordPress HTTP API (Shoutcast v1 servers show no title). Updated React Router to 7.18.8 and Immer to 11.2.16. The settings framework no longer ships Font Awesome or the deprecated Chosen library.',
                 '<strong>Improvement:</strong> Plugin styles, animations and the radio player\'s Tailwind styles apply only to this plugin\'s blocks, and the player colour applies only to this plugin\'s players.',
                 '<strong>Tweak:</strong> Free and Pro lists name only what Pro adds, upgrade links use a neutral icon, and screenshot captions mark Pro screens.',
+                '<strong>Tweak:</strong> The plugin name is "HTML5 Audio Player - The Ultimate No-Code Podcast, MP3 &amp; Audio Player" again, and the Help &amp; Demos link is highlighted again.',
                 '<strong>Removed:</strong> Unused code, styles and files.'
             ]
         },

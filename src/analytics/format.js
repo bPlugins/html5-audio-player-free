@@ -10,15 +10,12 @@ export const formatDuration = (totalSeconds) => {
 	const m = Math.floor((seconds % 3600) / 60);
 	const s = seconds % 60;
 	if (h > 0) {
-		/* translators: 1: hours, 2: minutes */
-		return sprintf(__('%1$dh %2$dm', 'html5-audio-player'), h, m);
+		return sprintf(/* translators: 1: hours, 2: minutes */ __('%1$dh %2$dm', 'html5-audio-player'), h, m);
 	}
 	if (m > 0) {
-		/* translators: 1: minutes, 2: seconds */
-		return sprintf(__('%1$dm %2$ds', 'html5-audio-player'), m, s);
+		return sprintf(/* translators: 1: minutes, 2: seconds */ __('%1$dm %2$ds', 'html5-audio-player'), m, s);
 	}
-	/* translators: %d: seconds */
-	return sprintf(__('%ds', 'html5-audio-player'), s);
+	return sprintf(/* translators: %d: seconds */ __('%ds', 'html5-audio-player'), s);
 };
 
 export const formatDate = (isoDate, withYear = false) => {

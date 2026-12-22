@@ -77,17 +77,18 @@ export default function App({ settings }) {
 						<p>
 							{overview
 								? createInterpolateElement(
-									sprintf(
-										/* translators: 1: number of plays, 2: listening time */
-										overview.range && overview.range.key === 'today'
-											/* translators: 1: number of plays, 2: listening time */
-											? _n('Today: <b>%1$s play</b> and <b>%2$s</b> of listening', 'Today: <b>%1$s plays</b> and <b>%2$s</b> of listening', overview.cards.plays, 'html5-audio-player')
-											/* translators: 1: number of plays, 2: listening time, 3: number of days */
-											: _n('Last %3$s days: <b>%1$s play</b> and <b>%2$s</b> of listening', 'Last %3$s days: <b>%1$s plays</b> and <b>%2$s</b> of listening', overview.cards.plays, 'html5-audio-player'),
-										formatNumber(overview.cards.plays),
-										formatDuration(overview.cards.seconds),
-										overview.range ? overview.range.days : 7
-									),
+									overview.range && overview.range.key === 'today'
+										? sprintf(
+											/* translators: 1: number of plays, 2: listening time */ _n('Today: <b>%1$s play</b> and <b>%2$s</b> of listening', 'Today: <b>%1$s plays</b> and <b>%2$s</b> of listening', overview.cards.plays, 'html5-audio-player'),
+											formatNumber(overview.cards.plays),
+											formatDuration(overview.cards.seconds)
+										)
+										: sprintf(
+											/* translators: 1: number of plays, 2: listening time, 3: number of days */ _n('Last %3$s days: <b>%1$s play</b> and <b>%2$s</b> of listening', 'Last %3$s days: <b>%1$s plays</b> and <b>%2$s</b> of listening', overview.cards.plays, 'html5-audio-player'),
+											formatNumber(overview.cards.plays),
+											formatDuration(overview.cards.seconds),
+											overview.range ? overview.range.days : 7
+										),
 									{ b: <strong /> }
 								)
 								: __('See how your audio and radio players perform: plays, listening time and where people stop.', 'html5-audio-player')}

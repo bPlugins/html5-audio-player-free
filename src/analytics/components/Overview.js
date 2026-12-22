@@ -67,8 +67,7 @@ export default function Overview({ stats, series, upgradeUrl }) {
 						<span>{def.label()}</span>
 						{peak && (
 							<span className="h5ap-an-peak">
-								{/* translators: 1: date, 2: value */}
-								{sprintf(__('Best day: %1$s · %2$s', 'html5-audio-player'), formatDate(peak.date), def.format(peak.value))}
+								{sprintf(/* translators: 1: date, 2: value */ __('Best day: %1$s · %2$s', 'html5-audio-player'), formatDate(peak.date), def.format(peak.value))}
 							</span>
 						)}
 					</div>

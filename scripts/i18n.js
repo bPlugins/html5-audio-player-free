@@ -12,8 +12,8 @@ const args = Object.fromEntries(
 	})
 );
 
-if (!args.pot || !args.po) {
-	console.error('Usage: node scripts/i18n.js --pot=<file.pot> --po=<file.po>');
+if (!args.pot) {
+	console.error('Usage: node scripts/i18n.js --pot=<file.pot>');
 	process.exit(1);
 }
 
@@ -119,15 +119,9 @@ const run = (command) => execSync(command.replace(/^wp /, `${wp} `), { env, stdi
 
 try {
 	// bundled/ is gulp's staging copy of the whole plugin; scanning it duplicates every JS translation file.
+	// Only the .pot template ships; translations come from translate.wordpress.org.
 	run(`wp i18n make-pot . ${args.pot} --exclude=src,bundled,zip`);
-	fs.copyFileSync(args.pot, args.po);
-	// make-json never deletes JSON for scripts that lost their strings, so start clean each run.
-	fs.readdirSync('languages')
-		.filter((file) => file.endsWith('.json'))
-		.forEach((file) => fs.rmSync(path.join('languages', file)));
-	run('wp i18n make-json languages/ --no-purge');
-	run('wp i18n make-mo languages/');
-	console.log('[i18n] Translation files updated.');
+	console.log('[i18n] Translation template updated.');
 } catch (e) {
 	console.error('\n[i18n] WP-CLI failed, translation files were not fully updated (see error above).\n');
 	process.exitCode = 1;

@@ -34,9 +34,9 @@ function bundle() {
       "!babel.config.js",
       "!tailwind.config.js",
       "!phpcs.xml.dist",
-      // Plugin icons that the Freemius SDK downloads and caches at run time are not part of the plugin.
+      // Another plugin's icon is left out. This plugin's own icon (html5-audio-player.png) is shipped: without it the
+      // Freemius SDK would copy an icon into the plugin folder when the opt-in screen opens.
       "!vendor/freemius/wordpress-sdk/assets/img/html5-video-player.png",
-      "!vendor/freemius/wordpress-sdk/assets/img/html5-audio-player.png",
     ])
     .pipe(gulp.dest("bundled/html5-audio-player"));
 }

@@ -5,6 +5,9 @@ Codestar's licence statements:
 - "This framework is licensed 100% GPL." and "You can bundle the framework ( both free and premium ) in your free theme/plugin that you publish inside WordPress.org theme/plugin directory" - https://github.com/Codestar/codestar-framework
 - "the PHP code and integrated HTML are licensed under the General Public License (GPL)" - http://codestarframework.com/license/
 
+Purchase: bPlugins bought the Premium edition on Envato, which is the licence the Codestar licence page names for
+the CSS code, images and design. Codestar is no longer sold on Envato. bPlugins keeps the purchase record.
+
 The full text of the GNU General Public License, version 2, follows.
 
 

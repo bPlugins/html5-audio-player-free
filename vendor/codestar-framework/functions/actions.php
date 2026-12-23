@@ -63,9 +63,8 @@ if ( ! function_exists( 'csf_export' ) ) {
 if ( ! function_exists( 'csf_import_ajax' ) ) {
   function csf_import_ajax() {
 
-    $nonce  = ( ! empty( $_POST[ 'nonce' ] ) ) ? sanitize_text_field( wp_unslash( $_POST[ 'nonce' ] ) ) : '';
-    $unique = ( ! empty( $_POST[ 'unique' ] ) ) ? sanitize_text_field( wp_unslash( $_POST[ 'unique' ] ) ) : '';
-    $data   = ( ! empty( $_POST[ 'data' ] ) ) ? wp_kses_post_deep( json_decode( wp_unslash( trim( $_POST[ 'data' ] ) ), true ) ) : array();
+    $nonce  = ( ! empty( $_POST[ 'nonce' ] ) && is_string( $_POST[ 'nonce' ] ) ) ? sanitize_text_field( wp_unslash( $_POST[ 'nonce' ] ) ) : '';
+    $unique = ( ! empty( $_POST[ 'unique' ] ) && is_string( $_POST[ 'unique' ] ) ) ? sanitize_text_field( wp_unslash( $_POST[ 'unique' ] ) ) : '';
 
     if ( ! wp_verify_nonce( $nonce, 'csf_backup_nonce' ) ) {
       wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid nonce verification.', 'html5-audio-player' ) ) );
@@ -74,6 +73,10 @@ if ( ! function_exists( 'csf_import_ajax' ) ) {
     if ( ! csf_can_manage_unique( $unique ) ) {
       wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid key.', 'html5-audio-player' ) ) );
     }
+
+    // bPlugins change: read after the nonce and permission checks; only a JSON string is accepted (an array
+    // used to stop the request with a PHP error), unslashed before it is decoded and sanitized.
+    $data = ( ! empty( $_POST[ 'data' ] ) && is_string( $_POST[ 'data' ] ) ) ? wp_kses_post_deep( json_decode( trim( wp_unslash( $_POST[ 'data' ] ) ), true ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded, then sanitized with wp_kses_post_deep().
 
     if ( empty( $data ) || ! is_array( $data ) ) {
       wp_send_json_error( array( 'error' => esc_html__( 'Error: The response is not a valid JSON response.', 'html5-audio-player' ) ) );

@@ -5,22 +5,37 @@ if ( ! defined( 'ABSPATH' ) ) {
 
     function h5ap_register_taxonomy($slug, $post_type, $is_hierarchical, $title)
     {
-        $plural = $title === 'Category' ? 'Categories' : $title . 's';
+        // Translatable labels for the two taxonomies the plugin registers ('Category' and 'Tag').
+        if ($title === 'Category') {
+            $labels = array(
+                'name'          => __('Categories', 'html5-audio-player'),
+                'singular_name' => __('Category', 'html5-audio-player'),
+                'search_items'  => __('Search Categories', 'html5-audio-player'),
+                'all_items'     => __('All Categories', 'html5-audio-player'),
+                'edit_item'     => __('Edit Category', 'html5-audio-player'),
+                'update_item'   => __('Update Category', 'html5-audio-player'),
+                'add_new_item'  => __('Add New Category', 'html5-audio-player'),
+                'new_item_name' => __('New Category Name', 'html5-audio-player'),
+                'menu_name'     => __('Categories', 'html5-audio-player'),
+            );
+        } else {
+            $labels = array(
+                'name'          => __('Tags', 'html5-audio-player'),
+                'singular_name' => __('Tag', 'html5-audio-player'),
+                'search_items'  => __('Search Tags', 'html5-audio-player'),
+                'all_items'     => __('All Tags', 'html5-audio-player'),
+                'edit_item'     => __('Edit Tag', 'html5-audio-player'),
+                'update_item'   => __('Update Tag', 'html5-audio-player'),
+                'add_new_item'  => __('Add New Tag', 'html5-audio-player'),
+                'new_item_name' => __('New Tag Name', 'html5-audio-player'),
+                'menu_name'     => __('Tags', 'html5-audio-player'),
+            );
+        }
         register_taxonomy(
             $slug,
             $post_type,
             array(
-                'labels' => array(
-                    'name' => $plural,
-                    'singular_name' => $title,
-                    'search_items' => "Search " . $plural,
-                    'all_items' => "All " . $plural,
-                    'edit_item' => "Edit $title",
-                    'update_item' => "Update $title",
-                    'add_new_item' => "Add New $title",
-                    'new_item_name' => "New $title Name",
-                    'menu_name' =>  $plural
-                ),
+                'labels' => $labels,
                 'hierarchical' => $is_hierarchical,
                 'show_ui' => true,
                 'show_admin_column' => true,
@@ -74,19 +89,6 @@ if ( ! defined( 'ABSPATH' ) ) {
     }
 
     /**
-     * The SoundCloud client ID of the site owner's own registered SoundCloud app (Settings > SoundCloud).
-     * Empty by default: then SoundCloud tracks play in SoundCloud's own embed player.
-     *
-     * @return string
-     */
-    function h5ap_get_soundcloud_client_id()
-    {
-        $settings = get_option('h5ap_settings', array());
-        $client_id = is_array($settings) && isset($settings['soundcloud_client_id']) ? (string) $settings['soundcloud_client_id'] : '';
-        return preg_replace('/[^A-Za-z0-9]/', '', $client_id);
-    }
-
-    /**
      * True for a SoundCloud track page address (not the API, and not the plugin's own stream proxy).
      *
      * @param mixed $url Audio address.
@@ -116,7 +118,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     }
 
     /**
-     * SoundCloud's official embed player for a track, used when no SoundCloud client ID is set.
+     * SoundCloud's official embed player for a track. SoundCloud tracks always play in it, so SoundCloud's
+     * own credit and links are shown and only its public embed is used.
      *
      * @param string $url   SoundCloud track address.
      * @param string $width CSS width of the player.
@@ -145,7 +148,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     }
 
     /**
-     * The Google Drive and SoundCloud proxies stream audio through this site. So that only audio the plugin itself
+     * The Google Drive proxy streams audio through this site. So that only audio the plugin itself
      * printed on a page can be streamed (and the site cannot be used as a free download proxy), every proxied URL
      * carries a signature made with the site's secret key. Signed and checked on this canonical form of the URL.
      */
@@ -181,7 +184,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     }
 
     /**
-     * Walks the block attributes and returns [url => signature] for every Google Drive / SoundCloud link in them,
+     * Walks the block attributes and returns [url => signature] for every Google Drive link in them,
      * so the player script can add the signature when it builds the proxy URL.
      */
     function h5ap_collect_proxy_sigs($value, &$sigs = [])
@@ -198,32 +201,24 @@ if ( ! defined( 'ABSPATH' ) ) {
         $url  = trim($value);
         $host = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
         $is_drive = ($host === 'drive.google.com' || $host === 'docs.google.com' || substr($host, -strlen('googleapis.com')) === 'googleapis.com');
-        $is_sc    = ($host === 'soundcloud.com' || substr($host, -strlen('.soundcloud.com')) === '.soundcloud.com') && $host !== 'api.soundcloud.com';
-        if ($is_drive) {
-            // Same normalising the player script does before it builds the proxy URL.
-            $url = trim(h5ap_resolve_gdrive_url($url));
-            if (stripos($url, 'docs.google.com/uc') === false && stripos($url, 'drive.google.com/uc') === false && stripos($url, 'googleapis.com/drive') === false) {
-                return $sigs;
-            }
-        } elseif (!$is_sc || stripos($url, 'h5ap_soundcloud_stream') !== false) {
+        if (!$is_drive) {
+            return $sigs;
+        }
+        // Same normalising the player script does before it builds the proxy URL.
+        $url = trim(h5ap_resolve_gdrive_url($url));
+        if (stripos($url, 'docs.google.com/uc') === false && stripos($url, 'drive.google.com/uc') === false && stripos($url, 'googleapis.com/drive') === false) {
             return $sigs;
         }
         $sigs[$url] = h5ap_proxy_sig($url);
         return $sigs;
     }
 
+    /**
+     * Kept for code that still calls it (for example an older Pro version): SoundCloud addresses are no longer
+     * rewritten, because SoundCloud tracks play in SoundCloud's own embed player.
+     */
     function h5ap_resolve_soundcloud_url($url)
     {
-        if (empty($url) || !is_string($url)) {
-            return $url;
-        }
-
-        $url = trim($url);
-
-        if ('' !== h5ap_get_soundcloud_client_id() && stripos($url, 'soundcloud.com') !== false && stripos($url, 'api.soundcloud.com') === false && stripos($url, 'h5ap_soundcloud_stream') === false) {
-            return admin_url('admin-ajax.php?action=h5ap_soundcloud_stream&sc_url=' . rawurlencode($url) . '&sig=' . h5ap_proxy_sig($url));
-        }
-
         return $url;
     }
 
@@ -256,6 +251,20 @@ if ( ! defined( 'ABSPATH' ) ) {
         }
 
         return $url;
+    }
+
+    /**
+     * The Plyr script and style were registered as "bplugins-plyrio" before 2.11.2. That name stays as an alias
+     * (a handle that only loads "h5ap-plyr"), for code that still asks for it.
+     */
+    function h5ap_register_plyr_alias()
+    {
+        if (wp_script_is('h5ap-plyr', 'registered') && !wp_script_is('bplugins-plyrio', 'registered')) {
+            wp_register_script('bplugins-plyrio', false, array('h5ap-plyr'), H5AP_VERSION, false);
+        }
+        if (wp_style_is('h5ap-plyr', 'registered') && !wp_style_is('bplugins-plyrio', 'registered')) {
+            wp_register_style('bplugins-plyrio', false, array('h5ap-plyr'), H5AP_VERSION);
+        }
     }
 
     /**

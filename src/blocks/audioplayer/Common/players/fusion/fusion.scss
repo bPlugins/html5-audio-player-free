@@ -1,7 +1,7 @@
 /**
 sticky skin
 */
-.skin_fusion {
+.h5ap-skin_fusion {
     & .h5ap_standard_player {
         max-width: 100%;
     }
@@ -14,20 +14,20 @@ sticky skin
         background: transparent;
     }
 
-    .plyr__controls .thumbnails {
+    .plyr__controls .h5ap-thumbnails {
         width: 100px;
         height: 100px;
         object-fit: cover;
         margin-right: 10px;
     }
 
-    .infos .time_progress {
+    .h5ap-infos .h5ap-time_progress {
         display: flex;
         justify-content: space-between;
         align-items: center;
     }
 
-    .volume_controls {
+    .h5ap-volume_controls {
         display: flex;
         align-items: center;
     }
@@ -43,26 +43,26 @@ sticky skin
             justify-content: space-between;
             overflow: hidden;
 
-            & .infos {
+            & .h5ap-infos {
                 width: calc(100% - 370px);
                 display: flex;
                 flex-direction: column;
                 gap: 10px;
 
-                & .time_progress .plyr__progress {
+                & .h5ap-time_progress .plyr__progress {
                     width: 100%;
                     max-width: calc(100% - 100px);
                 }
             }
 
-            & .extra_controls {
+            & .h5ap-extra_controls {
                 margin-bottom: 5px;
                 min-height: 40px;
                 display: inline-flex;
                 align-items: center;
             }
 
-            & button.control-active {
+            & button.h5ap-control-active {
                 background: var(--plyr-color-control) !important;
                 color: var(--plyr-color-background) !important;
             }
@@ -75,7 +75,7 @@ sticky skin
             display: inline-block;
         }
 
-        & .title h3 {
+        & .h5ap-title h3 {
             color: var(--plyr-color-control, #fff);
             padding: 3px 8px;
             margin: 0;
@@ -92,36 +92,36 @@ sticky skin
 
 // "Hide thumbnail" option: without the image the buttons group becomes :first-child and would
 // pick up the mobile column-reverse rule below, stacking the buttons vertically.
-.skin_fusion .plyr .plyr__controls.h5ap-no-thumbnail .rewind_play_fastforward > .plyr__controls {
+.h5ap-skin_fusion .plyr .plyr__controls.h5ap-no-thumbnail .h5ap-rewind_play_fastforward > .plyr__controls {
     flex-direction: row;
 }
 
 // Reclaim the 110px the image used, keep controls off the left edge, and keep the same
 // 100px height as the image version so the title doesn't sit against the top edge.
 @media screen and (min-width: 769px) {
-    .skin_fusion .plyr .plyr__controls.h5ap-no-thumbnail {
+    .h5ap-skin_fusion .plyr .plyr__controls.h5ap-no-thumbnail {
         padding-left: 15px;
         min-height: 100px;
 
-        & .infos {
+        & .h5ap-infos {
             width: calc(100% - 275px);
         }
     }
 }
 
 @media screen and (max-width: 768px) {
-    .skin_fusion {
+    .h5ap-skin_fusion {
         min-width: auto !important;
 
         & .plyr .plyr__controls {
             padding: 10px;
             border-radius: 4px;
 
-            & .thumbnails {
+            & .h5ap-thumbnails {
                 display: none;
             }
 
-            & .infos {
+            & .h5ap-infos {
                 max-width: 100%;
                 width: 100%;
             }
@@ -134,11 +134,11 @@ sticky skin
 }
 
 @media screen and (max-width: 540px) {
-    .skin_fusion {
+    .h5ap-skin_fusion {
         & .plyr .plyr__controls:first-child {
             flex-direction: column-reverse;
 
-            & .other_controls {
+            & .h5ap-other_controls {
                 width: 100%;
                 display: flex;
                 flex-direction: row-reverse;
@@ -148,16 +148,16 @@ sticky skin
     }
 }
 
-.skinFusionMobile {
+.h5ap-skinFusionMobile {
     & .plyr .plyr__controls {
         padding: 10px;
         border-radius: 4px;
 
-        & .thumbnails {
+        & .h5ap-thumbnails {
             display: none;
         }
 
-        & .infos {
+        & .h5ap-infos {
             max-width: 100%;
         }
 
@@ -169,7 +169,7 @@ sticky skin
     & .plyr .plyr__controls:first-child {
         flex-direction: column-reverse;
 
-        & .other_controls {
+        & .h5ap-other_controls {
             width: 100%;
             display: flex;
             flex-direction: row-reverse;

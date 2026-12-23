@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import React, { useEffect, useState } from "react";
 
 import skin from "./skin";
@@ -53,8 +54,6 @@ function Playlist1(props) {
             }),
         });
 
-        window.player = player;
-
         new PlyrPlaylist(player, itemsToDisplay, { multipleAudio: multiple_audio, container: containerRef.current });
 
         const expandBtns = container.querySelectorAll('[data-h5ap-expand]');
@@ -91,7 +90,7 @@ function Playlist1(props) {
     }, []);
 
     return (
-        <div className="skin_playlist1 h5ap_skin w-full max-w-xl rounded-2xl shadow-xl p-6" ref={containerRef}>
+        <div className="h5ap-skin_playlist1 h5ap_skin h5ap-w-full h5ap-max-w-xl h5ap-rounded-2xl h5ap-shadow-xl h5ap-p-6" ref={containerRef}>
             {attributes.enableSubscribe === true && (
                 <div className="h5ap-podcast-controls-row" style={{ display: 'flex', gap: '10px', marginBottom: '16px', width: '100%', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
 
@@ -121,7 +120,7 @@ function Playlist1(props) {
                                 <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
                                     <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
                                 </svg>
-                                <span>{attributes.subscribeTitle || 'Subscribe'}</span>
+                                <span>{attributes.subscribeTitle || __('Subscribe', 'html5-audio-player')}</span>
                             </button>
 
                             {isSubscribeOpen && (

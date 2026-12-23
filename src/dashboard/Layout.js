@@ -1,13 +1,15 @@
+import { __ } from '@wordpress/i18n';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 
 import Header from './Header';
 
-const navigation = [
-	{ name: 'Welcome', href: '/welcome' },
-	{ name: 'Demos', href: '/demos' },
-	{ name: 'Pricing', href: '/pricing' },
-	{ name: 'Feature Comparison', href: '/feature-comparison' },
-	{ name: 'Settings', href: '/settings' }
+// A function, so the names are translated after the translations are loaded.
+const getNavigation = () => [
+	{ name: __('Welcome', 'html5-audio-player'), href: '/welcome' },
+	{ name: __('Demos', 'html5-audio-player'), href: '/demos' },
+	{ name: __('Pricing', 'html5-audio-player'), href: '/pricing' },
+	{ name: __('Feature Comparison', 'html5-audio-player'), href: '/feature-comparison' },
+	{ name: __('Settings', 'html5-audio-player'), href: '/settings' }
 ];
 
 const Layout = (props) => {
@@ -16,7 +18,7 @@ const Layout = (props) => {
 	return <div className='bPlDashboard'>
 		<Header {...props}>
 			<nav className='bPlDashboardNav'>
-				{navigation
+				{getNavigation()
 					?.map((item, index) => <Link
 						key={index}
 						to={item.href}

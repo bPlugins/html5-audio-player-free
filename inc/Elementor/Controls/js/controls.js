@@ -2,14 +2,14 @@
 (function () {
 var fileselectItemView = elementor.modules.controls.BaseData.extend({
   onReady: function () {
-    var file_input_id = this.$el.find(".tnc-b-selected-fle-url").attr("id");
+    var file_input_id = this.$el.find(".h5ap-selected-file-url").attr("id");
 
-    this.$el.find(".tnc-b-select-file").click(function () {
+    this.$el.find(".h5ap-select-file-button").click(function () {
       var tnc_file_uploader = wp
         .media({
-          title: "Upload File",
+          title: (window.h5apSelectFile && window.h5apSelectFile.title) || "Upload File",
           button: {
-            text: "Get Link",
+            text: (window.h5apSelectFile && window.h5apSelectFile.button) || "Get Link",
           },
           multiple: false,
           // type: 'audio'
@@ -24,5 +24,5 @@ var fileselectItemView = elementor.modules.controls.BaseData.extend({
   },
 });
 
-elementor.addControlView("b-select-file", fileselectItemView);
+elementor.addControlView("h5ap-select-file", fileselectItemView);
 })();

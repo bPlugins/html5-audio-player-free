@@ -70,12 +70,12 @@ final class Register
 	public function frontend_assets_scripts()
 	{
 		// library
-		wp_register_script('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/js/plyr.min.js', array('jquery'), H5AP_VERSION, false);
-		wp_register_style('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/css/plyr.css', array(), H5AP_VERSION, 'all');
+		wp_register_script('h5ap-plyr', H5AP_PLUGIN_DIR . 'assets/js/plyr.min.js', array('jquery'), H5AP_VERSION, false);
+		wp_register_style('h5ap-plyr', H5AP_PLUGIN_DIR . 'assets/css/plyr.css', array(), H5AP_VERSION, 'all');
 
 		// player
-		wp_register_script('h5ap-player', H5AP_PLUGIN_DIR . 'build/player.js', array('jquery', 'bplugins-plyrio'), H5AP_VERSION, true);
-		wp_register_style('h5ap-player', H5AP_PLUGIN_DIR . 'build/player.css', array('bplugins-plyrio'), H5AP_VERSION);
+		wp_register_script('h5ap-player', H5AP_PLUGIN_DIR . 'build/player.js', array('jquery', 'h5ap-plyr'), H5AP_VERSION, true);
+		wp_register_style('h5ap-player', H5AP_PLUGIN_DIR . 'build/player.css', array('h5ap-plyr'), H5AP_VERSION);
 		wp_localize_script('h5ap-player', 'h5ap_i18n', LocalizeScript::translatedText());
 		\H5APPlayer\Helper\Transcript::register_assets();
 
@@ -94,4 +94,4 @@ final class Register
 	}
 }
 
-Register::instance();
+// The object is created once, by H5APPlayer\Init::register_services().

@@ -11,7 +11,8 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * True on the post edit screens, except the audio player's own screen.
+ * True on the classic-editor post screens, except the audio player's own screen. The block editor
+ * has its own blocks, so the button and its files are not loaded there.
  *
  * @return bool
  */
@@ -21,7 +22,10 @@ function h5ap_tinymce_is_editor_screen()
 		return false;
 	}
 	$screen = get_current_screen();
-	return $screen && 'post' === $screen->base && 'audioplayer' !== $screen->post_type;
+	if (!$screen || 'post' !== $screen->base || 'audioplayer' === $screen->post_type) {
+		return false;
+	}
+	return !(method_exists($screen, 'is_block_editor') && $screen->is_block_editor());
 }
 
 /**

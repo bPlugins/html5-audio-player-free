@@ -17,7 +17,7 @@ class GlobalChanges
 	 */
 	public function register()
 	{
-		add_action('wp_footer', [$this, 'h5ap_wp_head']);
+		add_action('wp_footer', [$this, 'front_icons']);
 		// Scripts and styles go through the enqueue API (after EnqueueAssets enqueues 'h5ap-public' at priority 10).
 		add_action('wp_enqueue_scripts', [$this, 'addCSS'], 20);
 
@@ -29,6 +29,14 @@ class GlobalChanges
 
 
 
+
+	// Only pages that show a player need the icons (every player loads the 'h5ap-public' style).
+	public function front_icons()
+	{
+		if (wp_style_is('h5ap-public', 'enqueued') || wp_style_is('h5ap-public', 'done')) {
+			$this->h5ap_wp_head();
+		}
+	}
 
 	// The player preview on the plugin's own screens needs the icons; other admin screens do not.
 	public function admin_icons()
@@ -70,7 +78,8 @@ class GlobalChanges
 	 */
 	public function addCSS()
 	{
-		if (!wp_style_is('h5ap-public', 'enqueued')) {
+		// Added to the registered handle: it prints only on pages that show a player.
+		if (!wp_style_is('h5ap-public', 'registered')) {
 			return;
 		}
 
@@ -127,7 +136,7 @@ class GlobalChanges
 			return;
 		}
 		$screen = function_exists('get_current_screen') ? get_current_screen() : null;
-		if (!$screen || !$screen->post_type === 'audioplayer') {
+		if (!$screen || !in_array($screen->post_type, ['audioplayer', 'quick_audio_player', 'audiolist'], true)) {
 			return;
 		}
 		wp_register_style('h5ap-publish-box', false, [], H5AP_VERSION);

@@ -1,10 +1,6 @@
-:root {
-    --h5ap-radio-bg: #232323;
-    --h5ap-radio-primary-color: #232323;
-}
-
-
 .wp-block-h5ap-radio-player {
+    --h5ap-radio-primary-color: #232323;
+
 
     .plyr___control.plyr__control--pressed .icon--not-pressed,
     .plyr___control.plyr__control--pressed .label--not-pressed,
@@ -15,11 +11,11 @@
         display: none;
     }
 
-    .subtitle {
+    .h5ap-subtitle {
         padding-left: 0;
     }
 
-    .radio_skin_compacthorizontal {
+    .h5ap-radio_skin_compacthorizontal {
         .plyr--audio button:focus {
             background-color: #fff;
         }
@@ -29,7 +25,7 @@
         }
     }
 
-    .lucide-radio {
+    .h5ap-lucide-radio {
         stroke: var(--h5ap-radio-icon-color);
     }
 
@@ -37,7 +33,7 @@
         color: var(--h5ap-radio-progress-color);
     }
 
-    .plyr .svg-icon {
+    .plyr .h5ap-svg-icon {
         color: var(--h5ap-radio-icons-color);
     }
 
@@ -45,9 +41,9 @@
         background-color: transparent !important;
     }
 
-    .radio_skin_dashboardstyle {
+    .h5ap-radio_skin_dashboardstyle {
 
-        // .lucide-volume2 {
+        // .h5ap-lucide-volume2 {
         //     stroke: var(--h5ap-radio-primary-color);
         // }
 
@@ -57,12 +53,12 @@
         // }
 
 
-        // .secondary-container {
+        // .h5ap-secondary-container {
         //     background-color: var(--h5ap-radio-secondary-background);
         // }
     }
 
-    .radio_skin_soft {}
+    .h5ap-radio_skin_soft {}
 
     /* Remove outline and border for all browsers */
     input[type="range"] {
@@ -92,7 +88,7 @@
         box-shadow: none;
     }
 
-    .no-thumb {
+    .h5ap-no-thumb {
 
         /* Thumb: webkit browsers */
         input[type="range"]::-webkit-slider-thumb {

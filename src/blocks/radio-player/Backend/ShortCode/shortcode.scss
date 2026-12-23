@@ -5,7 +5,7 @@ $textColor: #64748b;
 $inputBg: #ffffff;
 $shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
 
-.radioShortCode {
+.h5ap-radioShortCode {
     padding: 6px;
     background: $bgLight;
     border: 1px solid rgba($borderColor, 0.4);
@@ -16,7 +16,7 @@ $shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
     max-width: 100%;
     box-sizing: border-box;
 
-    .radioShortCodeInner {
+    .h5ap-radioShortCodeInner {
         display: flex;
         align-items: center;
         justify-content: flex-start;
@@ -24,34 +24,7 @@ $shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
         width: 100%;
     }
 
-    &.is-stacked {
-        padding: 12px;
-        margin: 10px 0;
-        width: 100%;
-
-        .radioShortCodeInner {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 8px;
-        }
-
-        .radioShortCodeHeader {
-            span {
-                text-align: left;
-                font-size: 13px;
-                margin-bottom: 0;
-                white-space: normal;
-                line-height: 1.4;
-                text-wrap: nowrap;
-            }
-        }
-
-        .radioShortCodeInputWrapper {
-            min-width: 100%;
-        }
-    }
-
-    .radioShortCodeHeader {
+    .h5ap-radioShortCodeHeader {
         margin-bottom: 0px;
         flex-shrink: 0;
 
@@ -65,7 +38,7 @@ $shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
         }
     }
 
-    .radioShortCodeInputWrapper {
+    .h5ap-radioShortCodeInputWrapper {
         display: flex;
         align-items: center;
         background: $inputBg;
@@ -82,7 +55,7 @@ $shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
             border-color: $primaryColor;
         }
 
-        .tooltip {
+        .h5ap-radioShortCodeTooltip {
             visibility: hidden;
             background-color: #1e293b;
             color: #fff;
@@ -114,14 +87,14 @@ $shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
             }
         }
 
-        &:hover .tooltip,
-        .tooltip.copied {
+        &:hover .h5ap-radioShortCodeTooltip,
+        .h5ap-radioShortCodeTooltip.h5ap-copied {
             visibility: visible;
             opacity: 1;
             bottom: calc(100% + 10px);
         }
 
-        .tooltip.copied {
+        .h5ap-radioShortCodeTooltip.h5ap-copied {
             background-color: #00a32a;
 
             &::after {
@@ -130,7 +103,7 @@ $shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
         }
     }
 
-    .radioShortCodeInput {
+    .h5ap-radioShortCodeInput {
         flex-grow: 1;
         box-sizing: border-box;
         min-width: 0;
@@ -154,7 +127,7 @@ $shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
         }
     }
 
-    .radioShortCodeCopyBtn {
+    .h5ap-radioShortCodeCopyBtn {
         flex-shrink: 0;
         display: flex;
         align-items: center;

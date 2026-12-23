@@ -128,20 +128,39 @@ if (function_exists('h5ap_fs')) {
 		H5APPlayer\Init::register_services();
 	}
 
-	// Pages that a caching plugin saved before this version still point to files and links of the older versions. The
-	// common caching plugins are asked to empty their cache once after an update, so visitors get fresh pages.
+	// Pages that a caching plugin saved before this version can still point to files and links of the older version.
+	// The plugin does not empty other plugins' caches itself: when a common caching plugin is active, admins see a
+	// notice once per version (on the Plugins page and the plugin's screens) that asks them to clear it.
 	add_action('admin_init', function () {
-		if (!current_user_can('manage_options') || get_option('h5ap_cache_purged_for') === H5AP_VERSION) {
+		if (!isset($_GET['h5ap_cache_notice']) || !current_user_can('manage_options')) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked below.
 			return;
 		}
-		update_option('h5ap_cache_purged_for', H5AP_VERSION, false);
-		foreach (array('litespeed_purge_all', 'w3tc_flush_all', 'rocket_clean_domain', 'wp_cache_clear_cache', 'sg_cachepress_purge_cache', 'wpfc_clear_all_cache', 'breeze_clear_all_cache', 'comet_cache_clear_all') as $h5ap_purge) {
-			if (strpos($h5ap_purge, 'litespeed') === 0) {
-				do_action('litespeed_purge_all'); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the hook of LiteSpeed Cache, not of this plugin.
-			} elseif (function_exists($h5ap_purge)) {
-				call_user_func($h5ap_purge);
-			}
+		check_admin_referer('h5ap_cache_notice');
+		update_option('h5ap_cache_notice_for', H5AP_VERSION, false);
+		wp_safe_redirect(remove_query_arg(array('h5ap_cache_notice', '_wpnonce')));
+		exit;
+	});
+
+	add_action('admin_notices', function () {
+		if (!current_user_can('manage_options') || get_option('h5ap_cache_notice_for') === H5AP_VERSION) {
+			return;
 		}
+		$screen = function_exists('get_current_screen') ? get_current_screen() : null;
+		$own_screen = $screen && ($screen->id === 'plugins' || strpos((string) $screen->id, 'html5-audio-player') !== false || in_array($screen->post_type, array('audioplayer', 'radioplayer'), true));
+		if (!$own_screen) {
+			return;
+		}
+		$cache_active = defined('LSCWP_V') || defined('WP_ROCKET_VERSION') || defined('W3TC') || defined('WPCACHEHOME') || function_exists('sg_cachepress_purge_cache') || function_exists('wpfc_clear_all_cache') || class_exists('Breeze_PurgeCache') || class_exists('comet_cache');
+		if (!$cache_active) {
+			return;
+		}
+		$dismiss = wp_nonce_url(add_query_arg('h5ap_cache_notice', '1'), 'h5ap_cache_notice');
+		printf(
+			'<div class="notice notice-info"><p>%1$s <a href="%2$s">%3$s</a></p></div>',
+			esc_html__('HTML5 Audio Player was updated. If you use a page cache, clear it once so visitors get the new player files.', 'html5-audio-player'),
+			esc_url($dismiss),
+			esc_html__('Dismiss', 'html5-audio-player')
+		);
 	});
 
 	add_action('plugins_loaded', function () {

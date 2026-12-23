@@ -150,7 +150,7 @@
     "example": {},
     "editorStyle": [
         "file:./index.css",
-        "bplugins-plyrio",
+        "h5ap-plyr",
         "file:./view.css"
     ],
     "editorScript": [
@@ -159,18 +159,17 @@
         "wp-block-editor",
         "wp-element",
         "wp-i18n",
-        "wp-compose",
-        "bplugins-plyrio"
+        "h5ap-plyr"
     ],
     "viewScript": [
         "file:./view.js",
-        "bplugins-plyrio",
+        "h5ap-plyr",
         "react",
         "react-dom"
     ],
     "style": [
         "file:./view.css",
-        "bplugins-plyrio"
+        "h5ap-plyr"
     ],
     "render": "file:./render.php"
 }

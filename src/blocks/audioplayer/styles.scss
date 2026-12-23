@@ -1,22 +1,9 @@
-:root {
-    --theme-custom-bg: #6ab04c;
-    --theme-custom-color: #fff;
-    --theme-custom-hover-bg: #30336b;
-    --theme-custom-hover-color: #fff;
-    --theme-custom-radius: 0px;
-    --theme-custom-brand-color: #00b3ff;
-    // --plyr-color-main: red;
-    --theme-skin-wave-color: #fff;
-    --theme-skin-card-color: #f2f2f2;
-    --plyr-color-bg: #232323;
-    --tw-gradient-to: #1297a5 var(--tw-gradient-to-position);
-}
-
-.editor-styles-wrapper .block-editor-block-list__layout h2 {
+// Headings inside this plugin's blocks keep the player's text colour in the editor.
+.editor-styles-wrapper :is(.wp-block-h5ap-audioplayer, .wp-block-h5ap-audioplaylist, .wp-block-h5ap-radio-player) h2 {
     color: inherit;
 }
 
-.sticky-close {
+.h5ap-sticky-close {
     display: none;
 }
 
@@ -28,7 +15,7 @@
     right: 50%;
     transform: translateX(-50%);
 
-    .sticky-close {
+    .h5ap-sticky-close {
         position: absolute;
         top: -27px;
         right: -7px;
@@ -51,14 +38,14 @@
     }
 
     &:hover {
-        .sticky-close {
+        .h5ap-sticky-close {
             opacity: 1;
         }
     }
 }
 
 @media (max-width: 767px) {
-    .plyr .plyr__time+.plyr__time:not(.skin_default .plyr__time+.plyr__time) {
+    .plyr .plyr__time+.plyr__time:not(.h5ap-skin_default .plyr__time+.plyr__time) {
         display: block;
     }
 }
@@ -100,19 +87,15 @@
     background-color: transparent;
 }
 
-.skin_default .plyr.plyr--audio button:focus,
-.skin_playlist1 .plyr.plyr--audio button:focus {
+.h5ap-skin_default .plyr.plyr--audio button:focus,
+.h5ap-skin_playlist1 .plyr.plyr--audio button:focus {
     background-color: var(--plyr-color-main, #00b2ff);
     color: #fff;
 }
 
 
-:root {
-    --loader-width: 100%;
-}
-
 .h5ap_lp {
-    width: var(--loader-width);
+    width: 100%;
     padding: 1rem;
     border: 1px solid #ddd;
     // margin-bottom: 1rem;
@@ -121,7 +104,7 @@
     box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.06), 0px 1px 3px rgba(0, 0, 0, 0.05);
 }
 
-.bar {
+.h5ap-bar {
     position: relative;
     width: 100%;
     height: 0.5rem;
@@ -131,11 +114,11 @@
     background-color: #d0d8dd;
 }
 
-.bar:last-child {
+.h5ap-bar:last-child {
     margin-bottom: 0;
 }
 
-.bar:after {
+.h5ap-bar:after {
     content: "";
     display: block;
     position: absolute;
@@ -159,7 +142,7 @@
     }
 }
 
-.skin_default {
+.h5ap-skin_default {
     position: relative;
     // z-index: 999999 !important;
 

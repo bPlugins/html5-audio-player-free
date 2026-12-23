@@ -3,7 +3,7 @@ import React from 'react';
 const CloseStickyIcon = ({ onClick }) => {
     return (
         <button
-            className="close-sticky-player sticky-close"
+            className="h5ap-close-sticky-player h5ap-sticky-close"
             onClick={onClick}
             aria-label="Close sticky player"
         >

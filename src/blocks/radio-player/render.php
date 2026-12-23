@@ -29,7 +29,7 @@ if ($lazy_load_attr === 'default') {
 }
 $attributes['lazyLoad'] = $lazy_load;
 
-// Signatures for Google Drive / SoundCloud links, so the player script can use the audio proxy.
+// Signatures for Google Drive links, so the player script can use the audio proxy.
 $h5ap_proxy_sigs = h5ap_collect_proxy_sigs($attributes);
 // Track signatures for the listen counter (Analytics), printed once in the footer.
 \H5APPlayer\Analytics\Analytics::remember_sources($attributes);
@@ -50,8 +50,8 @@ $wrapper_attributes = get_block_wrapper_attributes();
     <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
     <?php if ($loader) { ?>
         <div class='h5ap_lp'>
-            <div class='bar bar-1'></div>
-            <div class='bar bar-1'></div>
+            <div class='h5ap-bar h5ap-bar-1'></div>
+            <div class='h5ap-bar h5ap-bar-1'></div>
         </div>
     <?php } ?>
 </div>

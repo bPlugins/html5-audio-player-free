@@ -91,8 +91,8 @@ class AudioPlayer
     // CREATE TWO FUNCTIONS TO HANDLE THE COLUMN
     function h5ap_columns_head_only_audioplayer($defaults){
         unset($defaults['date']);
-        $defaults['shortcode'] = 'ShortCode';
-        $defaults['date'] = 'Date';
+        $defaults['shortcode'] = __('Shortcode', 'html5-audio-player');
+        $defaults['date'] = __('Date', 'html5-audio-player');
         return $defaults;
     }
 

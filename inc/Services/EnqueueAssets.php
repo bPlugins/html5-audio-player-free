@@ -19,6 +19,7 @@ class EnqueueAssets
     public function register()
     {
         add_action("wp_enqueue_scripts", [$this, 'publicAssets']);
+        add_action("wp_enqueue_scripts", [$this, 'skipUnusedBlockStyles'], 100);
         add_action("admin_enqueue_scripts", [$this, 'adminAssets']);
         add_action('elementor/preview/enqueue_scripts', [$this, 'elementorPreviewAssets']);
     }
@@ -39,14 +40,21 @@ class EnqueueAssets
      */
     public function publicAssets() {
         // A style handle without a file: the plugin's small front-end rules are added to it inline.
+        // Nothing is enqueued here. The files load only on pages that show a player: every player (block,
+        // shortcode, Elementor widget) loads Plyr, and Plyr depends on these handles.
         wp_register_style('h5ap-public', false, array(), H5AP_VERSION);
-        wp_enqueue_style('h5ap-public');
-        wp_register_script('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/js/plyr.min.js', array('jquery'), H5AP_VERSION, false);
+        // Old iOS devices (12 and below): show the native controls of audio elements that Plyr did not take over.
+        wp_register_script('h5ap-legacy-ios', H5AP_PLUGIN_DIR . 'assets/js/legacy-ios.js', array(), H5AP_VERSION, true);
+        wp_register_script('h5ap-plyr', H5AP_PLUGIN_DIR . 'assets/js/plyr.min.js', array('jquery'), H5AP_VERSION, false);
 
         // Transcript script/style: registered here, enqueued only when a transcript is shown.
         \H5APPlayer\Helper\Transcript::register_assets();
 
-        wp_enqueue_style('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/css/plyr.css', array(), H5AP_VERSION, 'all');
+        wp_register_style('h5ap-plyr', H5AP_PLUGIN_DIR . 'assets/css/plyr.css', array(), H5AP_VERSION, 'all');
+        // The block code may have registered Plyr first, so the dependencies are added to whichever registration won.
+        self::addDependency(wp_styles(), 'h5ap-plyr', 'h5ap-public');
+        self::addDependency(wp_scripts(), 'h5ap-plyr', 'h5ap-legacy-ios');
+        h5ap_register_plyr_alias();
 
         $h5ap_settings = [
             'speed' => explode(',', Functions::getSetting('speed', '0.5, 1, 1.5, 2.0, 2.5')),
@@ -67,14 +75,80 @@ class EnqueueAssets
 
         // Exposed on the Plyr library script so window.h5apPlayer.ajaxUrl
         // (used to build the Google Drive proxy URL) is available wherever Plyr loads.
-        wp_localize_script('bplugins-plyrio', 'h5apPlayer', $h5ap_settings);
+        wp_localize_script('h5ap-plyr', 'h5apPlayer', $h5ap_settings);
 
         // Plyr takes its icons and blank video from the plugin, not from cdn.plyr.io. The icons stay in the page (not
         // referenced from the file), as before, because the player skins point at them with #plyr-play and so on.
-        wp_add_inline_script('bplugins-plyrio', self::plyrDefaultsScript('h5apPlayer'));
+        wp_add_inline_script('h5ap-plyr', self::plyrDefaultsScript('h5apPlayer'));
 
         if ( Functions::getSetting('h5ap_loading_spinner', true, true) ) {
             $this->loadingSpinner();
+        }
+    }
+
+    /**
+     * Classic themes: WordPress loads the style of every registered block on every page. Our block styles (and Plyr,
+     * which they need) are taken off again when the page shows no player. A player that renders anyway (a widget,
+     * a template) adds them back when it renders, as WordPress does for every block.
+     */
+    public function skipUnusedBlockStyles() {
+        if (is_admin() || wp_should_load_separate_core_block_assets() || $this->pageMayShowPlayer()) {
+            return;
+        }
+        foreach (array('h5ap-audioplayer-style', 'h5ap-audioplaylist-style', 'h5ap-radio-player-style', 'h5ap-plyr') as $handle) {
+            wp_dequeue_style($handle);
+        }
+    }
+
+    /**
+     * True when a post on this page, or a block widget, has one of the plugin's blocks or shortcodes.
+     */
+    private function pageMayShowPlayer() {
+        $contents = array();
+        global $wp_query;
+        if ($wp_query instanceof \WP_Query && !empty($wp_query->posts)) {
+            foreach ($wp_query->posts as $post) {
+                if ($post instanceof \WP_Post) {
+                    // Pages built with Elementor load the widget's files through Elementor.
+                    if (get_post_meta($post->ID, '_elementor_edit_mode', true) === 'builder') {
+                        return true;
+                    }
+                    $contents[] = $post->post_content;
+                }
+            }
+        }
+        foreach (array('widget_block' => 'content', 'widget_text' => 'text', 'widget_custom_html' => 'content') as $option => $key) {
+            $widgets = get_option($option);
+            if (is_array($widgets)) {
+                foreach ($widgets as $widget) {
+                    if (is_array($widget) && isset($widget[$key]) && is_string($widget[$key])) {
+                        $contents[] = $widget[$key];
+                    }
+                }
+            }
+        }
+        $tags = array('h5ap_player', 'player', 'h5ap_audio_player', 'audio_player', 'bypass_audio_player', 'h5ap_radio_player');
+        foreach ($contents as $content) {
+            // A reusable block (synced pattern) may hold a player.
+            if (strpos($content, '<!-- wp:h5ap/') !== false || strpos($content, '<!-- wp:block ') !== false) {
+                return true;
+            }
+            foreach ($tags as $tag) {
+                if (has_shortcode($content, $tag)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Adds $dependency to a registered script or style handle, once.
+     */
+    private static function addDependency($dependencies, $handle, $dependency) {
+        $item = $dependencies->query($handle, 'registered');
+        if ($item && !in_array($dependency, $item->deps, true)) {
+            $item->deps[] = $dependency;
         }
     }
 
@@ -121,7 +195,7 @@ class EnqueueAssets
         $style = is_readable($dir . 'css/loading-spinner.css') ? file_get_contents($dir . 'css/loading-spinner.css') : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file.
 
         if ($script) {
-            wp_add_inline_script('bplugins-plyrio', $script);
+            wp_add_inline_script('h5ap-plyr', $script);
         }
         if ($style) {
             wp_add_inline_style('h5ap-public', $style);
@@ -169,23 +243,22 @@ class EnqueueAssets
             wp_enqueue_script('h5ap-autoplay-mute', H5AP_PLUGIN_DIR . 'assets/js/autoplay-mute.js', array('jquery'), H5AP_VERSION, true);
             
             // player assets for preview and sticky player logic
-            wp_enqueue_style('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/css/plyr.css', array(), H5AP_VERSION);
+            wp_enqueue_style('h5ap-plyr', H5AP_PLUGIN_DIR . 'assets/css/plyr.css', array(), H5AP_VERSION);
             wp_enqueue_style('h5ap-player', H5AP_PLUGIN_DIR . 'build/player.css', array(), H5AP_VERSION);
 
             wp_enqueue_script('h5ap-admin',  H5AP_PLUGIN_DIR . 'build/admin.js', array('jquery'), H5AP_VERSION, true);
-            wp_enqueue_script('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/js/plyr.min.js', array('jquery'), H5AP_VERSION, false);
-            wp_enqueue_script('h5ap-player', H5AP_PLUGIN_DIR . 'build/player.js', array('jquery', 'bplugins-plyrio'), H5AP_VERSION, true);
+            wp_enqueue_script('h5ap-plyr', H5AP_PLUGIN_DIR . 'assets/js/plyr.min.js', array('jquery'), H5AP_VERSION, false);
+            wp_enqueue_script('h5ap-player', H5AP_PLUGIN_DIR . 'build/player.js', array('jquery', 'h5ap-plyr'), H5AP_VERSION, true);
 
             // Here too, Plyr takes its icons and blank video from the plugin, not from cdn.plyr.io (once, if the block editor has not done it).
-            $plyr_data = wp_scripts()->get_data('bplugins-plyrio', 'data');
+            $plyr_data = wp_scripts()->get_data('h5ap-plyr', 'data');
             if (!is_string($plyr_data) || strpos($plyr_data, 'h5apPlyrAssets') === false) {
-                wp_localize_script('bplugins-plyrio', 'h5apPlyrAssets', self::plyrAssetUrls());
-                wp_add_inline_script('bplugins-plyrio', self::plyrDefaultsScript('h5apPlyrAssets'));
+                wp_localize_script('h5ap-plyr', 'h5apPlyrAssets', self::plyrAssetUrls());
+                wp_add_inline_script('h5ap-plyr', self::plyrDefaultsScript('h5apPlyrAssets'));
             }
 
             wp_localize_script('h5ap-admin', 'h5apAdmin', array(
                 'ajaxUrl' => admin_url('admin-ajax.php'),
-                'website' => site_url(),
                 'transcript' => array(
                     'import'   => __('Import SRT / VTT file', 'html5-audio-player'),
                     'tooBig'   => __('This file is larger than 2 MB. Please choose a smaller SRT or VTT file.', 'html5-audio-player'),
@@ -204,7 +277,7 @@ class EnqueueAssets
                 'lazyLoad' => (bool) Functions::getSetting('h5ap_lazy_load', false),
                 'ajaxUrl' => admin_url('admin-ajax.php'),
             ];
-            wp_localize_script('bplugins-plyrio', 'h5apPlayer', $h5ap_admin_player_settings);
+            wp_localize_script('h5ap-plyr', 'h5apPlayer', $h5ap_admin_player_settings);
             wp_localize_script('h5ap-player', 'h5apPlayer', $h5ap_admin_player_settings);
             wp_enqueue_style('h5ap-help', H5AP_PLUGIN_DIR . 'admin/css/style.css', array(), H5AP_VERSION);
         }

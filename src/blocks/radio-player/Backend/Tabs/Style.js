@@ -4,16 +4,18 @@ import './../../../../../../bpl-tools/Components/style.scss';
 import { ColorControl } from './../../../../../../bpl-tools/Components/ColorControl/ColorControl';
 import ColorsControl from './../../../../../../bpl-tools/Components/ColorsControl/ColorsControl';
 import SolidBackground from './../../../../../../bpl-tools/Components/SolidBackground/SolidBackground';
-import Notice from './../../../../../../bpl-tools/Components/Notice';
+import ProNotice from '../../../components/ProNotice';
 import { Panel, PanelBody, PanelRow, __experimentalUnitControl as UnitControl } from '@wordpress/components';
 import { produce } from 'immer';
 
-const Style = ({ attributes, setAttributes }) => {
+const Style = ({ attributes, rawAttributes, setAttributes }) => {
+    // Shown values are cleaned; a change is written on top of the saved styles so no other saved key changes.
     const { styles, skin, width, sourceType } = attributes;
+    const savedStyles = (rawAttributes && rawAttributes.styles) || styles;
     const { title, statusText, track, secondaryBackground } = styles;
 
     const updateStyles = (key, value) => {
-        const newStyles = produce(styles, (draft) => {
+        const newStyles = produce(savedStyles, (draft) => {
             draft[key] = value;
         });
         setAttributes({ styles: newStyles });
@@ -77,7 +79,7 @@ const Style = ({ attributes, setAttributes }) => {
 
                 <hr />
 
-                <Notice status='premium' isIcon={true}>{getPremiumNoticeText()}</Notice>
+                <ProNotice>{getPremiumNoticeText()}</ProNotice>
             </PanelBody>
         </Panel>
     )

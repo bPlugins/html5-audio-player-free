@@ -68,7 +68,7 @@ class H5AP {
     }
 
     //remove focus
-    $(".skin_default .plyr__control").on("focus", function () {
+    $(".h5ap-skin_default .plyr__control").on("focus", function () {
       setTimeout(() => {
         this.blur();
       }, 1000);
@@ -195,17 +195,17 @@ class H5AP {
 
     //apply stamp player style
     if (options.skin === "stamp" && color != "") {
-      $(audioPlayer).find(".StampAudioPlayerSkin button svg").css("fill", color);
-      $(audioPlayer).find(".StampAudioPlayerSkin .extraOptions .audioTitle").css("color", color);
-      $(audioPlayer).find(".StampAudioPlayerSkin .mainOptions .controls .audioProgressView .progressWrap .currentTime").css("color", color);
-      $(audioPlayer).find(".StampAudioPlayerSkin .mainOptions .controls .audioProgressView .progressWrap .totalTime").css("color", color);
-      $(audioPlayer).find(".StampAudioPlayerSkin .mainOptions .controls .playPauseAudio").css("border-color", color);
-      $(audioPlayer).find(".audioTitle").text(title);
+      $(audioPlayer).find(".h5ap-StampAudioPlayerSkin button svg").css("fill", color);
+      $(audioPlayer).find(".h5ap-StampAudioPlayerSkin .h5ap-extraOptions .h5ap-audioTitle").css("color", color);
+      $(audioPlayer).find(".h5ap-StampAudioPlayerSkin .h5ap-mainOptions .h5ap-controls .h5ap-audioProgressView .h5ap-progressWrap .h5ap-currentTime").css("color", color);
+      $(audioPlayer).find(".h5ap-StampAudioPlayerSkin .h5ap-mainOptions .h5ap-controls .h5ap-audioProgressView .h5ap-progressWrap .h5ap-totalTime").css("color", color);
+      $(audioPlayer).find(".h5ap-StampAudioPlayerSkin .h5ap-mainOptions .h5ap-controls .h5ap-playPauseAudio").css("border-color", color);
+      $(audioPlayer).find(".h5ap-audioTitle").text(title);
     }
 
     // responsive design if container width less than 500px
     if ($(audioPlayer).width() < 500 && skin === "fusion") {
-      $(audioPlayer).addClass("skinFusionMobile");
+      $(audioPlayer).addClass("h5ap-skinFusionMobile");
     }
 
     //dynamic repeat button
@@ -232,15 +232,12 @@ class H5AP {
         $(this).attr("data-active", $(this).attr("data-active") === "true" ? "false" : "true");
       });
 
-    // update source if audio is not playing (soundcloud)
-    let intervalId = null;
     player.on("ready", function () {
       const loadingPlaceholder = player.elements.container?.nextElementSibling;
       if (loadingPlaceholder && loadingPlaceholder.classList.contains("h5ap_lp")) {
         loadingPlaceholder.style.display = "none";
       }
 
-      const currentSource = typeof player.source === 'string' ? player.source : (player.source?.sources?.[0]?.src || '');
       const container = player.elements.container;
       if (container) {
         const muteBtn = container.querySelector('button[data-plyr="mute"]');
@@ -256,305 +253,7 @@ class H5AP {
           ffBtn.setAttribute('aria-label', `Forward ${seekTime || 10}s`);
         }
       }
-
-      if (currentSource && typeof currentSource === 'string' && currentSource.includes("soundcloud")) {
-        player.speed = 1;
-        if (intervalId) {
-          clearInterval(intervalId);
-        }
-        intervalId = setInterval(
-          () => {
-            if (!player.playing) {
-              let tempSource = source;
-              if (source.includes("?")) {
-                tempSource = source + `&_${parseInt(Math.random(255) * 100)}`;
-              } else {
-                tempSource = source + `?_${parseInt(Math.random(255) * 100)}`;
-              }
-
-              player.source = {
-                type: "audio",
-                title: "Audio File",
-                sources: [
-                  {
-                    src: tempSource,
-                    type: "audio/mp3",
-                  },
-                ],
-              };
-            }
-          },
-          60 * 3 * 1000
-        );
-      }
     });
-  }
-
-  /**
-   *
-   * @param {String} stickyPlayer
-   */
-  stickyPlayer(stickyPlayer) {
-    const $ = jQuery;
-    const btnClose = $(stickyPlayer).find(".icon-no-alt");
-    const btnMinimize = $(stickyPlayer).find(".icon-minus");
-    const btnMaximize = $(stickyPlayer).find(".icon-plus");
-    const poster = $(stickyPlayer).data("poster");
-    const source = $(stickyPlayer).data("source");
-    const title = $(stickyPlayer).data("title");
-    const options = $(stickyPlayer).data("options");
-    const { initialVolume, skin, background } = options;
-    const otherControls = {};
-
-    if (options?.stickyDownload === true) {
-      otherControls.download = true;
-    }
-    if (options?.repeat === true) {
-      otherControls.repeat = true;
-    }
-
-    $(window).on("scroll", function () {
-      if (window.pageYOffset > 300) {
-        $(stickyPlayer).fadeIn();
-      }
-    });
-
-    //get player screen
-    let controls = "";
-    // The Simple sticky skin is part of Pro; a sticky player saved with it uses Fusion.
-    controls = this.skinFusion(poster, title, source, otherControls);
-
-    let storage = localStorage.getItem("h5apStickyplaying");
-    let option = { controls };
-    if (options?.remember && storage != "false") {
-      let plyr = localStorage.getItem("plyr");
-      // if (autoplay && plyr) {
-      //   plyr = JSON.parse(plyr);
-      //   plyr.volume = 0;
-      //   plyr.muted = true;
-      //   localStorage.setItem("plyr", JSON.stringify(plyr));
-      // } else if (plyr) {
-      plyr = JSON.parse(plyr);
-      plyr.volume = 0;
-      plyr.muted = true;
-      localStorage.setItem("plyr", JSON.stringify(plyr));
-      // }
-    }
-
-    const player = new Plyr($(stickyPlayer).find("audio"), option);
-
-    player.speed = 1;
-
-    if (storage != "false") {
-      storage = JSON.parse(storage);
-      setTimeout(() => {
-        player.volume = 0.5;
-        player.currentTime = storage?.time;
-      }, 100);
-      player.play();
-    }
-
-    // setTimeout(() => {
-    //   player.play();
-    // }, 2000);
-
-    //close player
-    btnClose.on("click", function () {
-      $(stickyPlayer).fadeOut();
-      $(stickyPlayer).remove();
-      player.stop();
-    });
-
-    // minimize player
-    btnMinimize.on("click", function () {
-      $(stickyPlayer).addClass("minimized");
-      $(stickyPlayer).removeClass("maximized");
-    });
-
-    btnMaximize.on("click", function () {
-      $(stickyPlayer).addClass("maximized");
-      $(stickyPlayer).removeClass("minimized");
-    });
-
-    //set initial volume
-    const safeInitialVolume = isNaN(parseFloat(initialVolume)) ? 50 : parseFloat(initialVolume);
-    player.volume = safeInitialVolume / 100;
-
-    $(stickyPlayer)
-      .find('[data-plyr="repeat"]')
-      .on("click", function () {
-        $(this).attr("data-active", $(this).attr("data-active") === "true" ? "false" : "true");
-      });
-    if (options?.repeat === true) {
-      $(stickyPlayer).find('[data-plyr="repeat"]').attr("data-active", "true");
-    }
-    player.on("ended", function () {
-      const repeat = $(stickyPlayer).find('[data-plyr="repeat"]').attr("data-active");
-      if (repeat === "true") {
-        player.play();
-      }
-    });
-
-    // player.on("pause", function () {
-    //   console.log("source", player.source);
-    //   console.log("md5", MD5(decodeURI(player.source)).toString());
-    // });
-
-    // set cookie if there
-    window.onbeforeunload = () => {
-      // const e = event || window.event;
-      // e.preventDefault();
-      if (player.playing) {
-        const object = { time: player.currentTime };
-        if (stickyPlayer[0]) {
-          object.html = controls;
-          object.source = player.source;
-        }
-        localStorage.setItem("h5apStickyplaying", JSON.stringify(object));
-      } else {
-        localStorage.setItem("h5apStickyplaying", false);
-      }
-    };
-
-    // if (!source) {
-    //   const downloadBtn = $(stickyPlayer).find(".plyr__download");
-    //   downloadBtn.hide();
-    // }
-  }
-
-  /**
-   *
-   * @param {String} stickyPlayer
-   */
-  stickyPlayer2(stickyPlayer, optionss = false, infoss = false) {
-    const detector = this.getDetectorData(stickyPlayer, { options: optionss, infos: infoss, initializer: "stickyPlayer2" });
-    if (!detector) return false;
-    const { wrapper, options } = detector;
-
-    const $ = jQuery;
-    const btnClose = $(wrapper).find(".icon-no-alt");
-    const btnMinimize = $(wrapper).find(".icon-minus");
-    const btnMaximize = $(wrapper).find(".icon-plus");
-    const poster = $(wrapper).data("poster");
-    const source = $(wrapper).data("source");
-    const title = $(wrapper).data("title");
-    // const options = $(stickyPlayer).data("options");
-    const { initialVolume, skin, background } = options;
-    const otherControls = {};
-
-    // remove attributes
-    $(wrapper).removeAttr("data-poster");
-    $(wrapper).removeAttr("data-source");
-    $(wrapper).removeAttr("data-title");
-    $(wrapper).removeAttr("data-options");
-
-    if (options?.stickyDownload === true) {
-      otherControls.download = true;
-    }
-    if (options?.repeat === true) {
-      otherControls.repeat = true;
-    }
-
-    $(window).on("scroll", function () {
-      if (window.pageYOffset > 300) {
-        $(wrapper).fadeIn();
-      }
-    });
-
-    //get player screen
-    let controls = "";
-    // The Simple sticky skin is part of Pro; a sticky player saved with it uses Fusion.
-    controls = this.skinFusion(poster, title, source, otherControls);
-
-    let storage = localStorage.getItem("h5apStickyplaying");
-    let option = { controls };
-    if (options?.remember && storage != "false") {
-      let plyr = localStorage.getItem("plyr") || "{}";
-      plyr = JSON.parse(plyr);
-      plyr.volume = 0;
-      plyr.muted = true;
-      localStorage.setItem("plyr", JSON.stringify(plyr));
-    }
-
-    const player = new Plyr($(wrapper).find("audio"), option);
-
-    if (storage != "false") {
-      storage = JSON.parse(storage);
-      setTimeout(() => {
-        player.volume = 0.5;
-        player.currentTime = storage?.time;
-      }, 100);
-      player.play();
-    }
-
-    //close player
-    btnClose.on("click", function () {
-      $(wrapper).fadeOut();
-      $(wrapper).remove();
-      player.stop();
-    });
-
-    // minimize player
-    btnMinimize.on("click", function () {
-      $(wrapper).addClass("minimized");
-      $(wrapper).removeClass("maximized");
-    });
-
-    btnMaximize.on("click", function () {
-      $(wrapper).addClass("maximized");
-      $(wrapper).removeClass("minimized");
-    });
-
-    //set initial volume
-    const safeInitialVolume = isNaN(parseFloat(initialVolume)) ? 50 : parseFloat(initialVolume);
-    player.volume = safeInitialVolume / 100;
-
-    $(wrapper)
-      .find('[data-plyr="repeat"]')
-      .on("click", function () {
-        $(this).attr("data-active", $(this).attr("data-active") === "true" ? "false" : "true");
-      });
-    if (options?.repeat === true) {
-      $(wrapper).find('[data-plyr="repeat"]').attr("data-active", "true");
-    }
-
-    player.on("ended", function () {
-      const repeat = $(wrapper).find('[data-plyr="repeat"]').attr("data-active");
-      if (repeat === "true") {
-        player.play();
-      }
-    });
-
-    //draggble
-    // new Dragable(wrapper, {
-    //   setPosition: false,
-    //   useGPU: false,
-    //   onDrag: (element) => {
-    //     if (element) {
-    //       element.style.bottom = "100%";
-    //     }
-    //   },
-    //   handle: $(wrapper).find(".rewind_play_fastforward")[0],
-    // });
-    // $(wrapper).find(".rewind_play_fastforward").css("cursor", "move");
-  }
-
-  /**
-   *
-   * @param {*} player
-   */
-  disableOtherPlayer(player, play = true) {
-    const $ = jQuery;
-    const players = $("audio");
-    players.each(function () {
-      $(this)[0].pause();
-    });
-
-    if (play) {
-      player?.play();
-    } else {
-      player?.pause();
-    }
   }
 
   /**
@@ -577,13 +276,13 @@ class H5AP {
         : "";
     const repeat =
       otherControls?.repeat === true
-        ? `<button type="button" data-active="false" class="plyr__control" aria-label="Repeat" title="Repeat" data-plyr="repeat"><svg class="icon" aria-hidden="true" focusable="false">
+        ? `<button type="button" data-active="false" class="plyr__control" aria-label="Repeat" title="Repeat" data-plyr="repeat"><svg class="h5ap-icon" aria-hidden="true" focusable="false">
         <use xlink:href="#h5ap-exchange"></use></svg></button>`
         : "";
     const playlist = otherControls?.playlist === true ? `<button type="button" class="plyr__control" data-active="true" aria-label="Playlist" title="Playlist" data-plyr="playlist"><span class="dashicons dashicons-playlist-audio" aria-hidden="true"></span></button>` : "";
-    return `<div class="plyr__controls radius">
-    <div class="plyr__controls rewind_play_fastforward">
-    <img class="thumbnails" src="${escURL(poster)}" alt="${String(title || 'Audio thumbnail').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}">
+    return `<div class="plyr__controls h5ap-radius">
+    <div class="plyr__controls h5ap-rewind_play_fastforward">
+    <img class="h5ap-thumbnails" src="${escURL(poster)}" alt="${String(title || 'Audio thumbnail').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}">
     <div class="plyr__controls">
     <button type="button" class="plyr__control" aria-label="Rewind {seektime}s" title="Rewind {seektime}s" data-plyr="rewind">
       <svg role="presentation"><use xlink:href="#plyr-rewind"></use></svg>
@@ -601,11 +300,11 @@ class H5AP {
     </button>
     </div>
     </div>
-    <div class="infos">
-      <div class="title">
+    <div class="h5ap-infos">
+      <div class="h5ap-title">
         <h3>${escHTML(title)}</h3>
     </div>
-        <div class="time_progress">
+        <div class="h5ap-time_progress">
         <div class="plyr__time plyr__time--current" aria-label="Current time">00:00</div>
         <div class="plyr__progress">
           <input data-plyr="seek" type="range" min="0" max="100" step="0.01" value="0" aria-label="Seek">
@@ -615,13 +314,13 @@ class H5AP {
         <div class="plyr__time plyr__time--duration" aria-label="Duration">00:00</div>
         </div>
       </div>
-    <div class="other_controls">
-      <div class="extra_controls">
+    <div class="h5ap-other_controls">
+      <div class="h5ap-extra_controls">
         ${download}
         ${repeat}
         ${playlist}
       </div>
-      <div class="volume_controls">
+      <div class="h5ap-volume_controls">
       <button type="button" class="plyr__control" aria-label="Mute" data-plyr="mute">
           <svg class="icon--pressed" role="presentation"><use xlink:href="#plyr-muted"></use></svg>
           <svg class="icon--not-pressed" role="presentation"><use xlink:href="#plyr-volume"></use></svg>
@@ -637,53 +336,53 @@ class H5AP {
   }
 
   skinStamp() {
-    return `<div class="StampAudioPlayerSkin radius">
-     <button type="button" class="muteUnmute plyr__control" aria-label="Mute" data-plyr="mute"><svg class="icon--pressed" aria-hidden="true" focusable="false"><use xlink:href="#plyr-muted"></use></svg><svg class="icon--not-pressed" aria-hidden="true" focusable="false"><use xlink:href="#plyr-volume"></use></svg></button>
-     <div class="extraOptions">
-     <h3 class="audioTitle">Audio Title</h3>
+    return `<div class="h5ap-StampAudioPlayerSkin h5ap-radius">
+     <button type="button" class="h5ap-muteUnmute plyr__control" aria-label="Mute" data-plyr="mute"><svg class="icon--pressed" aria-hidden="true" focusable="false"><use xlink:href="#plyr-muted"></use></svg><svg class="icon--not-pressed" aria-hidden="true" focusable="false"><use xlink:href="#plyr-volume"></use></svg></button>
+     <div class="h5ap-extraOptions">
+     <h3 class="h5ap-audioTitle">Audio Title</h3>
 
-     <div class="audioSound">
+     <div class="h5ap-audioSound">
      <input data-plyr="volume" type="range" name="sound" id="audioRange" value=".5" min="0" max="1" step="0.001" />
       </div>
       </div>
 
-     <div class="mainOptions">
-     <button class="leftAudio plyr__controls__item plyr__control" aria-label="Rewind {seektime}s" title="Rewind {seektime}s" data-plyr="rewind"><svg aria-hidden="true" focusable="false"><use xlink:href="#plyr-rewind"></use></svg></button>
+     <div class="h5ap-mainOptions">
+     <button class="h5ap-leftAudio plyr__controls__item plyr__control" aria-label="Rewind {seektime}s" title="Rewind {seektime}s" data-plyr="rewind"><svg aria-hidden="true" focusable="false"><use xlink:href="#plyr-rewind"></use></svg></button>
 
-     <div class="controls">
-     <div class="play_forward_rewind">
+     <div class="h5ap-controls">
+     <div class="h5ap-play_forward_rewind">
       <button class="plyr__controls__item plyr__control" aria-label="Rewind {seektime}s" title="Rewind {seektime}s" data-plyr="rewind"><svg aria-hidden="true" focusable="false"><use xlink:href="#plyr-rewind"></use></svg></button>
-      <button class="plyr__controls__item plyr__control playPauseAudio" type="button" data-plyr="play" aria-label="Play"><svg class="icon--pressed" aria-hidden="true" focusable="false"><use xlink:href="#plyr-pause"></use></svg><svg class="icon--not-pressed" aria-hidden="true" focusable="false"><use xlink:href="#plyr-play"></use></svg></button>
+      <button class="plyr__controls__item plyr__control h5ap-playPauseAudio" type="button" data-plyr="play" aria-label="Play"><svg class="icon--pressed" aria-hidden="true" focusable="false"><use xlink:href="#plyr-pause"></use></svg><svg class="icon--not-pressed" aria-hidden="true" focusable="false"><use xlink:href="#plyr-play"></use></svg></button>
       <button class="plyr__controls__item plyr__control" aria-label="Forward {seektime}s" title="Forward {seektime}s" data-plyr="fast-forward"><svg aria-hidden="true" focusable="false"><use xlink:href="#plyr-fast-forward"></use></svg></button>
      </div>
 
-     <div class="audioProgressView">
-      <div class="progressWrap">
-      <span class="currentTime plyr__time--current">00:00</span>
+     <div class="h5ap-audioProgressView">
+      <div class="h5ap-progressWrap">
+      <span class="h5ap-currentTime plyr__time--current">00:00</span>
       <div class="plyr__controls__item plyr__progress__container"><div class="plyr__progress"><input data-plyr="seek" type="range" min="0" max="100" step="0.01" value="0" autocomplete="off" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="plyr-seek-7930" aria-valuetext="00:00 of 03:05" seek-value="14.901800327332243" style="--value:0%;"><progress class="plyr__progress__buffer" min="0" max="100" value="0" role="progressbar" aria-hidden="true">% buffered</progress><span class="plyr__tooltip" style="left: 11.2357%;">00:20</span></div></div>
-      <span class="totalTime plyr__time--duration">00:00</span>
+      <span class="h5ap-totalTime plyr__time--duration">00:00</span>
         </div>
         </div>
       </div>
 
-     <button class="rightAudio plyr__controls__item plyr__control" aria-label="Forward {seektime}s" title="Forward {seektime}s" data-plyr="fast-forward"><svg aria-hidden="true" focusable="false"><use xlink:href="#plyr-fast-forward"></use></svg></button>
+     <button class="h5ap-rightAudio plyr__controls__item plyr__control" aria-label="Forward {seektime}s" title="Forward {seektime}s" data-plyr="fast-forward"><svg aria-hidden="true" focusable="false"><use xlink:href="#plyr-fast-forward"></use></svg></button>
       </div>
       </div>`;
   }
 
   skinWave(poster = "", title = "", author = "") {
-    return `<div class="wave radius">
-      <div class="thumb">
+    return `<div class="h5ap-wave h5ap-radius">
+      <div class="h5ap-thumb">
         <img src="${escURL(poster)}" />
       </div>
-      <div class="info-wave">
-        <div class="wave">
+      <div class="h5ap-info-wave">
+        <div class="h5ap-wave">
           <canvas id="wave-canvas"></canvas>
           <div class="plyr__time plyr__time--current" aria-label="Current time">00:00</div>
           <div class="plyr__time plyr__time--duration" aria-label="Duration">00:00</div>
         </div>
-        <div class="info">
-          <div class="play">
+        <div class="h5ap-info">
+          <div class="h5ap-play">
             <button type="button" class="plyr__control" aria-label="Play, {title}" data-plyr="play">
               <svg class="icon--pressed" role="presentation"><use xlink:href="#plyr-pause"></use></svg>
               <svg class="icon--not-pressed" role="presentation"><use xlink:href="#plyr-play"></use></svg>
@@ -691,11 +390,11 @@ class H5AP {
               <span class="label--not-pressed plyr__tooltip" role="tooltip">Play</span>
             </button>
           </div>
-          <div class="title-author">
+          <div class="h5ap-title-author">
             ${title && `<h2 title="${escHTML(title)}">${escHTML(title)}</h2>`}
             ${author && `<p>${escHTML(author)}</p>`}
           </div>
-          <div class="volume_controls">
+          <div class="h5ap-volume_controls">
             <button type="button" class="plyr__control" aria-label="Mute" data-plyr="mute">
                 <svg class="icon--pressed" role="presentation"><use xlink:href="#plyr-muted"></use></svg>
                 <svg class="icon--not-pressed" role="presentation"><use xlink:href="#plyr-volume"></use></svg>
@@ -709,46 +408,6 @@ class H5AP {
         </div>
       </div>
     </div>`;
-  }
-
-  getDetectorData(wrapper, data = {}) {
-    let mediaElement = null;
-    let { options, infos, initializer, selector } = data;
-
-    // get the exact wrapper
-    if (wrapper === null) {
-      return false;
-    }
-    if (typeof wrapper[0] !== "undefined") {
-      wrapper.map((index, item) => {
-        this[initializer](item, options, infos);
-      });
-      return false;
-    }
-    if (typeof wrapper.length !== "undefined" && wrapper.length === 0) {
-      return false;
-    }
-    if (wrapper.querySelector(selector) !== null) {
-      wrapper = wrapper.querySelector(selector);
-    }
-
-    //get data from attribute if it not pass in function
-    if (!options && jQuery(wrapper).attr("data-options") != undefined) {
-      options = JSON.parse(jQuery(wrapper).attr("data-options"));
-    }
-
-    if (!infos && jQuery(wrapper).attr("data-infos") != undefined) {
-      infos = JSON.parse(jQuery(wrapper).attr("data-infos"));
-    }
-
-    mediaElement = wrapper.querySelector("audio");
-
-    return {
-      wrapper,
-      options,
-      infos,
-      mediaElement,
-    };
   }
 
   wave(wrapper, player, color = "#fff", background = "#333", waveType = "equalizer", sourceUrl = "") {

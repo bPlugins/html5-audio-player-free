@@ -282,43 +282,6 @@
 			font-weight: 700;
 			color: var(--an-title);
 		}
-
-		.h5ap-an-delta {
-			margin-left: 10px;
-			vertical-align: 1px;
-		}
-	}
-}
-
-// "Showing one player" chip under the hero line, with a button back to the whole site.
-.h5ap-an-filter {
-	display: inline-flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 6px 10px;
-	margin-top: 12px;
-	padding: 6px 8px 6px 12px;
-	background: var(--an-primary-soft);
-	border: 1px solid var(--an-primary-line);
-	font-size: 13px;
-	color: var(--an-content);
-
-	strong {
-		color: var(--an-title);
-	}
-
-	button {
-		padding: 4px 10px;
-		border: 1px solid var(--an-primary-line);
-		background: var(--an-surface);
-		color: var(--an-primary-dark);
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
-
-		&:hover {
-			border-color: var(--an-primary);
-		}
 	}
 }
 
@@ -384,20 +347,6 @@
 	justify-content: flex-end;
 	gap: 10px;
 	flex-wrap: wrap;
-}
-
-.h5ap-an-dates {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-
-	input[type="date"] {
-		min-height: 38px;
-		border: 1px solid var(--an-line);
-		border-radius: 0;
-		padding: 0 8px;
-		color: var(--an-title);
-	}
 }
 
 // Segmented control, like the dashboard's Gutenberg / Shortcode / Elementor tabs.
@@ -586,31 +535,6 @@
 	}
 }
 
-.h5ap-an-delta {
-	display: inline-flex;
-	align-items: center;
-	gap: 3px;
-	padding: 2px 7px;
-	font-size: 12px;
-	font-weight: 700;
-	background: var(--an-canvas);
-	color: var(--an-muted);
-
-	&.is-up {
-		background: var(--an-primary-soft);
-		color: var(--an-primary-dark);
-	}
-
-	&.is-down {
-		background: var(--an-danger-soft);
-		color: var(--an-danger);
-	}
-
-	span[aria-hidden] {
-		font-size: 9px;
-	}
-}
-
 // ---------- Panels ----------
 .h5ap-an-panel {
 	display: flex;
@@ -651,13 +575,10 @@
 
 		> .h5ap-an-panel__head,
 		> .h5ap-an-error,
-		> .h5ap-an-pager,
 		> .h5ap-an-upsell {
 			margin-left: 32px;
 			margin-right: 32px;
 		}
-
-		> .h5ap-an-pager,
 		> .h5ap-an-upsell {
 			margin-bottom: 28px;
 		}
@@ -671,37 +592,6 @@
 	font-weight: 600;
 	background: var(--an-primary-soft);
 	color: var(--an-primary-dark);
-}
-
-.h5ap-an-tools {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	flex-wrap: wrap;
-}
-
-.h5ap-an-select {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 13px;
-	color: var(--an-muted);
-
-	select {
-		min-height: 42px;
-		padding: 0 32px 0 12px;
-		border: 1px solid var(--an-line);
-		border-radius: 0;
-		color: var(--an-title);
-		font-weight: 500;
-		background-color: var(--an-surface);
-
-		&:hover,
-		&:focus {
-			border-color: var(--an-primary);
-			color: var(--an-title);
-		}
-	}
 }
 
 // ---------- Chart ----------
@@ -866,23 +756,6 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.h5ap-an-track-link {
-	padding: 0;
-	border: 0;
-	background: none;
-	font-size: 14px;
-	font-weight: 600;
-	text-align: left;
-	color: var(--an-title) !important;
-	text-decoration: none;
-	cursor: pointer;
-
-	&:hover {
-		color: var(--an-primary) !important;
-		text-decoration: underline;
-	}
-}
-
 .h5ap-an-track-cell {
 	position: relative;
 	padding-bottom: 20px !important;
@@ -958,33 +831,6 @@
 		background: var(--an-amber-soft);
 		color: var(--an-amber);
 	}
-}
-
-.h5ap-an-meter {
-	display: inline-flex;
-	align-items: center;
-	gap: 10px;
-
-	&__bar {
-		display: inline-block;
-		width: 80px;
-		height: 6px;
-		background: var(--an-canvas);
-
-		span {
-			display: block;
-			height: 100%;
-			background: var(--an-primary);
-		}
-	}
-}
-
-.h5ap-an-pager {
-	display: flex;
-	justify-content: flex-end;
-	align-items: center;
-	gap: 14px;
-	color: var(--an-muted);
 }
 
 // Light green box, like the dashboard's "Read the Full Documentation" block.
@@ -1127,8 +973,7 @@
 
 .h5ap-an-stack.is-loading > *,
 .h5ap-an-panel.is-loading > .h5ap-an-table-wrap,
-.h5ap-an-panel.is-loading > .h5ap-an-empty,
-.h5ap-an-panel.is-loading > .h5ap-an-pager {
+.h5ap-an-panel.is-loading > .h5ap-an-empty{
 	opacity: 0.5;
 	pointer-events: none;
 	transition: opacity 0.15s ease;
@@ -1258,17 +1103,6 @@
 	}
 }
 
-// ---------- States ----------
-.h5ap-an-loading {
-	display: flex;
-	justify-content: center;
-	padding: 40px 0;
-}
-
-.h5ap-an-muted {
-	color: var(--an-muted);
-}
-
 .h5ap-an-empty {
 	display: flex;
 	flex-direction: column;
@@ -1302,127 +1136,6 @@
 
 .h5ap-an-error {
 	color: var(--an-danger);
-}
-
-// ---------- Single track ----------
-.h5ap-an-track {
-	display: flex;
-	flex-direction: column;
-	gap: 24px;
-
-	&__head {
-		flex-direction: row;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 20px;
-	}
-
-	&__title {
-		min-width: 0;
-		flex: 1 1 300px;
-
-		h2 {
-			font-size: 24px;
-			font-weight: 600;
-			overflow-wrap: anywhere;
-		}
-
-		p {
-			display: flex;
-			align-items: center;
-			gap: 10px;
-			min-width: 0;
-			margin-top: 6px;
-		}
-	}
-}
-
-.h5ap-an-back {
-	align-self: flex-start;
-}
-
-.h5ap-an-source {
-	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	font-size: 12px;
-	color: var(--an-muted);
-}
-
-.h5ap-an-split {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-	gap: 24px;
-}
-
-// Funnel steps reuse the dashboard's numbered green squares.
-.h5ap-an-funnel {
-	display: grid;
-	gap: 16px;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-
-	li {
-		display: flex;
-		align-items: center;
-		gap: 14px;
-		margin: 0;
-	}
-
-	&__body {
-		flex: 1;
-		display: grid;
-		gap: 6px;
-		min-width: 0;
-	}
-
-	&__row {
-		display: flex;
-		justify-content: space-between;
-		gap: 10px;
-	}
-
-	&__label {
-		font-weight: 500;
-		color: var(--an-title);
-	}
-
-	&__value {
-		font-weight: 700;
-		color: var(--an-title);
-		font-variant-numeric: tabular-nums;
-
-		small {
-			font-weight: 400;
-			color: var(--an-muted);
-		}
-	}
-
-	&__track {
-		display: block;
-		height: 8px;
-		background: var(--an-canvas);
-
-		span {
-			display: block;
-			height: 100%;
-			background: var(--an-primary);
-			transition: width 0.4s ease;
-		}
-	}
-}
-
-.h5ap-an-step {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 32px;
-	height: 32px;
-	font-weight: 700;
-	background: var(--an-primary);
-	color: #fff;
 }
 
 // ---------- Footer: a quiet line, not another box ----------
@@ -1581,7 +1294,6 @@
 
 		> .h5ap-an-panel__head,
 		> .h5ap-an-error,
-		> .h5ap-an-pager,
 		> .h5ap-an-upsell {
 			margin-left: 16px;
 			margin-right: 16px;
@@ -1614,10 +1326,6 @@
 
 	.h5ap-an-footer {
 		padding: 0 16px;
-	}
-
-	.h5ap-an-split {
-		grid-template-columns: minmax(0, 1fr);
 	}
 }
 

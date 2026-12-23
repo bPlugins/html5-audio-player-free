@@ -84,7 +84,7 @@ const AudioPlayer = ({ attributes, id, isBackend = false }) => {
     return SkinComponent ? (
         <>
             <Style attributes={resolvedAttributes} id={id} />
-            <SkinComponent attributes={resolvedAttributes} containerRef={containerRef} playerRef={playerRef} className={`h5ap_skin ${stickyActive ? `h5ap-sticky${width === '100%' ? ' full-width' : ''}` : ''} `} />
+            <SkinComponent attributes={resolvedAttributes} containerRef={containerRef} playerRef={playerRef} className={`h5ap_skin ${stickyActive ? `h5ap-sticky${width === '100%' ? ' h5ap-full-width' : ''}` : ''} `} />
         </>
     ) : (
         <h2>Audio Player</h2>

@@ -26,8 +26,8 @@ function h5ap_player_shortcode($atts) {
 
   // Enqueue necessary assets for the player to function
   wp_enqueue_style('h5ap-public');
-  wp_enqueue_style('bplugins-plyrio');
-  wp_enqueue_script('bplugins-plyrio');
+  wp_enqueue_style('h5ap-plyr');
+  wp_enqueue_script('h5ap-plyr');
 
   // Enqueue block assets manually as render_block doesn't handle it for shortcodes
   wp_enqueue_script('h5ap-audioplayer-view-script');

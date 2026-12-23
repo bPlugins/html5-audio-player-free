@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				// the core data store.
 				$h5ap_asset_file = plugin_dir_path(__DIR__) . 'build/dashboard.asset.php';
 				$h5ap_asset = file_exists($h5ap_asset_file) ? include $h5ap_asset_file : [];
-				$h5ap_deps = array_unique(array_merge(isset($h5ap_asset['dependencies']) ? $h5ap_asset['dependencies'] : [], ['wp-core-data']));
+				$h5ap_deps = array_unique(array_merge(isset($h5ap_asset['dependencies']) ? $h5ap_asset['dependencies'] : [], ['wp-core-data', 'wp-util']));
 				wp_enqueue_script('h5ap-admin-script', H5AP_PLUGIN_DIR . 'build/dashboard.js', $h5ap_deps, isset($h5ap_asset['version']) ? $h5ap_asset['version'] : H5AP_VERSION, true);
 				
 				wp_set_script_translations('h5ap-admin-script', 'html5-audio-player', plugin_dir_path(__DIR__) . 'languages');
@@ -61,7 +61,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 				'html5-audio-player',
 				__('Add New', 'html5-audio-player'),
 				__(' &#8627; Add New', 'html5-audio-player'),
-				'edit_posts',
+				// Same capability as the player post type (capability_type 'page'), so the link never leads to "not allowed".
+				'edit_pages',
 				'html5-audio-player-add-new',
 				[$this, 'redirectToAddNew'],
 				1
@@ -71,7 +72,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				'html5-audio-player',
 				__('Add New', 'html5-audio-player'),
 				__(' &#8627; Add New', 'html5-audio-player'),
-				'edit_posts',
+				'edit_pages',
 				'html5-radio-player-add-new',
 				[$this, 'redirectToAddNewRadio'],
 				3

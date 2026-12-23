@@ -53,7 +53,7 @@ $track-radius: 5px;
   }
 }
 
-.StampAudioPlayerSkin {
+.h5ap-StampAudioPlayerSkin {
   width: 500px;
   max-width: 100%;
   margin: 0 auto;
@@ -115,7 +115,7 @@ $track-radius: 5px;
     }
   }
 
-  .mainOptions {
+  .h5ap-mainOptions {
     width: 100%;
     position: relative;
     overflow: hidden;
@@ -126,8 +126,8 @@ $track-radius: 5px;
       padding-bottom: 5px;
     }
 
-    .leftAudio,
-    .rightAudio {
+    .h5ap-leftAudio,
+    .h5ap-rightAudio {
       position: absolute;
       border: 1px solid #1d1d1d;
       bottom: 50%;
@@ -141,16 +141,16 @@ $track-radius: 5px;
       }
     }
 
-    .leftAudio {
+    .h5ap-leftAudio {
       left: -19px;
       padding: 10px 5px 10px 20px;
     }
-    .rightAudio {
+    .h5ap-rightAudio {
       right: -19px;
       padding: 10px 20px 10px 5px;
     }
 
-    .controls {
+    .h5ap-controls {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -159,7 +159,7 @@ $track-radius: 5px;
         flex-direction: column-reverse;
       }
 
-      .playPauseAudio {
+      .h5ap-playPauseAudio {
         border: 2px solid #fff;
         background: linear-gradient(to bottom, #636363, #363636);
         border-radius: 50%;
@@ -172,10 +172,10 @@ $track-radius: 5px;
         }
       }
 
-      .audioProgressView {
+      .h5ap-audioProgressView {
         width: 100%;
 
-        .progressWrap {
+        .h5ap-progressWrap {
           display: flex;
           align-items: center;
           justify-content: space-between;
@@ -191,8 +191,8 @@ $track-radius: 5px;
             margin: none;
           }
 
-          .currentTime,
-          .totalTime {
+          .h5ap-currentTime,
+          .h5ap-totalTime {
             font-size: 14px;
             color: #fff;
 
@@ -201,11 +201,11 @@ $track-radius: 5px;
               bottom: 0;
             }
           }
-          .currentTime {
+          .h5ap-currentTime {
             margin-right: 10px;
             left: 0;
           }
-          .totalTime {
+          .h5ap-totalTime {
             margin-left: 10px;
             right: 0;
           }
@@ -214,7 +214,7 @@ $track-radius: 5px;
     }
   }
 
-  .extraOptions {
+  .h5ap-extraOptions {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -228,13 +228,13 @@ $track-radius: 5px;
       margin-bottom: 20px;
     }
 
-    .audioTitle {
+    .h5ap-audioTitle {
       color: #fff;
       font-size: 20px;
       margin-bottom: 0;
     }
 
-    .audioSound {
+    .h5ap-audioSound {
       position: relative;
 
       @media (max-width: 576px) {
@@ -270,7 +270,7 @@ $track-radius: 5px;
     }
   }
 
-  .muteUnmute {
+  .h5ap-muteUnmute {
     font-size: 20px;
     background-color: transparent;
     position: absolute;
@@ -290,26 +290,26 @@ $track-radius: 5px;
 }
 
 // Overwrite
-.StampAudioPlayerSkin button svg {
+.h5ap-StampAudioPlayerSkin button svg {
   fill: skyblue;
 }
-// .StampAudioPlayerSkin input[type="range"]::-webkit-slider-thumb {
+// .h5ap-StampAudioPlayerSkin input[type="range"]::-webkit-slider-thumb {
 //   background: #ffffff;
 // }
-// .StampAudioPlayerSkin input[type="range"]::-moz-range-thumb {
+// .h5ap-StampAudioPlayerSkin input[type="range"]::-moz-range-thumb {
 //   background: #ffffff;
 // }
-// .StampAudioPlayerSkin input[type="range"]::-ms-thumb {
+// .h5ap-StampAudioPlayerSkin input[type="range"]::-ms-thumb {
 //   background: #ffffff;
 // }
-.StampAudioPlayerSkin .mainOptions .controls .playPauseAudio {
+.h5ap-StampAudioPlayerSkin .h5ap-mainOptions .h5ap-controls .h5ap-playPauseAudio {
   border-color: skyblue;
 }
-.StampAudioPlayerSkin .mainOptions .controls .audioProgressView .progressWrap .currentTime,
-.StampAudioPlayerSkin .mainOptions .controls .audioProgressView .progressWrap .totalTime {
+.h5ap-StampAudioPlayerSkin .h5ap-mainOptions .h5ap-controls .h5ap-audioProgressView .h5ap-progressWrap .h5ap-currentTime,
+.h5ap-StampAudioPlayerSkin .h5ap-mainOptions .h5ap-controls .h5ap-audioProgressView .h5ap-progressWrap .h5ap-totalTime {
   color: skyblue;
 }
-.StampAudioPlayerSkin .extraOptions .audioTitle {
+.h5ap-StampAudioPlayerSkin .h5ap-extraOptions .h5ap-audioTitle {
   color: skyblue;
 }
 
@@ -318,7 +318,7 @@ $track-radius: 5px;
 .plyr__controls__item.plyr__progress__container {
   width: 100%;
 }
-.StampAudioPlayerSkin .plyr__progress {
+.h5ap-StampAudioPlayerSkin .plyr__progress {
   width: 100%;
 }
 // .plyr__control svg {

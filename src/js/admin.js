@@ -1,20 +1,5 @@
 (function ($) {
   $(document).ready(function () {
-    // copy to clipboard
-    $(".h5ap_front_shortcode input").on("click", function (e) {
-      e.preventDefault();
-
-      let shortcode = $(this).parent().find("input")[0];
-      shortcode.select();
-      shortcode.setSelectionRange(0, 30);
-      document.execCommand("copy");
-      $(this).parent().find(".htooltip").text("Copied Successfully!");
-    });
-
-    $(".h5ap_front_shortcode input").on("mouseout", function () {
-      $(this).parent().find(".htooltip").text("Copy To Clipboard");
-    });
-
     // Transcript: "Import SRT / VTT file" button next to every transcript box in the player settings
     // (the Standard/Sticky player's box and each playlist track's box).
     const toolsDone = typeof WeakSet !== "undefined" ? new WeakSet() : null;

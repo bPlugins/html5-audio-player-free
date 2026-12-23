@@ -28,7 +28,7 @@ const Settings = ({ deleteDataOnUninstall, uninstallNonce }) => {
         // Show confirm dialog when enabling (destructive action)
         if (newValue) {
             const confirmed = window.confirm(
-                __('Are you sure? This will permanently delete all HTML5 Audio Player data (audio players, radio players, playlists, and all settings) when the plugin is uninstalled.', 'html5-audio-player')
+                __('Are you sure? This will permanently delete all HTML5 Audio Player data (audio players, radio players, playlists, and all settings) when the plugin is uninstalled. Nothing is deleted while HTML5 Audio Player Pro is installed.', 'html5-audio-player')
             );
 
             if (!confirmed) return;
@@ -49,10 +49,13 @@ const Settings = ({ deleteDataOnUninstall, uninstallNonce }) => {
             <li>{__('All player configuration and meta data', 'html5-audio-player')}</li>
             <li>{__('All taxonomy terms (categories & tags)', 'html5-audio-player')}</li>
             <li>{__('All plugin settings and options', 'html5-audio-player')}</li>
+            <li>{__('All Audio Analytics data', 'html5-audio-player')}</li>
         </ul>
 
         <p className='settingsWarning'>
             {__('⚠️ This action cannot be undone. Your data will be safe if you only deactivate the plugin.', 'html5-audio-player')}
+            {' '}
+            {__('While HTML5 Audio Player Pro is installed, nothing is deleted, because Pro uses the same players and settings.', 'html5-audio-player')}
         </p>
 
         <div className='settingsControl'>

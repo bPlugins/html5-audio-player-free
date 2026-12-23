@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef } from 'react'
+import { needsUniqueId } from '../../../utils/uniqueId';
 import { cleanStyleAttributes } from '../../../utils/cleanStyle';
 import { useBlockProps } from '@wordpress/block-editor';
 import { withSelect } from '@wordpress/data';
@@ -17,7 +18,7 @@ const Edit = (props) => {
   const isSkinMounted = useRef(false);
 
   useEffect(() => {
-    if (!uniqueId) {
+    if (needsUniqueId(clientId, savedAttributes.uniqueId)) {
       setAttributes({ uniqueId: "h5ap" + clientId.substr(0, 8) });
     }
   }, []);
@@ -36,7 +37,8 @@ const Edit = (props) => {
 
   return (
     <Fragment>
-      <Settings {...props} />
+      {/* The inspector shows the cleaned values; Style writes changes on top of the saved styles. */}
+      <Settings {...props} attributes={attributes} rawAttributes={savedAttributes} />
 
       {postType == "radioplayer" && (
         <ShortCode shortCode={`[h5ap_radio_player id=${postId}]`} />

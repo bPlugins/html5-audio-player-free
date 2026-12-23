@@ -15,13 +15,13 @@ const Style = ({ attributes, id }) => {
     }
     #${id} .plyr, 
     #${id} .h5ap_playlist,
-    #${id} .skin_playlist1,
+    #${id} .h5ap-skin_playlist1,
     #${id} .flat-black-player-container{ 
       width: ${width || '100%'};
       max-width: 100%;
       box-sizing: border-box;
     }
-    #${id} .skin_playlist1 {
+    #${id} .h5ap-skin_playlist1 {
       --theme-skin-wave-color: ${mainColor};
       --plyr-color-main: ${mainColor};
       background-color: ${bgColor || '#18181b'} !important;
@@ -45,10 +45,10 @@ const Style = ({ attributes, id }) => {
     #${id} [data-plyr="playlist-artist"] {
       color: ${textColor ? textColor : 'rgba(255,255,255,0.7)'} !important;
     }
-    #${id} .podcast-date {
+    #${id} .h5ap-podcast-date {
       color: ${textColor ? textColor : 'rgba(255,255,255,0.6)'} !important;
     }
-    #${id} .podcast-desc-text {
+    #${id} .h5ap-podcast-desc-text {
       color: ${textColor ? textColor : 'rgba(255,255,255,0.75)'} !important;
     }
     #${id} .plyr__time {
@@ -56,19 +56,6 @@ const Style = ({ attributes, id }) => {
     }
     #${id} .plyr__control {
       color: ${textColor || '#ffffff'} !important;
-    }
-    #${id} .h5ap-load-more-btn {
-      background-color: ${mainColor} !important;
-    }
-    #${id} .h5ap-pagination-btn.is-active,
-    #${id} .h5ap-pagination-num.is-active,
-    #${id} .h5ap-pagination-btn:hover:not(:disabled),
-    #${id} .h5ap-pagination-num:hover:not(:disabled) {
-      background-color: ${mainColor} !important;
-      border-color: ${mainColor} !important;
-    }
-    #${id} .h5ap-podcast-search-input:focus {
-      border-color: ${mainColor} !important;
     }
     #${id} .h5ap-show-more-btn {
       color: ${mainColor} !important;

@@ -128,8 +128,8 @@ class RadioPlayer
     function h5ap_columns_head_only_radioplayer($defaults)
     {
         unset($defaults['date']);
-        $defaults['shortcode'] = 'ShortCode';
-        $defaults['date'] = 'Date';
+        $defaults['shortcode'] = __('Shortcode', 'html5-audio-player');
+        $defaults['date'] = __('Date', 'html5-audio-player');
         return $defaults;
     }
 
@@ -229,7 +229,7 @@ class RadioPlayer
             /*
             * insert the post by wp_insert_post() function
             */
-            $new_post_id = wp_insert_post($args);
+            $new_post_id = wp_insert_post(wp_slash($args));
 
             /*
             * get all current post terms ad set them to the new post draft

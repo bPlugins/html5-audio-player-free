@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { cleanStyleAttributes } from '../../../utils/cleanStyle';
+import { needsUniqueId } from '../../../utils/uniqueId';
 import { useBlockProps } from '@wordpress/block-editor';
 import Settings from "./settings";
 import Playlist from '../Common/Playlist';
@@ -14,11 +15,11 @@ const Edit = (props) => {
   const [podcastAudios, setPodcastAudios] = useState([]);
   const [isFetchingPodcast, setIsFetchingPodcast] = useState(false);
 
+  // Only a new or duplicated block is changed when it opens, so opening a post does not mark it as changed.
   useEffect(() => {
-    setAttributes({
-      clientId,
-      uniqueId: "h5ap" + clientId.substr(0, 9)
-    });
+    if (needsUniqueId(clientId, savedAttributes.uniqueId)) {
+      setAttributes({ uniqueId: "h5ap" + clientId.substr(0, 9) });
+    }
   }, []);
 
   useEffect(() => {
@@ -72,7 +73,7 @@ const Edit = (props) => {
 
   return (
     <Fragment>
-      <Settings {...props} />
+      <Settings {...props} attributes={attributes} />
       <div {...blockProps}>
         <OnlyBackend />
         <Playlist {...{ attributes: effectiveAttributes, id: `block-${clientId}` }} />

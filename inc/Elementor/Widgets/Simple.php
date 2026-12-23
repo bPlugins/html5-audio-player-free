@@ -40,7 +40,7 @@ class Simple extends Widget_Base
 
 	public function get_script_depends()
 	{
-		return array_merge(['h5ap-player', 'bplugins-plyrio'], $this->transcript_preview_depends());
+		return array_merge(['h5ap-player', 'h5ap-plyr'], $this->transcript_preview_depends());
 	}
 
 	/**
@@ -61,7 +61,7 @@ class Simple extends Widget_Base
 	 */
 	public function get_style_depends()
 	{
-		return array_merge(['h5ap-player', 'bplugins-plyrio'], $this->transcript_preview_depends());
+		return array_merge(['h5ap-player', 'h5ap-plyr'], $this->transcript_preview_depends());
 	}
 
 	protected function register_controls()
@@ -77,7 +77,7 @@ class Simple extends Widget_Base
 			'baudio_url',
 			[
 				'label' 		=> esc_html__('Upload or paste audio file', 'html5-audio-player'),
-				'type' 			=> 'b-select-file',
+				'type' 			=> 'h5ap-select-file',
 				'separator' 	=> 'before',
 			]
 		);
@@ -267,8 +267,8 @@ class Simple extends Widget_Base
 		$arm .= $settings['baudio_autoplay'] === 'true' ? ' autoplay' : '';
 		$arm .= $settings['baudio_muted'] == 'true' ? ' muted' : '';
 
-		// Without the site owner's own SoundCloud client ID, a SoundCloud track plays in SoundCloud's embed player.
-		if (h5ap_is_soundcloud_page_url($settings['baudio_url'] ?? '') && '' === h5ap_get_soundcloud_client_id()) {
+		// A SoundCloud track plays in SoundCloud's official embed player.
+		if (h5ap_is_soundcloud_page_url($settings['baudio_url'] ?? '')) {
 			echo wp_kses(h5ap_soundcloud_embed_html($settings['baudio_url']), h5ap_soundcloud_embed_allowed_html());
 			return;
 		}
@@ -287,11 +287,14 @@ class Simple extends Widget_Base
 
 
 
+		// Same "download=false" query as before, added with add_query_arg() so a URL that already has a query stays valid.
+		$audio_src = add_query_arg('download', 'false', $settings['baudio_url']);
 ?>
 
+		<?php // "skin_simple" stays: Elementor stores the CSS it builds from this widget's selectors on each page. ?>
 		<div id="<?php echo esc_attr('h5ap-el-' . $this->get_id()); ?>" class="skin_simple h5ap_standard_player" data-options='<?php echo esc_attr(wp_json_encode($options)) ?>'>
-			<audio controls id="<?php echo esc_attr('h5ap-el-audio-' . $this->get_id()); ?>" src="<?php echo esc_url($settings['baudio_url'] . '?download=false') ?>" preload="<?php echo esc_attr($preload); ?>" <?php echo esc_attr($arm); ?>>
-				<source src="<?php echo esc_url($settings['baudio_url'] . '?download=false') ?>" type="<?php echo esc_attr(h5ap_get_audio_type($settings['baudio_url'])) ?>">
+			<audio controls id="<?php echo esc_attr('h5ap-el-audio-' . $this->get_id()); ?>" src="<?php echo esc_url($audio_src); ?>" preload="<?php echo esc_attr($preload); ?>" <?php echo esc_attr($arm); ?>>
+				<source src="<?php echo esc_url($audio_src); ?>" type="<?php echo esc_attr(h5ap_get_audio_type($settings['baudio_url'])) ?>">
 			</audio>
 		</div>
 

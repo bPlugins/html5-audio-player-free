@@ -14,7 +14,7 @@ initGlobalPlayHandler();
       const ioScript = document.createElement("script");
       ioScript.src = window?.h5apPlayer?.plyrio_js || false;
       ioScript.src && document.getElementsByTagName("head")[0].appendChild(ioScript);
-      ioScript.id = "bplugins-plyrio-js";
+      ioScript.id = "h5ap-plyr-js";
 
       var script = document.createElement("script");
       script.src = window?.h5apPlayer?.plyr_js || false;
@@ -70,8 +70,6 @@ initGlobalPlayHandler();
       }
     });
 
-    H5AP_Obj.stickyPlayer2($(".h5ap_sticky_player"));
-
     /**
      * for playlist
      */
@@ -82,36 +80,6 @@ initGlobalPlayHandler();
    * This is for Elementor
    */
   $(window).on("elementor/frontend/init", function () {
-    //this is for Stamp Auudio Player
-    elementorFrontend.hooks.addAction("frontend/element_ready/StampAudioPlayer.default", function (scope, $) {
-      const players = $(scope).find(".stampAudioPlayer");
-      players.map((index, item) => {
-        item = $(players[index]);
-        const el = item[0];
-        if (!el || el.dataset?.h5apInitialized) return;
-        el.dataset.h5apInitialized = "true";
-        let options = $(item).data("option") || {};
-        options.source = options.source ?? $(item).data("song");
-        options.poster = options.poster ?? $(item).data("poster");
-        H5AP_Obj.audioPlayer(el, options);
-      });
-    });
-
-    // this is form fusion player
-    elementorFrontend.hooks.addAction("frontend/element_ready/FusionAudioPlayer.default", function (scope, $) {
-      const players = $(scope).find(".h5ap_fusion_player");
-      players.map((index, item) => {
-        item = $(players[index]);
-        const el = item[0];
-        if (!el || el.dataset?.h5apInitialized) return;
-        el.dataset.h5apInitialized = "true";
-        const options = $(item).data("option") || {};
-        options.source = options.source ?? $(item).data("song");
-        options.poster = options.poster ?? $(item).data("poster");
-        H5AP_Obj.audioPlayer(el, options);
-      });
-    });
-
     //This is for simple audio player
     elementorFrontend.hooks.addAction("frontend/element_ready/SimpleAudioPlayer.default", function (scope, $) {
       const players = $(scope).find(".h5ap_standard_player");

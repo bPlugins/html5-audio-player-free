@@ -52,7 +52,7 @@ function Fusion(props) {
         }
     }, [attributes])
 
-    return <div className={`skin_fusion ${className}`} ref={containerRef}>
+    return <div className={`h5ap-skin_fusion ${className}`} ref={containerRef}>
         <CloseStickyIcon onClick={() => fadeOut(containerRef.current)} />
         <audio preload={preload} src={source} muted={effectiveMuted}></audio>
     </div>

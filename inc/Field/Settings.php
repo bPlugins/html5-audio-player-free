@@ -44,31 +44,12 @@ class Settings
       'menu_type' => 'submenu',
       'theme' => 'light',
       'show_bar_menu' => false,
-      'footer_text' => 'Powered by <a href="https://bplugins.com" target="_blank">bPlugins</a>',
+      /* translators: %s: link to bplugins.com */
+      'footer_text' => sprintf(\esc_html__('Powered by %s', 'html5-audio-player'), '<a href="https://bplugins.com" target="_blank" rel="noopener noreferrer">bPlugins</a>'),
     ));
 
     $this->performance_settings();
     $this->white_listed_stream_url();
-    $this->soundcloud_settings();
-  }
-
-  public function soundcloud_settings()
-  {
-    \CSF::createSection($this->prefix, array(
-      'title' => \esc_html__('SoundCloud', 'html5-audio-player'),
-      'fields' => array(
-        array(
-          'id'       => 'soundcloud_client_id',
-          'type'     => 'text',
-          'title'    => \esc_html__('SoundCloud Client ID', 'html5-audio-player'),
-          'default'  => '',
-          'sanitize' => function ($value) {
-            return preg_replace('/[^A-Za-z0-9]/', '', (string) $value);
-          },
-          'desc'     => \esc_html__('Optional. The client ID of your own app registered at soundcloud.com/you/apps. With it, SoundCloud tracks play in this plugin\'s player. Without it, a SoundCloud track in the Audio Player block, a saved player or the Elementor widget plays in SoundCloud\'s own embed player.', 'html5-audio-player'),
-        ),
-      )
-    ));
   }
 
   public function performance_settings()
@@ -104,20 +85,20 @@ class Settings
           'content' => '
             <div class="h5ap-settings-shortcode-container" style="max-width: 100%; margin-bottom: 24px;">
               <div class="h5ap-settings-shortcode-title" style="display: flex; align-items: center; gap: 8px;">
-                <i class="fa fa-shield" style="color: var(--success-color);"></i> Stream Whitelist Security
+                <span class="dashicons dashicons-shield" style="color: var(--success-color);" aria-hidden="true"></span> ' . \esc_html__('Stream Whitelist Security', 'html5-audio-player') . '
               </div>
               <div class="h5ap-settings-shortcode-desc" style="line-height: 1.5; font-size: 12px; color: var(--text-secondary);">
-                To prevent hotlinking, protect bandwidth, and authorize metadata/played history fetching, you can restrict access to specific hostnames.
+                ' . \esc_html__('To prevent hotlinking, protect bandwidth, and authorize metadata/played history fetching, you can restrict access to specific hostnames.', 'html5-audio-player') . '
                 <br><br>
-                <strong>How to use:</strong> Click the <strong>Add New</strong> button and enter only the stream hostname (without protocols, paths, or query strings).
+                <strong>' . \esc_html__('How to use:', 'html5-audio-player') . '</strong> ' . \esc_html__('Click the Add New button and enter only the stream hostname (without protocols, paths, or query strings).', 'html5-audio-player') . '
                 <br><br>
-                <strong>Example:</strong>
+                <strong>' . \esc_html__('Example:', 'html5-audio-player') . '</strong>
                 <br>
-                &bull; Full Stream URL: <code>https://classicrock.stream.laut.fm/classicrock</code>
+                &bull; ' . \esc_html__('Full Stream URL:', 'html5-audio-player') . ' <code>https://classicrock.stream.laut.fm/classicrock</code>
                 <br>
-                &bull; What to remove: <code>https://</code> or <code>http://</code> (from the beginning) and <code>/classicrock</code> (from the end).
+                &bull; ' . \esc_html__('What to remove:', 'html5-audio-player') . ' <code>https://</code> / <code>http://</code> ' . \esc_html__('(from the beginning) and', 'html5-audio-player') . ' <code>/classicrock</code> ' . \esc_html__('(from the end).', 'html5-audio-player') . '
                 <br>
-                &bull; Value to enter: <code>classicrock.stream.laut.fm</code>
+                &bull; ' . \esc_html__('Value to enter:', 'html5-audio-player') . ' <code>classicrock.stream.laut.fm</code>
               </div>
             </div>
           '

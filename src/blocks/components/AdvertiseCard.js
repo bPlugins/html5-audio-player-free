@@ -1,7 +1,7 @@
 import { __ } from '@wordpress/i18n';
 
 import Button from '../../../../bpl-tools/Components/Button/Button';
-import '../../../../bpl-tools/ProControls/AdvertiseCard/style.scss';
+import './AdvertiseCard.scss';
 
 // The shared Pro card of the block settings (bpl-tools ProControls/AdvertiseCard) for the free plugin only: no
 // premium branch, and plain wording about what Pro adds.

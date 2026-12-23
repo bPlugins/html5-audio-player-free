@@ -9,7 +9,7 @@
  * Plyr can load audio metadata (duration) and seek correctly.
  */
 
-// Signatures printed by the server for each Google Drive / SoundCloud link (see h5ap_collect_proxy_sigs()).
+// Signatures printed by the server for each Google Drive link (see h5ap_collect_proxy_sigs()).
 export function registerProxySigs(sigs) {
     if (sigs && typeof sigs === 'object') {
         window.h5apProxySigs = Object.assign(window.h5apProxySigs || {}, sigs);
@@ -55,10 +55,6 @@ export function resolveAudioSrc(src) {
     if (ajaxUrl) {
         if (normalizedSrc.includes('googleapis.com/drive') || normalizedSrc.includes('docs.google.com/uc') || normalizedSrc.includes('drive.google.com/uc')) {
             return ajaxUrl + '?action=h5ap_gdrive_proxy&url=' + encodeURIComponent(normalizedSrc) + sigParam(normalizedSrc);
-        }
-
-        if (normalizedSrc.includes('soundcloud.com') && !normalizedSrc.includes('api.soundcloud.com') && !normalizedSrc.includes('h5ap_soundcloud_stream')) {
-            return ajaxUrl + '?action=h5ap_soundcloud_stream&sc_url=' + encodeURIComponent(normalizedSrc) + sigParam(normalizedSrc);
         }
     }
 

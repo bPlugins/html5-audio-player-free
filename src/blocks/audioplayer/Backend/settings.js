@@ -1,10 +1,10 @@
 import { __ } from '@wordpress/i18n';
-import { Fragment, useEffect } from 'react'
+import { Fragment } from 'react'
 import PanelItem from "../../components/PanelItem/PanelItem";
 import './../../../../../bpl-tools/Components/style.scss';
 import { ColorControl } from './../../../../../bpl-tools/Components/ColorControl/ColorControl';
 import { InlineMediaUpload } from './../../../../../bpl-tools/Components/MediaControl/MediaControl';
-import Notice from './../../../../../bpl-tools/Components/Notice';
+import ProNotice from '../../components/ProNotice';
 import { TabPanel, Panel, PanelBody, PanelRow, ToggleControl, __experimentalUnitControl as UnitControl, SelectControl, RadioControl, RangeControl } from '@wordpress/components';
 import { AlignmentToolbar, BlockControls, InspectorControls } from '@wordpress/block-editor';
 import AdvertiseCard from '../../components/AdvertiseCard';
@@ -39,14 +39,6 @@ const Settings = ({ attributes, setAttributes }) => {
 
   const skins = ["Default", "Fusion", "Stamp", "Wave"];
 
-  useEffect(() => {
-    if (!primaryColor && !bgColor) {
-      setAttributes({ primaryColor: window.h5apEditor?.color?.primary, bgColor: window.h5apEditor?.color?.bg });
-    } else if (!primaryColor) {
-      setAttributes({ primaryColor: window.h5apEditor?.color?.primary });
-    }
-  }, []);
-
   const getStylePremiumNoticeText = () => {
     const features = [];
 
@@ -73,7 +65,7 @@ const Settings = ({ attributes, setAttributes }) => {
       features.push(__('Initial Volume', 'html5-audio-player'));
       features.push(__('Download Button', 'html5-audio-player'));
     }
-    return __('Features like ', 'html5-audio-player') +
+    return __('In the block settings, features like ', 'html5-audio-player') +
       features.join(', ') +
       __(' and more are available in the Pro version.', 'html5-audio-player');
   };
@@ -201,7 +193,7 @@ const Settings = ({ attributes, setAttributes }) => {
                         {["Default", "Fusion", "Stamp", "Wave"].includes(skin) &&
                           <ToggleControl className="mt15" label={<LabelWithHelp label={__("Enable Sticky", "html5-audio-player")} help={__("Keep player visible while scrolling. (Hides Lazy Load since sticky players must load immediately).", "html5-audio-player")} />} id="isSticky" checked={isSticky} onChange={() => setAttributes({ isSticky: !isSticky })} />
                         }
-                        <Notice status='premium' isIcon={true} className="mt15">{getSettingsPremiumNoticeText()}</Notice>
+                        <ProNotice className="mt15">{getSettingsPremiumNoticeText()}</ProNotice>
                       </PanelBody>
                       <TranscriptPanel {...{ attributes, setAttributes, proUrl: pricingURL }} />
                     </Panel>
@@ -218,11 +210,11 @@ const Settings = ({ attributes, setAttributes }) => {
                               return <ToggleControl className="mb5" key={control} label={controlLabels[item]} id={control} checked={controls[control]} onChange={() => handleControl(control)} />;
                             })}
 
-                            <Notice status='premium' isIcon={true}>
+                            <ProNotice>
                               {__('Controls like ', 'html5-audio-player')}
                               {controlSettings.filter(item => !["Play", "Progress", "Mute", "Volume", "Duration", "Current Time", "Settings"].includes(item)).join(', ')}
                               {__(' in the block settings are available in the Pro version. The [h5ap_audio_player controls="..."] shortcode already accepts them.', 'html5-audio-player')}
-                            </Notice>
+                            </ProNotice>
                           </Fragment>
                         )
                         : __("Controls are available only Default skin", "html5-audio-player")}
@@ -269,7 +261,7 @@ const Settings = ({ attributes, setAttributes }) => {
                           </Fragment>
                         )}
 
-                        <Notice status='premium' isIcon={true}>{getStylePremiumNoticeText()}</Notice>
+                        <ProNotice>{getStylePremiumNoticeText()}</ProNotice>
                       </PanelBody>
                     </Panel>
                     {attributes.showTranscript && (

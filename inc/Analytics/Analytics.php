@@ -113,7 +113,7 @@ class Analytics
 
 	public function front_config()
 	{
-		if (!Options::enabled() || !Installer::is_installed() || !wp_script_is('bplugins-plyrio', 'registered')) {
+		if (!Options::enabled() || !Installer::is_installed() || !wp_script_is('h5ap-plyr', 'registered')) {
 			return;
 		}
 		if (Options::exclude_admins() && current_user_can('manage_options')) {
@@ -130,7 +130,7 @@ class Analytics
 			'pid'      => is_singular() ? (int) get_queried_object_id() : 0,
 		];
 
-		wp_add_inline_script('bplugins-plyrio', 'window.h5apAnalytics = ' . wp_json_encode($config) . ';', 'before');
+		wp_add_inline_script('h5ap-plyr', 'window.h5apAnalytics = ' . wp_json_encode($config) . ';', 'before');
 	}
 
 	public function admin_menu()

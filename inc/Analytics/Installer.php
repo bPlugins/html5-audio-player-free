@@ -54,6 +54,42 @@ class Installer
 			return;
 		}
 
+		// Two admin requests at the same time (for example a bulk activation) must not both create the tables:
+		// the second one would hit "Table already exists". Only the request that takes the lock installs.
+		if (!self::take_install_lock()) {
+			return;
+		}
+		try {
+			self::install_tables();
+		} finally {
+			delete_option(self::INSTALL_LOCK_OPTION);
+		}
+	}
+
+	const INSTALL_LOCK_OPTION = 'h5ap_analytics_install_lock';
+
+	/**
+	 * INSERT IGNORE is atomic: only one request can add the lock row. A lock older than a minute is left
+	 * over from a request that stopped, so it is removed and the next admin request installs.
+	 */
+	private static function take_install_lock()
+	{
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- atomic lock row in the options table.
+		$added = $wpdb->query($wpdb->prepare("INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", self::INSTALL_LOCK_OPTION, (string) time()));
+		if ($added) {
+			return true;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- read the lock row without the options cache.
+		$since = (int) $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::INSTALL_LOCK_OPTION));
+		if ($since < time() - MINUTE_IN_SECONDS) {
+			delete_option(self::INSTALL_LOCK_OPTION);
+		}
+		return false;
+	}
+
+	private static function install_tables()
+	{
 		// A site that never had the analytics tables has not chosen to be counted, so analytics starts switched off there.
 		// Sites that already run analytics keep their setting.
 		$first_install = get_option(self::VERSION_OPTION) === false;

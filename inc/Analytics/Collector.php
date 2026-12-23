@@ -196,7 +196,7 @@ class Collector
 
 	/**
 	 * True when the page printed this audio: the event carries its track signature, or the source is one of the
-	 * plugin's Google Drive / SoundCloud proxy addresses, which carry the proxy signature of the original link.
+	 * plugin's Google Drive proxy addresses, which carry the proxy signature of the original link.
 	 */
 	private static function source_signed($source, $sig)
 	{
@@ -215,8 +215,6 @@ class Collector
 		$inner  = '';
 		if ($action === 'h5ap_gdrive_proxy' && isset($args['url']) && is_string($args['url'])) {
 			$inner = $args['url'];
-		} elseif ($action === 'h5ap_soundcloud_stream' && isset($args['sc_url']) && is_string($args['sc_url'])) {
-			$inner = $args['sc_url'];
 		}
 		$proxy_sig = isset($args['sig']) && is_string($args['sig']) ? $args['sig'] : '';
 		return $inner !== '' && $proxy_sig !== '' && hash_equals(h5ap_proxy_sig($inner), $proxy_sig);
@@ -313,17 +311,11 @@ class Collector
 	// Per-minute request cap; only enforced when a persistent object cache makes it cheap.
 	private static function within_rate_limit($visitor)
 	{
-		// Without a persistent object cache, a transient keyed on the IP alone (changing the browser name does not reset it).
+		// Without a persistent object cache, one option row keyed on the IP alone (changing the browser name does not reset it).
 		if (!wp_using_ext_object_cache()) {
 			$ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
 			$ip = (string) apply_filters('h5ap_analytics_client_ip', $ip);
-			$key = 'h5ap_an_rl_' . substr(hash('sha256', $ip . '|' . self::daily_salt()), 0, 16);
-			$count = (int) get_transient($key);
-			if ($count >= 120) {
-				return false;
-			}
-			set_transient($key, $count + 1, MINUTE_IN_SECONDS);
-			return true;
+			return \H5APPlayer\Helper\RateLimit::allow('analytics', $ip . '|' . self::daily_salt(), 120);
 		}
 		$key = 'rl_' . $visitor . '_' . gmdate('YmdHi');
 		$count = wp_cache_incr($key, 1, 'h5ap_analytics');

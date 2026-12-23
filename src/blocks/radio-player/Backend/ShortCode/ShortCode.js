@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import { useRef, useState } from "react";
 import "./shortcode.scss";
 
@@ -21,16 +22,16 @@ const ShortCode = ({ shortCode }) => {
             setCopied(true);
 
             if (tooltip.current) {
-                tooltip.current.innerHTML = "Copied Successfully!";
-                tooltip.current.classList.add("copied");
+                tooltip.current.textContent = __('Copied Successfully!', 'html5-audio-player');
+                tooltip.current.classList.add("h5ap-copied");
             }
 
             setTimeout(() => {
                 setCopied(false);
 
                 if (tooltip.current) {
-                    tooltip.current.innerHTML = "Copy To Clipboard";
-                    tooltip.current.classList.remove("copied");
+                    tooltip.current.textContent = __('Copy To Clipboard', 'html5-audio-player');
+                    tooltip.current.classList.remove("h5ap-copied");
                 }
             }, 1500);
         };
@@ -60,14 +61,14 @@ const ShortCode = ({ shortCode }) => {
     };
 
     return (
-        <div className="radioShortCode">
-            <div className="radioShortCodeInner">
-                <div className="radioShortCodeInputWrapper">
-                    <span ref={tooltip} className="tooltip">
-                        Copy To Clipboard
+        <div className="h5ap-radioShortCode">
+            <div className="h5ap-radioShortCodeInner">
+                <div className="h5ap-radioShortCodeInputWrapper">
+                    <span ref={tooltip} className="h5ap-radioShortCodeTooltip">
+                        {__('Copy To Clipboard', 'html5-audio-player')}
                     </span>
 
-                    <div className="radioShortCodeInput">
+                    <div className="h5ap-radioShortCodeInput">
                         <input
                             ref={inputRef}
                             readOnly
@@ -76,7 +77,7 @@ const ShortCode = ({ shortCode }) => {
                         />
                     </div>
 
-                    <div className="radioShortCodeCopyBtn" onClick={handleCopy}>
+                    <div className="h5ap-radioShortCodeCopyBtn" onClick={handleCopy}>
                         {copied ? (
                             "✓"
                         ) : (
@@ -96,8 +97,8 @@ const ShortCode = ({ shortCode }) => {
                         )}
                     </div>
                 </div>
-                <div className="radioShortCodeHeader">
-                    <span>Copy the shortcode and use it anywhere.</span>
+                <div className="h5ap-radioShortCodeHeader">
+                    <span>{__('Copy the shortcode and use it anywhere.', 'html5-audio-player')}</span>
                 </div>
             </div>
         </div>

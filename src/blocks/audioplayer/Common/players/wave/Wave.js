@@ -53,7 +53,7 @@ function Wave(props) {
         }
     }, [attributes]);
 
-    return <div className={`skin_wave ${className}`} id="" ref={containerRef}>
+    return <div className={`h5ap-skin_wave ${className}`} id="" ref={containerRef}>
         <CloseStickyIcon onClick={() => fadeOut(containerRef.current)} />
         <audio preload={preload} src={source} muted={effectiveMuted} crossOrigin="anonymous"></audio>
     </div>

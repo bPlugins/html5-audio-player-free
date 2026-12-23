@@ -1,4 +1,4 @@
-.skin_playlist1 {
+.h5ap-skin_playlist1 {
     max-width: 100%;
     box-sizing: border-box;
     overflow: hidden;
@@ -29,15 +29,15 @@
         margin-right: 0;
     }
 
-    .item-active {
+    .h5ap-item-active {
         border: 2px solid var(--plyr-color-main);
     }
 
-    .items .icon--pressed {
+    .h5ap-items .icon--pressed {
         display: none;
     }
 
-    .item-playing {
+    .h5ap-item-playing {
         .icon--not-pressed {
             display: none;
         }
@@ -65,7 +65,7 @@
         --tw-ring-color: var(--plyr-color-main);
     }
 
-    .plyr .bg-amber-500 {
+    .plyr .h5ap-bg-amber-500 {
         background-color: var(--plyr-color-main);
     }
 

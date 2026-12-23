@@ -24,7 +24,7 @@ class SelectFile extends \Elementor\Base_Data_Control {
 	 * @return string Control type.
 	 */
 	public function get_type() {
-		return 'b-select-file';
+		return 'h5ap-select-file';
 	}
 
 	/**
@@ -42,8 +42,12 @@ class SelectFile extends \Elementor\Base_Data_Control {
 	    wp_enqueue_script('media-upload');
 	    wp_enqueue_script('thickbox');
 		// Scripts
-		wp_register_script( 'bplugins-elementor-controls', plugins_url( '/js/controls.js', __FILE__ ), [ 'jquery' ], '1.0.0', true );
-		wp_enqueue_script( 'bplugins-elementor-controls' );
+		wp_register_script( 'h5ap-elementor-controls', plugins_url( '/js/controls.js', __FILE__ ), [ 'jquery' ], '1.0.0', true );
+		wp_localize_script( 'h5ap-elementor-controls', 'h5apSelectFile', array(
+			'title'  => __( 'Upload File', 'html5-audio-player' ),
+			'button' => __( 'Get Link', 'html5-audio-player' ),
+		) );
+		wp_enqueue_script( 'h5ap-elementor-controls' );
 	}
 
 	/**
@@ -72,9 +76,9 @@ class SelectFile extends \Elementor\Base_Data_Control {
 		<div class="elementor-control-field">
 			<label for="<?php echo esc_attr( $control_uid ); ?>" class="elementor-control-title">{{{ data.label }}}</label>
 			<div class="elementor-control-input-wrapper">
-				<a href="#" class="tnc-b-select-file elementor-button elementor-button-default elementor-button-go-pro" style="padding: 10px 15px; display: block;text-align: center;" id="select-file-<?php echo esc_attr( $control_uid ); ?>" ><?php echo esc_html__( '{{data.label}}', 'html5-audio-player' ); ?></a> <br />
+				<a href="#" class="h5ap-select-file-button elementor-button elementor-button-default elementor-button-go-pro" style="padding: 10px 15px; display: block;text-align: center;" id="select-file-<?php echo esc_attr( $control_uid ); ?>" >{{ data.label }}</a> <br />
 
-				<input type="text" class="tnc-b-selected-fle-url" id="<?php echo esc_attr( $control_uid ); ?>" data-setting="{{ data.name }}" placeholder="{{ data.placeholder }}">
+				<input type="text" class="h5ap-selected-file-url" id="<?php echo esc_attr( $control_uid ); ?>" data-setting="{{ data.name }}" placeholder="{{ data.placeholder }}">
 			</div>
 		</div>
 		<# if ( data.description ) { #>

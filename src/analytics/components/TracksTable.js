@@ -79,7 +79,7 @@ export default function TracksTable({ upgradeUrl, refreshKey, rangeKey = '7d' })
 
 			{data && (
 				<div className="h5ap-an-upsell">
-					<p>{__('See each track inside playlists, sort by listening time or completion, and open detailed reports with Pro.', 'html5-audio-player')}</p>
+					<p>{__('The Pro version adds each track inside playlists, sorting by listening time or completion, and detailed reports.', 'html5-audio-player')}</p>
 					<a className="h5ap-an-btn" href={upgradeUrl} target="_blank" rel="noopener noreferrer">{__('Upgrade to Pro', 'html5-audio-player')}{arrow}</a>
 				</div>
 			)}

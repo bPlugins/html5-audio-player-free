@@ -12,8 +12,8 @@ const Style = ({ attributes, id }) => {
   // Fonts are never loaded from Google here (WordPress.org rule); a saved font family still applies if the site has it.
   useEffect(() => {
     const CSS = `
-    ${typoCSS(`#${id} .title`, title?.typography || {})}
-    ${typoCSS(`#${id} .subtitle`, subtitle?.typography || {})}
+    ${typoCSS(`#${id} .h5ap-title`, title?.typography || {})}
+    ${typoCSS(`#${id} .h5ap-subtitle`, subtitle?.typography || {})}
     ${typoCSS(`#${id} [data-plyr=current-track]`, track?.typography || {})}
     #${id}{
       display: flex;
@@ -23,14 +23,14 @@ const Style = ({ attributes, id }) => {
       --h5ap-radio-progress-color: ${progressbarColor};
       --h5ap-radio-icons-color: ${iconColor};
     }
-    #${id} .play-icon {
+    #${id} .h5ap-play-icon {
       ${getColorsCSS(playIcon)}
     }
-    #${id} .status-text {
+    #${id} .h5ap-status-text {
       ${getColorsCSS(statusText)}
     }
 
-    #${id} .title, #${id} .subtitle  {
+    #${id} .h5ap-title, #${id} .h5ap-subtitle  {
       color: ${title?.color}
     }
     
@@ -38,19 +38,19 @@ const Style = ({ attributes, id }) => {
       ${isValidCSS('color', track?.color)}
     }
    
-    #${id} .radio-wrapper{
+    #${id} .h5ap-radio-wrapper{
       width: ${width};
     }
-    #${id} .secondary-container {
+    #${id} .h5ap-secondary-container {
       ${isValidCSS('background', secondaryBackground)}
     }
     
-    #${id} .skin_container {
+    #${id} .h5ap-skin_container {
       ${isValidCSS('background', background)}
       ${getBorderCSS(border)}
     }
      
-    #${id} .radius{
+    #${id} .h5ap-radius{
       border-radius: ${radius}
     }
     

@@ -42,14 +42,15 @@ use H5APPlayer\Helper\Functions;
         function enqueue_block_assets()
         {
             // plyrio library 
-            wp_register_script('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/js/plyr.min.js', array(), '3.8.5', false);
-            wp_register_style('bplugins-plyrio', H5AP_PLUGIN_DIR . 'assets/css/plyr.css', array(), '3.8.5', 'all');
+            wp_register_script('h5ap-plyr', H5AP_PLUGIN_DIR . 'assets/js/plyr.min.js', array(), '3.8.5', false);
+            wp_register_style('h5ap-plyr', H5AP_PLUGIN_DIR . 'assets/css/plyr.css', array(), '3.8.5', 'all');
+            h5ap_register_plyr_alias();
 
             // In the block editor too, Plyr takes its icons and blank video from the plugin, not from cdn.plyr.io.
             // (The front end gets the same from EnqueueAssets::publicAssets().)
             if (is_admin() && class_exists('\H5APPlayer\Services\EnqueueAssets')) {
-                wp_localize_script('bplugins-plyrio', 'h5apPlyrAssets', \H5APPlayer\Services\EnqueueAssets::plyrAssetUrls());
-                wp_add_inline_script('bplugins-plyrio', \H5APPlayer\Services\EnqueueAssets::plyrDefaultsScript('h5apPlyrAssets'));
+                wp_localize_script('h5ap-plyr', 'h5apPlyrAssets', \H5APPlayer\Services\EnqueueAssets::plyrAssetUrls());
+                wp_add_inline_script('h5ap-plyr', \H5APPlayer\Services\EnqueueAssets::plyrDefaultsScript('h5apPlyrAssets'));
             }
         }
 

@@ -12,7 +12,7 @@ class PlyrExtend {
         this.config.repeat = false;
 
         this.repeatEl?.addEventListener('click', () => {
-            this.repeatEl.classList.toggle('control-active');
+            this.repeatEl.classList.toggle('h5ap-control-active');
             this.config.repeat = !this.config.repeat;
         })
         this.player.on('ended', () => {

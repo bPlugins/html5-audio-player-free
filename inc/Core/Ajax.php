@@ -20,10 +20,6 @@ class Ajax
         add_action('wp_ajax_h5ap_gdrive_proxy', [$this, 'gDriveProxy']);
         add_action('wp_ajax_nopriv_h5ap_gdrive_proxy', [$this, 'gDriveProxy']);
 
-        // SoundCloud audio stream redirect proxy
-        add_action('wp_ajax_h5ap_soundcloud_stream', [$this, 'soundcloudStream']);
-        add_action('wp_ajax_nopriv_h5ap_soundcloud_stream', [$this, 'soundcloudStream']);
-
         // Podcast RSS feed parsing
         // Editor preview only (the front end reads feeds on the server), so it is not open to visitors.
         add_action('wp_ajax_h5ap_parse_podcast_feed', [$this, 'parsePodcastFeed']);
@@ -95,13 +91,7 @@ class Ajax
      */
     private static function streamLookupAllowed() {
         $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
-        $key = 'h5ap_stream_rl_' . md5($ip . wp_salt('nonce'));
-        $count = (int) get_transient($key);
-        if ($count >= 30) {
-            return false;
-        }
-        set_transient($key, $count + 1, MINUTE_IN_SECONDS);
-        return true;
+        return \H5APPlayer\Helper\RateLimit::allow('stream', $ip . wp_salt('nonce'), 30);
     }
 
     /**
@@ -118,22 +108,6 @@ class Ajax
         } else {
             wp_cache_set($key, $value, 'h5ap', $ttl);
         }
-    }
-
-    /**
-     * SoundCloud API and audio CDN hosts the stream proxy may use.
-     */
-    private static function isSoundCloudHost($url) {
-        $host = strtolower((string) wp_parse_url((string) $url, PHP_URL_HOST));
-        if ($host === '' || stripos((string) $url, 'https://') !== 0) {
-            return false;
-        }
-        foreach (array('soundcloud.com', 'sndcdn.com', 'soundcloud.cloud') as $domain) {
-            if ($host === $domain || substr($host, -(strlen($domain) + 1)) === '.' . $domain) {
-                return true;
-            }
-        }
-        return false;
     }
 
     public function saveUninstallOption() {
@@ -320,119 +294,6 @@ class Ajax
         }
 
         return new \WP_Error('h5ap_gdrive_redirects', 'Too many redirects.', 508);
-    }
-
-    /**
-     * SoundCloud Stream Proxy
-     *
-     * Resolves soundcloud track page URL to progressive stream URL and redirects 302
-     * to the direct temporary CDN mp3 stream URL.
-     */
-    public function soundcloudStream() {
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        $url = isset($_GET['sc_url']) ? esc_url_raw(wp_unslash($_GET['sc_url'])) : '';
-        $url = html_entity_decode($url);
-
-        if (empty($url)) {
-            status_header(400);
-            exit('Missing sc_url parameter.');
-        }
-
-
-        // Restrict proxy to soundcloud domains only for security
-        $parsed = wp_parse_url($url);
-        $host   = isset($parsed['host']) ? strtolower($parsed['host']) : '';
-        if ($host !== 'soundcloud.com' && substr($host, -strlen('.soundcloud.com')) !== '.soundcloud.com') {
-            status_header(403);
-            exit('Only soundcloud.com URLs are allowed.');
-        }
-
-        // Handle OPTIONS request for CORS (if any)
-        $method = isset($_SERVER['REQUEST_METHOD']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_METHOD'])) : '';
-        if ($method === 'OPTIONS') {
-            header('Access-Control-Allow-Origin: *');
-            header('Access-Control-Allow-Methods: GET, OPTIONS');
-            exit;
-        }
-
-        if (!h5ap_proxy_request_allowed($url)) {
-            status_header(403);
-            exit('Invalid or missing signature.');
-        }
-
-        // Close session if open to prevent blocking other concurrent requests
-        if (session_id()) {
-            session_write_close();
-        }
-
-        $persistent = h5ap_proxy_request_signed($url);
-        $cache_key = 'h5ap_sc_prog_url_' . md5($url);
-        $prog_url = self::cacheGet($cache_key, $persistent);
-        // A track that SoundCloud could not resolve is not asked for again for an hour.
-        if ($prog_url === 'none') {
-            status_header(404);
-            exit('Could not resolve progressive stream for this URL.');
-        }
-        if (!empty($prog_url) && !self::isSoundCloudHost($prog_url)) {
-            $prog_url = '';
-        }
-        // The site owner's own SoundCloud app ID (Settings > SoundCloud). Without it, SoundCloud is not contacted.
-        $client_id = h5ap_get_soundcloud_client_id();
-        if ('' === $client_id) {
-            status_header(404);
-            exit('No SoundCloud client ID is set.');
-        }
-
-        if (empty($prog_url)) {
-            $resolve_url = 'https://api-v2.soundcloud.com/resolve?url=' . rawurlencode($url) . '&client_id=' . $client_id;
-            $response = wp_safe_remote_get($resolve_url, array('timeout' => 15));
-
-            if (!is_wp_error($response)) {
-                $body = wp_remote_retrieve_body($response);
-                $data = json_decode($body, true);
-                if (isset($data['media']['transcodings']) && is_array($data['media']['transcodings'])) {
-                    foreach ($data['media']['transcodings'] as $transcoding) {
-                        // Only an address on SoundCloud's own API host is followed.
-                        if (isset($transcoding['format']['protocol'], $transcoding['url']) && $transcoding['format']['protocol'] === 'progressive' && self::isSoundCloudHost($transcoding['url'])) {
-                            $prog_url = $transcoding['url'];
-                            break;
-                        }
-                    }
-                }
-
-                if (!empty($prog_url)) {
-                    self::cacheSet($cache_key, $prog_url, 30 * DAY_IN_SECONDS, $persistent);
-                }
-            }
-            if (empty($prog_url)) {
-                self::cacheSet($cache_key, 'none', HOUR_IN_SECONDS, $persistent);
-            }
-        }
-
-        if (empty($prog_url)) {
-            status_header(404);
-            exit('Could not resolve progressive stream for this URL.');
-        }
-
-        // Now fetch the actual CDN URL
-        $stream_url = $prog_url . '?client_id=' . $client_id;
-        $response = wp_safe_remote_get($stream_url, array('timeout' => 15));
-
-        if (!is_wp_error($response)) {
-            $body = wp_remote_retrieve_body($response);
-            $stream_data = json_decode($body, true);
-            // The visitor is sent only to SoundCloud's audio CDN.
-            if (isset($stream_data['url']) && is_string($stream_data['url']) && self::isSoundCloudHost($stream_data['url'])) {
-                header('Access-Control-Allow-Origin: *');
-                // The host was checked above; wp_safe_redirect() would refuse an outside host.
-                // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
-                wp_redirect(esc_url_raw($stream_data['url']), 302, 'HTML5 Audio Player');
-                exit;
-            }
-        }
-
-        status_header(502);
-        exit('Failed to fetch CDN streaming URL from SoundCloud.');
     }
 
     public function parsePodcastFeed()

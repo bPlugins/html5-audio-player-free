@@ -47,7 +47,7 @@ function Stamp(props) {
         }
     }, [attributes])
 
-    return <div className={`skin_stamp ${className}`} ref={containerRef}>
+    return <div className={`h5ap-skin_stamp ${className}`} ref={containerRef}>
         <CloseStickyIcon onClick={() => fadeOut(containerRef.current)} />
         <audio preload={preload} src={source} muted={effectiveMuted}></audio>
     </div>

@@ -79,7 +79,7 @@ const RadioPlayer = ({ attributes: savedAttributes, id, nonce }) => {
     return SkinComponent ? (
         <>
             <Style attributes={attributes} id={id} />
-            <div ref={containerRef} className={`radio_skin_${skin.toLowerCase()} radio-wrapper`}>
+            <div ref={containerRef} className={`h5ap-radio_skin_${skin.toLowerCase()} h5ap-radio-wrapper`}>
                 <audio id={id} className={id} src={resolvedSource} muted={autoplay} controls>
                     Your browser does not support the <code>audio</code> element.
                 </audio>

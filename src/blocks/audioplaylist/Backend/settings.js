@@ -7,7 +7,7 @@ import './../../../../../bpl-tools/Components/style.scss';
 import { ColorControl } from './../../../../../bpl-tools/Components/ColorControl/ColorControl';
 import { InlineMediaUpload } from './../../../../../bpl-tools/Components/MediaControl/MediaControl';
 import ItemsPanel from './../../../../../bpl-tools/Components/ItemsPanel/ItemsPanel';
-import Notice from './../../../../../bpl-tools/Components/Notice';
+import ProNotice from '../../components/ProNotice';
 import AdvertiseCard from '../../components/AdvertiseCard';
 import NewBadge from '../../components/NewBadge/NewBadge.js';
 import { produce } from 'immer';
@@ -179,7 +179,7 @@ const Settings = (props) => {
                             <TextControl
                               className="mt10"
                               label={__("Button Title", 'html5-audio-player')}
-                              value={attributes.subscribeTitle || 'Subscribe'}
+                              value={attributes.subscribeTitle || __('Subscribe', 'html5-audio-player')}
                               onChange={(subscribeTitle) => setAttributes({ subscribeTitle })}
                             />
                             <TextControl
@@ -234,9 +234,9 @@ const Settings = (props) => {
                         ]}
                         onChange={(value) => setAttributes({ lazyLoad: value })}
                       />
-                      <Notice status='premium' isIcon={true} className="mt15">
+                      <ProNotice className="mt15">
                         {__("Playback Speed, Skip Forward/Rewind buttons, Hide Download Icon, Shuffle Playlist and more features are available in the Pro version.", "html5-audio-player")}
-                      </Notice>
+                      </ProNotice>
                     </PanelBody>
                   </Panel>
                 </span>

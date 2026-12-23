@@ -1,4 +1,4 @@
-.skin_wave {
+.h5ap-skin_wave {
     // width: 100%;
     max-width: 100%;
 
@@ -7,11 +7,11 @@
         color: var(--plyr-color-control);
     }
 
-    .radius {
+    .h5ap-radius {
         overflow: hidden;
     }
 
-    .thumb {
+    .h5ap-thumb {
         width: 130px;
         height: 130px;
         margin-right: 20px;
@@ -23,12 +23,12 @@
         }
     }
 
-    .wave {
+    .h5ap-wave {
         display: flex;
-        background: var(--plyr-color-bg);
+        background: var(--plyr-color-bg, #232323);
     }
 
-    .info-wave {
+    .h5ap-info-wave {
         width: calc(100% - 130px);
         margin-right: 10px;
         margin-bottom: 10px;
@@ -36,7 +36,7 @@
         flex-direction: column;
         justify-content: space-between;
 
-        .wave {
+        .h5ap-wave {
             position: relative;
             margin-top: 3px;
 
@@ -62,12 +62,12 @@
         }
     }
 
-    .info {
+    .h5ap-info {
         display: flex;
         justify-content: space-between;
         margin-top: 10px;
 
-        .play {
+        .h5ap-play {
             display: flex;
             align-items: center;
             width: 60px;
@@ -84,7 +84,7 @@
             }
         }
 
-        .title-author {
+        .h5ap-title-author {
             flex: 1;
             margin: auto;
             color: var(--plyr-color-text);
@@ -110,7 +110,7 @@
             }
         }
 
-        .volume_controls {
+        .h5ap-volume_controls {
             display: flex;
             width: 100px;
 
@@ -136,16 +136,16 @@
 }
 
 @media (max-width: 767px) {
-    .skin_wave .info-wave .plyr__time {
+    .h5ap-skin_wave .h5ap-info-wave .plyr__time {
         display: inline-block;
     }
 
-    .skin_wave .info-wave {
+    .h5ap-skin_wave .h5ap-info-wave {
         width: 100%;
         margin-left: 10px;
     }
 
-    .skin_wave .thumb {
+    .h5ap-skin_wave .h5ap-thumb {
         display: none;
     }
 }

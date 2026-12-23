@@ -35,33 +35,50 @@ class ReplaceShortLinks {
   }
 }
 
-// The shared bpl-tools styles (bundled into the block editor CSS) hold a few rules for the whole editor and some
-// for a Pro / sale box that this plugin does not use. They are dropped from this plugin's CSS; bpl-tools itself is
-// not changed.
-const SHARED_RULES_TO_DROP = [
-  ".edit-post-visual-editor .editor-styles-wrapper",
-  ".wp-block[data-align=full]",
-  ".components-button.has-icon .dashicon",
-  ".components-modal__content .right",
-  ".bPlNowEditing",
-  ".bPlInspectorInfo",
-  ".bPlInspectorInfo a",
-  ".bPlInspectorInfo .onSale",
-  ".bPlInspectorInfo .onSale *",
-  ".bPlInspectorInfo .onSale strong",
-];
-class DropSharedRules {
+// The shared bpl-tools styles bundled into the block editor CSS use generic names (spacing helpers such as .mt10 and
+// .gap5) and hold a few rules for WordPress's own editor. In this plugin's copy the helpers apply only inside the
+// block settings sidebar, popovers and dialogs, the editor rules only to this plugin's blocks, and the rules for
+// boxes this plugin does not use are dropped. bpl-tools itself is not changed.
+const H5AP_BLOCKS = '[data-type^="h5ap/"]';
+const EDITOR_PANELS = ".block-editor-block-inspector,.components-popover,.components-modal__frame,.bPlPanelBody,.bplPanelBody";
+const DROP_SELECTOR = /bPlBlockIcon|\.onSale|bPlNowEditing|bPlInspectorInfo|\.components-modal__content \.right/;
+// Wrappers of this plugin's players (blocks, saved players, the Elementor widget). Plyr rules are limited to them, so
+// another plugin's Plyr player on the same page keeps its own look.
+const H5AP_PLAYERS = ".wp-block-h5ap-audioplayer,.wp-block-h5ap-audioplaylist,.wp-block-h5ap-radio-player,.h5ap_player,.h5ap_standard_player,.h5ap_playlist,.skin_simple";
+const scopeSharedSelector = (selector) => {
+  const s = selector.trim();
+  if (/^\.plyr/.test(s)) {
+    return `:where(${H5AP_PLAYERS}) ${s}`;
+  }
+  if (/^\.(gap|m[tblr])\d+$/.test(s) || /^\.(customSubscribePanel|panel-custom-color-control-container)\b/.test(s) || s === ".components-button.has-icon .dashicon") {
+    return `:where(${EDITOR_PANELS}) ${s}`;
+  }
+  if (s === ".edit-post-visual-editor .editor-styles-wrapper") {
+    return `${s}:has(${H5AP_BLOCKS})`;
+  }
+  if (s === ".block-editor-block-list__block[data-align=full]" || s === ".wp-block[data-align=full]") {
+    return `${s}:is(${H5AP_BLOCKS})`;
+  }
+  return selector;
+};
+class ScopeSharedEditorCss {
   apply(compiler) {
-    const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const rules = SHARED_RULES_TO_DROP.map((selector) => new RegExp(`(^|})${escape(selector).replace(/ /g, "\\s+")}\\s*\\{[^{}]*\\}`, "g"));
-    compiler.hooks.thisCompilation.tap("DropSharedRules", (compilation) => {
+    compiler.hooks.thisCompilation.tap("ScopeSharedEditorCss", (compilation) => {
       const { Compilation, sources } = compiler.webpack;
-      compilation.hooks.processAssets.tap({ name: "DropSharedRules", stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 1 }, (assets) => {
+      compilation.hooks.processAssets.tap({ name: "ScopeSharedEditorCss", stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 1 }, (assets) => {
         Object.keys(assets).filter((name) => name.endsWith(".css")).forEach((name) => {
           const css = assets[name].source().toString();
-          const cleaned = rules.reduce((text, rule) => text.replace(rule, "$1"), css);
-          if (cleaned !== css) {
-            compilation.updateAsset(name, new sources.RawSource(cleaned));
+          const scoped = css
+            // A rule list whose selectors are all dropped goes away; otherwise only the dropped selectors go.
+            .replace(/(?<=^|[{};])([^{};@]+)\{([^{}]*)\}/g, (match, selectors, body) => {
+              const kept = selectors.split(",").filter((sel) => !DROP_SELECTOR.test(sel));
+              if (!kept.length) {
+                return "";
+              }
+              return kept.map(scopeSharedSelector).join(",") + "{" + body + "}";
+            });
+          if (scoped !== css) {
+            compilation.updateAsset(name, new sources.RawSource(scoped));
           }
         });
       });
@@ -87,10 +104,10 @@ module.exports = {
     // checkout; its imports (for example @dnd-kit and immer) resolve from this plugin's packages.
     modules: [path.resolve(__dirname, "node_modules"), "node_modules"],
   },
-  plugins: [...plugins, new ReplaceShortLinks(), new DropSharedRules()],
+  plugins: [...plugins, new ReplaceShortLinks(), new ScopeSharedEditorCss()],
   optimization: {
-    // Webpack's default minifier, but keep the "translators:" comments so the
+    // Webpack's default minifier, but keep library licence banners and the "translators:" comments so the
     // translation template explains each placeholder.
-    minimizer: [new TerserPlugin({ terserOptions: { compress: { passes: 2 }, format: { comments: /translators:/i } } })],
+    minimizer: [new TerserPlugin({ terserOptions: { compress: { passes: 2 }, format: { comments: /translators:|@license|@preserve|^!/i } } })],
   },
 };

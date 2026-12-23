@@ -44,7 +44,7 @@ class PlyrPlaylist {
             const src = this.audios[index]?.source;
 
             if (!src) {
-                item.classList.add('item-disabled');
+                item.classList.add('h5ap-item-disabled');
                 return;
             }
 
@@ -72,9 +72,9 @@ class PlyrPlaylist {
         this.player.on('play', () => {
             this.playlistItems.forEach((item, index) => {
                 if (index === this.currentIndex) {
-                    item.classList.add('item-playing');
+                    item.classList.add('h5ap-item-playing');
                 } else {
-                    item.classList.remove('item-playing');
+                    item.classList.remove('h5ap-item-playing');
                 }
             })
 
@@ -91,20 +91,20 @@ class PlyrPlaylist {
         this.player.on('pause', () => {
             this.playlistItems.forEach((item, index) => {
                 if (index === this.currentIndex) {
-                    item.classList.remove('item-playing');
+                    item.classList.remove('h5ap-item-playing');
                 } else {
-                    item.classList.remove('item-playing');
+                    item.classList.remove('h5ap-item-playing');
                 }
             })
         })
 
         this.seeMoreButton?.addEventListener('click', () => {
-            if (this.playlistSeeMoreItems.classList.contains('hidden')) {
-                this.playlistSeeMoreItems.classList.remove('hidden');
-                this.seeMoreButton.classList.remove('rotate-180');
+            if (this.playlistSeeMoreItems.classList.contains('h5ap-hidden')) {
+                this.playlistSeeMoreItems.classList.remove('h5ap-hidden');
+                this.seeMoreButton.classList.remove('h5ap-rotate-180');
             } else {
-                this.playlistSeeMoreItems.classList.add('hidden');
-                this.seeMoreButton.classList.add('rotate-180');
+                this.playlistSeeMoreItems.classList.add('h5ap-hidden');
+                this.seeMoreButton.classList.add('h5ap-rotate-180');
             }
         })
 
@@ -121,9 +121,9 @@ class PlyrPlaylist {
         this.repeatButton?.addEventListener('click', () => {
             this.repeat = !this.repeat;
             if (this.repeat) {
-                this.repeatButton.classList.add('active');
+                this.repeatButton.classList.add('h5ap-active');
             } else {
-                this.repeatButton.classList.remove('active');
+                this.repeatButton.classList.remove('h5ap-active');
             }
         })
     }
@@ -167,9 +167,9 @@ class PlyrPlaylist {
 
             this.playlistItems.forEach((item, idx) => {
                 if (idx === this.currentIndex) {
-                    item.classList.add('item-active');
+                    item.classList.add('h5ap-item-active');
                 } else {
-                    item.classList.remove('item-active');
+                    item.classList.remove('h5ap-item-active');
                 }
             });
 

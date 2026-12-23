@@ -1,4 +1,4 @@
-.StampAudioPlayerSkin {
+.h5ap-StampAudioPlayerSkin {
     width: 100%;
     max-width: 100%;
     margin: 0 auto;
@@ -40,7 +40,7 @@
         }
     }
 
-    .extraOptions input[type=range] {
+    .h5ap-extraOptions input[type=range] {
         color: var(--plyr-color-control)
     }
 
@@ -165,7 +165,7 @@
         }
     }
 
-    .mainOptions {
+    .h5ap-mainOptions {
         width: 100%;
         position: relative;
         // overflow: hidden;
@@ -177,11 +177,11 @@
             padding-bottom: 5px;
         }
 
-        .playPauseAudio .icon--not-pressed {
+        .h5ap-playPauseAudio .icon--not-pressed {
             padding-left: 2px;
         }
 
-        & .play_forward_rewind {
+        & .h5ap-play_forward_rewind {
 
             & [data-plyr="fast-forward"],
             [data-plyr="rewind"] {
@@ -198,8 +198,8 @@
             }
         }
 
-        .leftAudio,
-        .rightAudio {
+        .h5ap-leftAudio,
+        .h5ap-rightAudio {
             position: absolute;
             border: 1px solid var(--plyr-color-control, #fff);
             bottom: 50%;
@@ -214,7 +214,7 @@
             }
         }
 
-        .leftAudio {
+        .h5ap-leftAudio {
             left: -19px;
             padding: 10px 5px 10px 20px;
 
@@ -223,7 +223,7 @@
             }
         }
 
-        .rightAudio {
+        .h5ap-rightAudio {
             right: -19px;
             padding: 10px 20px 10px 5px;
 
@@ -232,7 +232,7 @@
             }
         }
 
-        .controls {
+        .h5ap-controls {
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -241,7 +241,7 @@
                 flex-direction: column-reverse;
             }
 
-            .playPauseAudio {
+            .h5ap-playPauseAudio {
                 border: 2px solid var(--plyr-color-control, #fff);
                 background: var(--plyr-color-background, #111);
                 border-radius: 50%;
@@ -256,10 +256,10 @@
                 }
             }
 
-            .audioProgressView {
+            .h5ap-audioProgressView {
                 width: 100%;
 
-                .progressWrap {
+                .h5ap-progressWrap {
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
@@ -274,18 +274,18 @@
                         margin: none;
                     }
 
-                    .currentTime,
-                    .totalTime {
+                    .h5ap-currentTime,
+                    .h5ap-totalTime {
                         font-size: 14px;
                         color: #fff;
                     }
 
-                    .currentTime {
+                    .h5ap-currentTime {
                         margin-right: 10px;
                         left: 0;
                     }
 
-                    .totalTime {
+                    .h5ap-totalTime {
                         margin-left: 10px;
                         right: 0;
                     }
@@ -294,7 +294,7 @@
         }
     }
 
-    .extraOptions {
+    .h5ap-extraOptions {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -308,18 +308,18 @@
             margin-bottom: 10px;
         }
 
-        .audioTitle {
+        .h5ap-audioTitle {
             color: #fff;
             font-size: 20px;
             margin-bottom: 0;
         }
 
-        .volume_controls {
+        .h5ap-volume_controls {
             display: flex;
             align-items: center;
             gap: 10px;
 
-            .muteUnmute {
+            .h5ap-muteUnmute {
                 position: static;
                 font-size: 18px;
                 background-color: transparent;
@@ -349,16 +349,16 @@
         fill: var(--plyr-color-control, #fff);
     }
 
-    .mainOptions .controls .playPauseAudio {
+    .h5ap-mainOptions .h5ap-controls .h5ap-playPauseAudio {
         border-color: var(--plyr-color-control, #fff);
     }
 
-    .mainOptions .controls .audioProgressView .progressWrap .currentTime,
-    .mainOptions .controls .audioProgressView .progressWrap .totalTime {
+    .h5ap-mainOptions .h5ap-controls .h5ap-audioProgressView .h5ap-progressWrap .h5ap-currentTime,
+    .h5ap-mainOptions .h5ap-controls .h5ap-audioProgressView .h5ap-progressWrap .h5ap-totalTime {
         color: var(--plyr-color-control, #fff);
     }
 
-    .extraOptions .audioTitle {
+    .h5ap-extraOptions .h5ap-audioTitle {
         color: var(--plyr-color-control, #fff);
     }
 

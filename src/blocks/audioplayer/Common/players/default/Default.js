@@ -71,7 +71,7 @@ export default ({ attributes, containerRef, playerRef, className }) => {
     }, [attributes])
 
     return <>
-        <div ref={containerRef} className={`skin_default ${className}`}>
+        <div ref={containerRef} className={`h5ap-skin_default ${className}`}>
             <CloseStickyIcon onClick={() => fadeOut(containerRef.current)} />
             <audio id={uniqueId} className={uniqueId} preload={preload || 'metadata'} src={source} muted={effectiveMuted} controls>
                 Your browser does not support the <code>audio</code> element.

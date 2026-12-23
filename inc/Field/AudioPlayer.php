@@ -66,8 +66,8 @@ class AudioPlayer
           'title' => \esc_html__('Player Type', 'html5-audio-player'),
           'class' => 'abu-button-set-trigger',
           'options' => array(
-            'opt-1' => 'Standard Player',
-            'opt-3' => 'Sticky Player',
+            'opt-1' => \__('Standard Player', 'html5-audio-player'),
+            'opt-3' => \__('Sticky Player', 'html5-audio-player'),
           ),
           'desc' => \esc_html__('Select player mode: Standard (single track) or Sticky (fixed screen bottom bar). For playlists, use the Audio Playlist block.', 'html5-audio-player'),
           'default' => 'opt-1',
@@ -95,8 +95,8 @@ class AudioPlayer
           'desc' => \esc_html__('Upload or select an audio file to play.', 'html5-audio-player'),
           'library' => 'audio',
           'dependency' => array('h5ap_player_type', 'any', 'opt-1,opt-3'),
-          'button_title' => 'Upload Audio',
-          'remove_title' => 'Remove Audio',
+          'button_title' => \__('Upload Audio', 'html5-audio-player'),
+          'remove_title' => \__('Remove Audio', 'html5-audio-player'),
         ),
         // Sticky player title and poster. The sticky template reads these keys, so existing players keep their values.
         array(
@@ -188,8 +188,8 @@ class AudioPlayer
           'title'      => \esc_html__('Waveform Style', 'html5-audio-player') . $h5ap_new_badge,
           'desc'       => \esc_html__('Choose between dynamic jumping equalizer bars or a SoundCloud-style static waveform.', 'html5-audio-player'),
           'options'    => array(
-            'equalizer' => 'Real-time Equalizer (Jumping Bars)',
-            'waveform'  => 'Static Waveform (SoundCloud Style)',
+            'equalizer' => \__('Real-time Equalizer (Jumping Bars)', 'html5-audio-player'),
+            'waveform'  => \__('Static Waveform (SoundCloud Style)', 'html5-audio-player'),
           ),
           'default'    => 'equalizer',
           'dependency' => array(
@@ -219,13 +219,13 @@ class AudioPlayer
           'title' => \esc_html__('Control buttons and Components', 'html5-audio-player'),
           'multiple' => true,
           'options' => array(
-            'play'         => 'Play',
-            'progress'     => 'Progressbar',
-            'duration'     => 'Duration',
-            'current-time' => 'Current Time',
-            'mute'         => 'Mute Button',
-            'volume'       => 'Volume Control',
-            'settings'     => 'Setting Button',
+            'play'         => \__('Play', 'html5-audio-player'),
+            'progress'     => \__('Progressbar', 'html5-audio-player'),
+            'duration'     => \__('Duration', 'html5-audio-player'),
+            'current-time' => \__('Current Time', 'html5-audio-player'),
+            'mute'         => \__('Mute Button', 'html5-audio-player'),
+            'volume'       => \__('Volume Control', 'html5-audio-player'),
+            'settings'     => \__('Setting Button', 'html5-audio-player'),
           ),
           'default' => array('play', 'progress', 'current-time', 'mute', 'volume', 'settings'),
           'help' => \esc_html__('Click on the item to turn ON/OFF', 'html5-audio-player'),
@@ -281,9 +281,9 @@ class AudioPlayer
           'title' => \esc_html__('Player Alignment', 'html5-audio-player'),
           'desc' => \esc_html__('Set the horizontal alignment of the player within its container.', 'html5-audio-player'),
           'options' => [
-            'start' => 'Left',
-            'center' => 'Center',
-            'end' => 'Right'
+            'start' => \__('Left', 'html5-audio-player'),
+            'center' => \__('Center', 'html5-audio-player'),
+            'end' => \__('Right', 'html5-audio-player')
           ],
           'default' => 'center',
           'dependency' => array('h5ap_player_type', '==', 'opt-1', 'all'),
@@ -344,9 +344,9 @@ class AudioPlayer
           'title'      => \esc_html__('Preload Strategy', 'html5-audio-player'),
           'desc'       => \esc_html__('Specify how much audio data browser preloads on page load.', 'html5-audio-player'),
           'options'    => array(
-            'auto'     => 'Auto - Preload entire audio file when page loads.',
-            'metadata' => 'Metadata - Preload only audio metadata (duration, headers) when page loads.',
-            'none'     => 'None - Do not preload audio until user clicks Play.',
+            'auto'     => \__('Auto - Preload entire audio file when page loads.', 'html5-audio-player'),
+            'metadata' => \__('Metadata - Preload only audio metadata (duration, headers) when page loads.', 'html5-audio-player'),
+            'none'     => \__('None - Do not preload audio until user clicks Play.', 'html5-audio-player'),
           ),
           'default'    => 'metadata',
           'dependency' => array('h5ap_player_type', '==', 'opt-1')
@@ -401,31 +401,22 @@ class AudioPlayer
         array(
           'type' => 'content',
           'dependency' => array('h5ap_player_type', '==', 'opt-1'),
-          'content' => '
-                    <div class="h5ap-pro-notice-box">
-                        <h4 class="h5ap-pro-notice-title">Available in HTML5 Audio Player Pro</h4>
-                        <p class="h5ap-pro-notice-desc">Pro adds these features to the Standard Player:</p>
-                        <ul class="h5ap-pro-notice-list">
-                            <li><strong>AI Transcript:</strong><span style="display:inline-block;background:#04a504;color:#fff;font-size:10px;line-height:1.6;padding:1px 6px;border-radius:0;margin:0 6px 0 4px;font-weight:600;vertical-align:middle;">NEW</span> Generate the transcript from the audio automatically with AI.</li>
-                            <li><strong>Transcript Download:</strong><span style="display:inline-block;background:#04a504;color:#fff;font-size:10px;line-height:1.6;padding:1px 6px;border-radius:0;margin:0 6px 0 4px;font-weight:600;vertical-align:middle;">NEW</span> Let visitors download the transcript as .vtt or .txt.</li>
-                            <li><strong>Pro Skins:</strong> 7 more player skins.</li>
-                            <li><strong>Primary Color:</strong> Set a custom primary theme color for your player.</li>
-                            <li><strong>Background Color:</strong> Set a custom background color for your player.</li>
-                            <li><strong>Text Color:</strong> Set a custom text color for your player.</li>
-                                                        <li><strong>More Controls:</strong> Restart, Rewind, Fast Forward and Download buttons in these settings (the <code>[h5ap_audio_player controls=&quot;...&quot;]</code> shortcode already accepts them).</li>
-                            <li><strong>Seek Time:</strong> Set the fast forward and rewind step, in seconds.</li>
-                            <li><strong>Start Time:</strong> Set where the audio starts, in seconds, in these settings (the shortcode already accepts <code>start_time</code>).</li>
-                            <li><strong>End Time:</strong> Set the specific time, in seconds, where the audio should stop playing.</li>
-                            <li><strong>Disable Pause:</strong> Prevent users from pausing the audio playback.</li>
-                            <li><strong>Save State:</strong> Save the player\'s time state so it resumes from where the user left off.</li>
-                        </ul>
-                        <div class="h5ap-pro-notice-cta">
-                            <a href="' . esc_url(admin_url('admin.php?page=html5-audio-player-help-demo#/pricing')) . '" 
-                            class="h5ap-pro-notice-button">Upgrade to Pro</a>
-                            <span class="h5ap-pro-notice-note">Your players and settings are kept.</span>
-                        </div>
-                    </div>
-                ',
+          'content' => self::pro_notice(\__('Pro adds these features to the Standard Player:', 'html5-audio-player'), array(
+            array(\__('AI Transcript:', 'html5-audio-player'), \__('Generate the transcript from the audio automatically with AI.', 'html5-audio-player'), true),
+            array(\__('Transcript Download:', 'html5-audio-player'), \__('Let visitors download the transcript as .vtt or .txt.', 'html5-audio-player'), true),
+            array(\__('Pro Skins:', 'html5-audio-player'), \__('7 more player skins.', 'html5-audio-player')),
+            array(\__('Primary Color:', 'html5-audio-player'), \__('Set a custom primary theme color for your player.', 'html5-audio-player')),
+            array(\__('Background Color:', 'html5-audio-player'), \__('Set a custom background color for your player.', 'html5-audio-player')),
+            array(\__('Text Color:', 'html5-audio-player'), \__('Set a custom text color for your player.', 'html5-audio-player')),
+            /* translators: %s: example shortcode */
+            array(\__('More Controls:', 'html5-audio-player'), sprintf(\__('Restart, Rewind, Fast Forward and Download buttons in these settings (the %s shortcode already accepts them).', 'html5-audio-player'), '<code>[h5ap_audio_player controls=&quot;...&quot;]</code>')),
+            array(\__('Seek Time:', 'html5-audio-player'), \__('Set the fast forward and rewind step, in seconds.', 'html5-audio-player')),
+            /* translators: %s: shortcode attribute name */
+            array(\__('Start Time:', 'html5-audio-player'), sprintf(\__('Set where the audio starts, in seconds, in these settings (the shortcode already accepts %s).', 'html5-audio-player'), '<code>start_time</code>')),
+            array(\__('End Time:', 'html5-audio-player'), \__('Set the specific time, in seconds, where the audio should stop playing.', 'html5-audio-player')),
+            array(\__('Disable Pause:', 'html5-audio-player'), \__('Prevent users from pausing the audio playback.', 'html5-audio-player')),
+            array(\__('Save State:', 'html5-audio-player'), \__('Save the player\'s time state so it resumes from where the user left off.', 'html5-audio-player')),
+          )),
         ),
 
         // ==========================================
@@ -436,26 +427,15 @@ class AudioPlayer
         array(
           'type' => 'content',
           'dependency' => array('h5ap_player_type', '==', 'opt-3'),
-          'content'    => '
-                    <div class="h5ap-pro-notice-box">
-                        <h4 class="h5ap-pro-notice-title">Available in HTML5 Audio Player Pro</h4>
-                        <p class="h5ap-pro-notice-desc">Pro adds these features to the Sticky Player:</p>
-                        <ul class="h5ap-pro-notice-list">
-                            <li><strong>AI Transcript:</strong><span style="display:inline-block;background:#04a504;color:#fff;font-size:10px;line-height:1.6;padding:1px 6px;border-radius:0;margin:0 6px 0 4px;font-weight:600;vertical-align:middle;">NEW</span> Write the transcript from the audio in one click. No API key needed.</li>
-                            <li><strong>Transcript Download:</strong><span style="display:inline-block;background:#04a504;color:#fff;font-size:10px;line-height:1.6;padding:1px 6px;border-radius:0;margin:0 6px 0 4px;font-weight:600;vertical-align:middle;">NEW</span> Let visitors download the transcript as .vtt or .txt.</li>
-                            <li><strong>Pro Skin:</strong> The clean and minimal Simple skin for the sticky player.</li>
-                            <li><strong>Background Color:</strong> Set a custom background color for your sticky player.</li>
-                            <li><strong>Save State:</strong> Save the player\'s time state so it resumes from where the user left off.</li>
-                            <li><strong>Download Button:</strong> Allow users to download the audio file directly.</li>
-                            <li><strong>Initial Volume:</strong> Set the initial volume level of the player.</li>
-                        </ul>
-                        <div class="h5ap-pro-notice-cta">
-                            <a href="' . esc_url(admin_url('admin.php?page=html5-audio-player-help-demo#/pricing')) . '" 
-                            class="h5ap-pro-notice-button">Upgrade to Pro</a>
-                            <span class="h5ap-pro-notice-note">Your players and settings are kept.</span>
-                        </div>
-                    </div>
-                ',
+          'content'    => self::pro_notice(\__('Pro adds these features to the Sticky Player:', 'html5-audio-player'), array(
+            array(\__('AI Transcript:', 'html5-audio-player'), \__('Write the transcript from the audio in one click. No API key needed.', 'html5-audio-player'), true),
+            array(\__('Transcript Download:', 'html5-audio-player'), \__('Let visitors download the transcript as .vtt or .txt.', 'html5-audio-player'), true),
+            array(\__('Pro Skin:', 'html5-audio-player'), \__('The clean and minimal Simple skin for the sticky player.', 'html5-audio-player')),
+            array(\__('Background Color:', 'html5-audio-player'), \__('Set a custom background color for your sticky player.', 'html5-audio-player')),
+            array(\__('Save State:', 'html5-audio-player'), \__('Save the player\'s time state so it resumes from where the user left off.', 'html5-audio-player')),
+            array(\__('Download Button:', 'html5-audio-player'), \__('Allow users to download the audio file directly.', 'html5-audio-player')),
+            array(\__('Initial Volume:', 'html5-audio-player'), \__('Set the initial volume level of the player.', 'html5-audio-player')),
+          )),
         ),
 
       )
@@ -490,5 +470,24 @@ class AudioPlayer
         )
       )
     ));
+  }
+
+  /**
+   * The "Available in HTML5 Audio Player Pro" box. $items: [label, text (may hold <code>), is new].
+   */
+  private static function pro_notice($intro, $items) {
+    $new = '<span style="display:inline-block;background:#04a504;color:#fff;font-size:10px;line-height:1.6;padding:1px 6px;border-radius:0;margin:0 6px 0 4px;font-weight:600;vertical-align:middle;">' . \esc_html__('NEW', 'html5-audio-player') . '</span>';
+    $list = '';
+    foreach ($items as $item) {
+      $list .= '<li><strong>' . \esc_html($item[0]) . '</strong>' . (empty($item[2]) ? '' : $new) . ' ' . \wp_kses($item[1], array('code' => array())) . '</li>';
+    }
+    return '<div class="h5ap-pro-notice-box">'
+      . '<h4 class="h5ap-pro-notice-title">' . \esc_html__('Available in HTML5 Audio Player Pro', 'html5-audio-player') . '</h4>'
+      . '<p class="h5ap-pro-notice-desc">' . \esc_html($intro) . '</p>'
+      . '<ul class="h5ap-pro-notice-list">' . $list . '</ul>'
+      . '<div class="h5ap-pro-notice-cta">'
+      . '<a href="' . \esc_url(\admin_url('admin.php?page=html5-audio-player-help-demo#/pricing')) . '" class="h5ap-pro-notice-button">' . \esc_html__('Upgrade to Pro', 'html5-audio-player') . '</a>'
+      . '<span class="h5ap-pro-notice-note">' . \esc_html__('Your players and settings are kept.', 'html5-audio-player') . '</span>'
+      . '</div></div>';
   }
 }

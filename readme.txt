@@ -32,7 +32,7 @@ https://www.youtube.com/watch?v=jR1IS1OLmIA
 * **Subscribe Links**: Add customizable subscribe buttons to podcast playlists linking directly to Spotify, Apple Podcasts, Amazon Music, YouTube Podcasts, and custom RSS feeds.
 * **Podcast RSS Feed Import**: Easily import podcast channels from any RSS feed URL (fetch and play unlimited episodes with custom fetch limits).
 * **Modern Player Skins**: Select from Default, Fusion, Stamp, and Wave skins (Wave skin includes real-time jumping bars visualizer and SoundCloud-style static waveform).
-* **Google Drive & SoundCloud Support**: Play shared files from Google Drive, and SoundCloud tracks (in SoundCloud's embed player, or in this player with your own SoundCloud Client ID).
+* **Google Drive & SoundCloud Support**: Play shared files from Google Drive, and SoundCloud tracks in SoundCloud's own embed player (Audio Player block, saved players and the Elementor widget; playlists and the Radio Player do not play SoundCloud tracks).
 * **Formats**: MP3, OGG and FLAC files from the WordPress Media Library.
 * **Gutenberg & Widget Ready**: Embed players instantly using the custom Gutenberg block or versatile shortcodes on posts, pages, and sidebar widgets.
 * **Autoplay & Browser Compliance**: Smart fallback rules to start streams muted if modern browsers block autoplay audio playback.
@@ -153,7 +153,7 @@ This plugin bundles the following third-party libraries. All are GPL-compatible.
 The plugin connects to the services below only in the situations described. Nothing is sent from your visitors' browsers to bPlugins, and the Audio Analytics feature stores its data in your own database only (no outside service).
 
 = SoundCloud =
-Used to play SoundCloud track URLs that you add to a player. Without a SoundCloud Client ID in Settings > SoundCloud (empty by default), the track is shown in SoundCloud's official embed player (an iframe from w.soundcloud.com), which loads when the visitor's browser loads the page; SoundCloud receives the visitor's IP address and browser details. If you enter the client ID of your own app registered with SoundCloud, your server asks api-v2.soundcloud.com for the track's stream with that ID when the visitor's browser loads the track (on page load as the player preloads it, or on play with Preload set to None), and the visitor's browser then plays the audio from SoundCloud's servers. A track that cannot be read is not asked for again for an hour. Nothing is sent if you do not use SoundCloud URLs.
+Used to play SoundCloud track URLs that you add to the Audio Player block, a saved player or the Elementor widget. The track is shown in SoundCloud's official embed player (an iframe from w.soundcloud.com), which shows SoundCloud's credit and links and loads when the visitor's browser loads the page; SoundCloud receives the visitor's IP address and browser details. The plugin does not call the SoundCloud API. Nothing is sent if you do not use SoundCloud URLs.
 Terms of Use: https://soundcloud.com/terms-of-use – Privacy Policy: https://soundcloud.com/pages/privacy
 
 = Google Drive =
@@ -178,7 +178,7 @@ YouTube: Terms https://www.youtube.com/t/terms – Privacy https://policies.goog
 == Privacy ==
 
 * The plugin sets no cookies and does not store IP addresses.
-* Audio Analytics (off on new installs; turn it on in Settings > Analytics) counts plays and listening time. It stores the page, the track and a daily-changing anonymous identifier in your own WordPress database. Listen records are removed after 90 days by default (30 to 730 days in Settings > Analytics); only daily totals are kept. The identifier is a one-way hash made with a salt that changes every day, so it cannot be linked back to a person or an IP address. Nothing is sent to bPlugins or any outside service.
+* Audio Analytics (off on new installs; turn it on in Settings > Analytics) counts plays and listening time. It stores the page, the track and a daily-changing pseudonymous identifier in your own WordPress database. Listen records are removed after 90 days by default (30 to 730 days in Settings > Analytics); only daily totals are kept. The identifier is a one-way hash of the IP address and browser, made with a salt that is replaced every day; the IP address itself is not stored, and the same visitor gets a new identifier the next day. Nothing is sent to bPlugins or any outside service.
 * The plugin adds suggested text to Settings > Privacy > Policy Guide (Tools > Privacy in older WordPress).
 * Outside connections happen only in the situations listed under "External services" above.
 
@@ -238,8 +238,8 @@ This section describes how to install the plugin and get it working.
 
 == Screenshots ==
 
-1. Add a saved player (older screen)
-2. Saved player settings. Card, Simple and Player 9-11 skins are Pro
+1. Edit a saved player. The Pro Version Skins box lists the Pro skins
+2. Saved player settings
 3. Player skins. Some skins shown are Pro
 4. Player skins. Some skins shown are Pro
 5. Player skins. Some skins shown are Pro
@@ -247,27 +247,28 @@ This section describes how to install the plugin and get it working.
 7. Saved playlist player (Pro)
 8. Saved playlist player settings (Pro)
 9. Playlist player preview (Pro)
-10. Settings (older screen)
-11. Sticky player settings. Save State, Download Button and Initial Volume are Pro
+10. Settings
+11. Sticky player settings. The box at the bottom lists what Pro adds
 12. Audio Player block in the editor
-13. Audio Player block settings. Save State, Disable Pause, Seek Time, Start Time, Download and the colours are Pro
+13. Audio Player block settings: Settings, Controls and Style tabs
 14. Radio Player block skins
 
 
 == Changelog ==
 
-= 2.11.2 - 22 December, 2026 =
-* **Security:** Settings and player screen values are sanitized as they are read, plugin markup is escaped where it is printed, and block colours and sizes accept only colour and size values, in the editor too.
-* **Security:** A podcast feed must be a public http(s) address. Failed podcast feeds and SoundCloud lookups are retried only after an hour, and editor previews do not store feeds.
-* **Change:** SoundCloud tracks use your own SoundCloud Client ID (Settings > SoundCloud). Without it, they play in SoundCloud's official embed player. The plugin no longer reads an ID from soundcloud.com.
+= 2.11.2 - 23 December, 2026 =
+* **Security:** Settings and player screen values are sanitized as they are read, plugin and settings-framework markup is escaped where it is printed, and block colours and sizes accept only colour and size values, in the editor too.
+* **Security:** A podcast feed must be a public http(s) address. Failed feeds are retried only after an hour, and editor previews do not store feeds.
+* **Change:** SoundCloud page links play in SoundCloud's official embed player (Audio Player block, saved players and the Elementor widget). Playlists and the Radio Player do not play SoundCloud links. The plugin makes no SoundCloud API request.
 * **Fix:** The Freemius opt-in opens only on the first activation and does not return after Skip. Its notice shows only on the plugin's screens and the Plugins page.
-* **Fix:** The Radio Player block works in the Widgets editor, and Duplicate keeps backslashes in player content.
+* **Fix:** The Radio Player block works in the Widgets editor, Duplicate keeps player content intact, the Help & Demos Settings tab opens, the analytics tables are created only once, and opening a post no longer marks it as changed.
+* **Change:** The plugin no longer clears other plugins' page caches; after an update, admins see a one-time notice instead.
 * **Improvement:** The classic editor's "HTML5 Audio Player" button is rewritten with the plugin's own code, and its texts can be translated.
-* **Improvement:** Radio titles are read only with the WordPress HTTP API (Shoutcast v1 servers show no title). Updated React Router to 7.18.8 and Immer to 11.2.16. The settings framework no longer ships Font Awesome, flatpickr or the deprecated Chosen library, reads only its own form fields, and includes its GPL licence.
-* **Improvement:** Plugin styles, animations and the radio player's Tailwind styles apply only to this plugin's blocks, and the player colour applies only to this plugin's players.
-* **Tweak:** Free and Pro lists name only what Pro adds, upgrade links use a neutral icon, and screenshot captions mark Pro screens.
+* **Improvement:** Radio titles are read only with the WordPress HTTP API (Shoutcast v1 servers show no title). Updated React Router to 7.18.8 and Immer to 11.2.16. The settings framework no longer ships Font Awesome, flatpickr or Chosen, and includes its GPL licence.
+* **Improvement:** Player files load only on pages that show a player. Plugin styles, class names and Plyr rules apply only to this plugin's players.
+* **Tweak:** Free and Pro lists name only what Pro adds, Pro notices use a neutral icon, Pro demos are marked, and the screenshots show the free screens.
 * **Tweak:** The plugin name is "HTML5 Audio Player - The Ultimate No-Code Podcast, MP3 & Audio Player" again, and the Help & Demos link is highlighted again.
-* **Removed:** Unused code, styles and files.
+* **Removed:** Unused code, styles and files. Changelog entries before 2.10.0 are in changelog.txt.
 
 = 2.11.1 - 14 December, 2026 =
 * **Security:** The settings framework saves options only for users who can manage them and searches only its own option types. Admin text, links and saved player fields are escaped or sanitized.
@@ -303,8 +304,14 @@ This section describes how to install the plugin and get it working.
 * **Fix:** Plugin dashboard pages no longer hide WordPress notices.
 * **Fix:** No PHP 8.5 deprecation notices and no Google Drive proxy notice with WP_DEBUG.
 
+= 2.10.5 - 2 December, 2026 =
+* **Tweak:** Black Friday sale page and promotion banner (removed in 2.11.0).
+
 = 2.10.4 - 28 November, 2026 =
 * **Enhancement:** Player icons now load from your own site, not from cdn.plyr.io, so no outside request is made.
+
+= 2.10.3 - 17 November, 2026 =
+* **Tweak:** Black Friday promotion banner and plugins page link (removed in 2.11.0).
 
 = 2.10.2 - 11 November, 2026 =
 * **Fix:** Players and playlists on Elementor pages with Lazy Load were started many times and stopped playing.
@@ -323,236 +330,4 @@ This section describes how to install the plugin and get it working.
 * **Fix:** Updated the Freemius SDK to fix the "Undefined array key HTTP_HOST" PHP warning when using WP-CLI.
 * **Fix:** In the Elementor editor, a player added with the Shortcode widget kept showing the loader and did not start until the page was reloaded.
 
-= 2.9.0 - 13 October, 2026 =
-* **New:** Added built-in Audio Analytics: a new HTML5 Audio Player → Analytics dashboard that shows plays, listening time and top tracks of your audio and radio players. Privacy-friendly: no cookies, no third-party services and IP addresses are never stored.
-* **New:** Analytics works with the Audio Player block, `[audio_player]` shortcode, player shortcodes, Audio Playlist block, radio players and the Elementor widget.
-* **New:** Daily chart of plays and listening time with Today and Last 7 days ranges.
-* **New:** Top 5 most played tracks list.
-* **New:** Broken audio alert that warns when audio files fail to play for visitors.
-* **New:** Added an Analytics settings tab to enable or disable tracking, exclude administrators and automatically delete old listen records (30–730 days).
-* **New:** Added an option to delete all analytics data, a privacy policy text suggestion, and analytics data cleanup on uninstall when "Delete Data on Uninstall" is enabled.
-* **Improvement:** Redesigned the shortcode box on the Add/Edit Player screen with a one-click copy button.
-* **Improvement:** Added a copy shortcode button in the All Players and All Radio Players lists.
-* **Improvement:** Redesigned the HTML5 Audio Player admin menu for a cleaner, modern look.
-* **Fix:** Restored the Title and Poster fields for the Sticky Player.
-* **Security:** Fixed a Stored Cross-Site Scripting (XSS) vulnerability (CVE-2026-62039) that allowed users with Contributor or higher role to inject scripts through player titles, artist names and other text fields.
-* **Security:** Added output escaping to all player, playlist and radio player skins and Elementor widgets, and blocked unsafe `javascript:` URLs in poster, download and subscribe links.
-* **Security:** Added server-side sanitization for player text fields and `[audio_player]` shortcode attributes (`width`, `preload`, `skin`).
-* **Security:** Fixed authorization bypass vulnerability in post duplication action.
-
-= 2.8.8 - 03 October, 2026 =
-* **Fix:** Resolved PageSpeed Insights accessibility ("Navegación agéntica") error by adding static aria-labels to player buttons and controls.
-* **Fix:** Resolved Stamp skin Fast-Forward and Rewind buttons issue on mobile devices.
-
-= 2.8.7 - 26 September, 2026 =
-* **New:** Added category and tag management options for Audio Player and Radio Player in the admin sidebar menu.
-
-= 2.8.6 - 10 September, 2026 =
-* **Fix:** Resolved JavaScript ReferenceError crash where `preload` variable was undefined during initial player initialization.
-* **Fix:** Fixed preload strategy setting (`preload="none"`) to strictly prevent automated background audio range requests on page load across Gutenberg, Elementor, and shortcodes.
-* **New:** Added Preload Strategy control field to Elementor Audio Player widgets and Standard Player metabox settings.
-
-= 2.8.5 - 02 September, 2026 =
-* **Fix:** Resolved an issue where multiple audio players could play simultaneously without auto-pausing when switching tracks.
-* **Fix:** Improved Elementor player widget initialization to prevent duplicate player instances.
-
-= 2.8.4 - 30 August, 2026 =
-* **Performance:** Resolved a major site slowness issue by eliminating eager audio metadata request loops in playlists, preventing network bandwidth congestion on large playlists.
-* **Fix:** Resolved duration and time played display orientation issue on the Default player skin.
-* **Fix:** Fixed redundant secondary metadata probing when `preload="none"` is configured.
-* **Fix:** Replaced dynamic timestamp versioning in Elementor widget script registration to restore browser HTTP caching.
-
-= 2.8.3 - 19 August, 2026 =
-* **New:** Added Track Title Typography and Track Artist Typography controls with full Google Fonts, font size, weight, text transform, and spacing options for Narrow and Extensive playlist skins.
-* **New:** Integrated Track Title and Artist Typography settings directly into Codestar Admin Shortcode Settings for all playlist skins.
-* **Fix:** Restored playlist track title default font weight to normal (removed forced bold styling) to maintain original design aesthetics while allowing full user customization.
-* **Fix:** Resolved an issue where unselected control buttons (mute, volume, settings) were forcibly rendered on standard audio players, allowing custom button configurations to work properly.
-
-= 2.8.2 - 16 August, 2026 =
-* **New:** Added Subscribe Links button on Audio Playlist player supporting external podcast platforms (Spotify, Apple Podcasts, Amazon Music, YouTube Podcasts, and custom RSS Feeds).
-* **New:** Added Playback Speed Control (0.5x - 2x) with floating popup menu across all Audio Playlist layouts, including Narrow and Extensive skins.
-* **New:** Added Fast-Forward & Rewind Skip buttons with custom skip duration interval (seconds) across all Audio Playlist layouts, including Narrow and Extensive skins.
-* **Fix:** Added fallback mechanism to ensure standard playback controls (progress bar, current time, duration, mute, volume) always render properly when control settings are missing or incomplete.
-
-= 2.8.1 - 30 July, 2026 =
-* **Update:** The SoundCloud-style static waveform (WaveSurfer.js) in the Wave skin is now part of the free plugin.
-* **Update:** Removed 5-episode fetch limit on Podcast RSS feeds, allowing free users to fetch unlimited podcast episodes and set custom episode fetch limits.
-
-= 2.8.0 - 27 July, 2026 =
-* **New:** Added Podcast RSS Feed importing and playback support for Audio Playlists (Narrow & Extensive).
-* **New:** Integrated Podcast RSS Feed configuration directly into Codestar Admin Shortcode Settings.
-* **New:** Added Playlist Filter & Search options to quickly filter tracks in audio playlists.
-* **New:** Added real-time episode search bar for podcast playlist layers.
-* **New:** Added numbered pagination and "Load More" button options for podcast episodes.
-* **New:** Added custom podcast episode fetch limits and per-page display controls.
-* **New:** Added Hide Download Icon and Shuffle Playlist toggle controls for Audio Playlists.
-* **New:** Added show/hide toggles for podcast episode publication date and description details in Block Editor & Codestar Admin Settings.
-* **New:** Added SoundCloud-style Static Waveform visualizer (WaveSurfer.js) and Waveform Style selector in Block Editor & Codestar Admin Settings.
-* **Improvement:** Completely redesigned Admin Shortcode Settings interface with organized section headings and contextual field descriptions.
-
-= 2.7.5 - 19 July, 2026 =
-* **New:** Added Autoplay & Browser Policy Handling (Autoplay Muted fallback) to bypass modern browser audio playback blocks.
-* **New:** Added HLS (m3u8) streaming protocol support to play live streams seamlessly on iOS and modern web browsers.
-* **New:** Added live buffering and connection status indicator showing "Connecting...", "Buffering...", and "Offline" status notifications.
-* **New:** Added Multiple Radio Stations playlist supporting channel switching directly in the player.
-* **New:** Added Backup / Fallback Stream URL for automatic failover switching if the primary server goes offline.
-* **New:** Added Recently Played Track History to display track timelines via Icecast/Shoutcast metadata.
-* **Improvement:** Native FLAC file upload support in WordPress Media Library.
-* **Improvement:** Improved Stream Whitelist settings with step-by-step examples and added automatic URL hostname extraction.
-
-= 2.7.4 - 11 July, 2026 =
-* **Fix:** Resolved player wrapper z-index stacking issue to prevent the player interface from overlapping with site navigation headers, dropdown menus, and overlays.
-
-= 2.7.3 - 23 June, 2026 =
-* **Fix:** Resolved an issue where loading the player shortcode on a page containing third-party audio players could cause those third-party players to be hijacked by the plugin's global player script.
-
-= 2.7.2 - 21 June, 2026 =
-* **New:** Added "Enable Lazy Load" option across all player skins and playlist layouts to optimize page load performance.
-
-= 2.7.1 - 15 June, 2026 =
-* **Security:** Hardened the Google Drive audio proxy endpoint to patch XSS and SSRF vulnerabilities by validating MIME types, manually enforcing redirect checks, and applying strict HTTP headers.
-
-= 2.7.0 - 13 June, 2026 =
-* **New:** Moved the Audio Playlist Gutenberg Block from the Pro version to the Free version, allowing all users to create and display custom audio playlists.
-* **New:** Added End Time (Excerpt) settings for limiting audio playback duration.
-* **Update:** Completely redesigned and modernized the admin dashboard welcome screen with dynamic builder integration tabs (Gutenberg, Shortcode, Elementor) and status checks.
-* **Fix:** Fixed an issue where the player's customized colors and style settings reset back to original default colors when loading or re-opening a page in the Gutenberg block editor.
-
-= 2.6.4 - 21 May, 2026 =
-* **Fix:** Resolved SoundCloud track URL playback issues for standard players, shortcodes, and Gutenberg Block Editor.
-* **Fix:** Implemented secure internal SoundCloud API v2 progressive stream proxying to bypass restricted/temporary CDN stream URL expirations.
-* **Fix:** Fixed block settings panel URL updates and block preview rendering issues for SoundCloud track links.
-
-= 2.6.3 - 20 May, 2026 =
-* **Fix:** Resolved an issue where Google Drive audio links displayed 00:00 duration by implementing a robust Range-request proxy.
-* **Fix:** Fixed server connection hanging and PHP session locking issues caused by uninterrupted background downloads in the proxy endpoint.
-* **Fix:** Improved compatibility and stable playback for Google Drive URLs across all audio player skins and playlist blocks.
-
-= 2.6.2 - 17 May, 2026 =
-* **Fix:** Fixed the issue where the audio players showed 00:00 duration.
-
-= 2.6.1 - 15 May, 2026 =
-* **Fix:** Fixed the issue where the Fusion skin of the standard player was not appearing due to a NaN volume value issue.
-
-= 2.6.0 - 10 May, 2026 =
-* **New:** Users can now turn shuffle on or off from Gutenberg and dashboard settings.
-* **Update:** Massive structural update moving several previously Pro features into the free version (Sticky player, standard skins, poster images, border radius, repeat, and more).
-* **Update:** Cleaned up the free dashboard to neatly present premium-only settings via intuitive notice cards.
-* **Update:** Fully redesigned the Playlist Pro notice block.
-* **Update:** Update brand new Dashboard.
-* **Fix:** Printing Garbage / Raw JSON on the Page.
-* **Fix:** Not Possible to Customise PRO Playlist Skin.
-* **Fix:** Fix the player controls in Gutenberg Block Editor.
-* **Fix:** Fix shuffle mode track mismatch issue.
-* **Fix:** Resolved "Player not loading" issue on public/live WordPress websites caused by a JavaScript compatibility error (ReactDOM is not defined).
-* **Fix:** Applied the fix across all player types — Fusion Player, Standard Player, Playlist (Narrow & Extensive), and Radio Player.
-* **Improvement:** Improved Quick Player Settings with Documentation Link & Search Form Shortcode UI.
-* **Improvement:** Completely revamped the HTML5 Audio Player. "Playback Speed" menu with a premium, elegant design and custom scrollbars.
-
-= 2.5.3 - 15 Dec, 2025 =
-* Fixed: Undefined array key "postId"
-
-= 2.5.2 - 15 Dec, 2025 =
-* Improved: Added settings to add whitelist domains list to protect against random URL requests in the radio player.
-* Update: Freemius SDK
-
-= 2.5.1 - 13 Nov, 2025 =
-* Update: Dashboard
-* Improved: Code
-
-= 2.5.0 - 21 July, 2025 =
-* New: Dashboard page
-* Improved: Code,
-* Fixed: Disapear Player
-
-
-= 2.4.0 - 29 June, 2025 =
-* New Block: HTML5 Radio Player
-* Shortcode: [h5ap_radio_player id=1740]
-
-= 2.3.3 - 22 June, 2025 =
-* Fixed: Fix Responsive issue.
-* Improved: Code
-
-= 2.3.2 - 11 May, 2025 =
-* Fixed: Hide Download option worn't work
-
-= 2.3.0 - 20 April, 2025 =
-* Update: Improve Security
-* Added: New Playlist (Premium)
-* Fixed: shortcode Vulnerability
-
-= 2.2.28 - 27 Jan, 2025 =
-* Update: Update Freemius WordPress SDK
-
-= 2.2.27 - 20 Dec, 2024 =
-* Fixed: Elementor Can't Edit (Undefined Elementor Color Schema)
-
-= 2.2.26 - 26 Nov, 2024 =
-* Fixed: Undefined array key "primary"
-
-= 2.2.25 - 18 Aug, 2024 =
-* Fixed: High Memory Usage
-* Fixed: Preset color does apply on Gutenberg blocks
-
-= 2.2.24 - 25 June, 2024 =
-* Fixed: Patchstack Vulnerability
-
-= 2.2.23 - 15 May, 2024 =
-* Fixed: Double player issue
-
-= 2.2.22 - 9 May, 2024 =
-* Feature: Enable/Disable Loader
-* Fixed: audio doesn't play old (before 2018) iOS devices.
-* Feature: Set start time (premium)
-
-= 2.2.19 - 3 Feb, 2024 =
-* Fixed: m4a issue in safari
-
-= 2.2.18 - 27 Jan, 2024 =
-* Feature: Quick Player / New Shortcode Added
-* Fixed: Deprecated: Creation of dynamic property
-
-= 2.2.17 - 4 Dec, 2023 =
-* Fixed: File does not exist
-
-= 2.2.16 - 22 Nov, 2023 =
-* Fixed: default player not working
-
-= 2.2.14 - 25 Sep, 2023 =
-* Fixed: call to undefined function str_contains
-
-= 2.2.13 - 20 Sep, 2023 =
-* Fixed: Deprecated error from Codester
-
-= 2.2.12 - 18 Sep, 2023 =
-* Option to set initial volume in Elementor addon
-
-= 2.1.10 =
-* Elementor Addons Added
-* Gutenberg Block Added
-
-= 2.1.5 =
-* solve audio player duration stuck issue
-
-= 1.3 =
-* Enabled Direct file download with the original file name.
-* Fix a minor issue
-* Improved performance
-
-= 1.2 =
-* Add support for Gutenberg Block
-
-= 1.1 =
-* fix player position issue
-* Change player skin to modern one.
-* improved performance
-
-= 1.0 =
-* Initial Release
-
-
-=== Upgrade Notice ===
-
-= 2.2.23 - 15 May, 2024 =
-* Fixed: Double player issue
+Changelog entries for 2.9.0 and older versions are in [changelog.txt](https://plugins.svn.wordpress.org/html5-audio-player/trunk/changelog.txt).

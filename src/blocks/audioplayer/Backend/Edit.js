@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef } from 'react';
 import { cleanStyleAttributes } from '../../../utils/cleanStyle';
+import { needsUniqueId } from '../../../utils/uniqueId';
 import { useBlockProps } from '@wordpress/block-editor';
 
 import Settings from "./settings";
@@ -15,8 +16,20 @@ const Edit = (props) => {
   const containerRef = useRef(null);
   const isSkinMounted = useRef(false);
 
+  // Only a new or duplicated block is changed when it opens. A new block also gets the colours from Settings.
   useEffect(() => {
-    setAttributes({ uniqueId: "h5ap" + clientId.substr(0, 8) });
+    if (!needsUniqueId(clientId, savedAttributes.uniqueId)) {
+      return;
+    }
+    const isNew = !savedAttributes.uniqueId || savedAttributes.uniqueId === 'uniqueId';
+    const update = { uniqueId: "h5ap" + clientId.substr(0, 8) };
+    if (isNew && !savedAttributes.primaryColor) {
+      update.primaryColor = window.h5apEditor?.color?.primary;
+      if (!savedAttributes.bgColor) {
+        update.bgColor = window.h5apEditor?.color?.bg;
+      }
+    }
+    setAttributes(update);
   }, []);
 
   useEffect(() => {

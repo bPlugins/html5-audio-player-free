@@ -3,7 +3,7 @@ import { createInterpolateElement } from '@wordpress/element';
 import { useState } from 'react';
 import { PanelBody, ToggleControl, FormFileUpload, Button, Notice as WPNotice, Modal, TextareaControl } from '@wordpress/components';
 import './../../../../../bpl-tools/Components/style.scss';
-import Notice from './../../../../../bpl-tools/Components/Notice';
+import ProNotice from '../../components/ProNotice';
 import NewBadge from '../../components/NewBadge/NewBadge.js';
 import { parseCaptions, parseTranscriptText, cuesToText, formatTime } from '../../../utils/transcript';
 import LabelWithHelp from '../../components/LabelWithHelp/LabelWithHelp.js';
@@ -124,12 +124,12 @@ const TranscriptPanel = ({ attributes, setAttributes }) => {
       </div>
 
 
-      <Notice status='premium' isIcon={true} className="h5ap-transcript-panel__pro">
+      <ProNotice className="h5ap-transcript-panel__pro">
         {createInterpolateElement(
           __('Features like <ai>AI Transcript Generator</ai> and <dl>Transcript Download (.vtt / .txt)</dl> are available in the Pro version.', 'html5-audio-player'),
           { ai: <strong className="h5ap-transcript-panel__highlight" />, dl: <strong /> }
         )}
-      </Notice>
+      </ProNotice>
       {isEditing && (
         <Modal title={__('Edit transcript', 'html5-audio-player')} onRequestClose={() => setIsEditing(false)} className="h5ap-transcript-modal" size="medium">
           <p className="h5ap-transcript-modal__help">

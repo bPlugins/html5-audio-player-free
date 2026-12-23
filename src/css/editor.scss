@@ -20,12 +20,6 @@
     gap: 4px;
   }
 
-  .d-flex {
-    display: flex;
-  }
-
-
-
   .components-panel__body .components-base-control__field {
     padding: 0;
   }
@@ -45,7 +39,6 @@
   }
 }
 
-
 .components-modal__content {
   .right {
     text-align: left !important;
@@ -56,7 +49,7 @@
   overflow: hidden;
 }
 
-.w-full {
+.h5ap-w-full {
   width: 100%;
 }
 
@@ -64,8 +57,8 @@
   bottom: 25px;
 }
 
-.wp-block-h5ap-audioplayer .h5ap-sticky.full-width .plyr,
-.skin_fusion .plyr .plyr__controls .infos {
+.wp-block-h5ap-audioplayer .h5ap-sticky.h5ap-full-width .plyr,
+.h5ap-skin_fusion .plyr .plyr__controls .h5ap-infos {
   width: calc(100% - 370px) !important;
 }
 
@@ -73,13 +66,6 @@
   font-size: 12px;
   height: 25px !important;
   padding: 3px;
-}
-
-.h5ap-snackbar {
-  position: fixed;
-  z-index: 999;
-  bottom: 30px;
-  left: 20px;
 }
 
 .h5ap-radio-player-skins {

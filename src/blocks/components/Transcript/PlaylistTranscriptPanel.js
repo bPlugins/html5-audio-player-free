@@ -2,7 +2,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { createInterpolateElement } from '@wordpress/element';
 import { PanelBody, ToggleControl, PanelRow, __experimentalUnitControl as UnitControl } from '@wordpress/components';
 import '../../../../../bpl-tools/Components/style.scss';
-import Notice from '../../../../../bpl-tools/Components/Notice';
+import ProNotice from '../ProNotice';
 import NewBadge from '../NewBadge/NewBadge.js';
 import LabelWithHelp from '../LabelWithHelp/LabelWithHelp.js';
 import TranscriptColors from './TranscriptColors.js';
@@ -59,12 +59,12 @@ const PlaylistTranscriptPanel = ({ attributes, setAttributes }) => {
         </div>
       </div>
 
-      <Notice status='premium' isIcon={true} className="h5ap-transcript-panel__pro">
+      <ProNotice className="h5ap-transcript-panel__pro">
           {createInterpolateElement(
             __('Features like <ai>AI Transcript Generator</ai> and <dl>Transcript Download (.vtt / .txt)</dl> are available in the Pro version.', 'html5-audio-player'),
             { ai: <strong className="h5ap-transcript-panel__highlight" />, dl: <strong /> }
           )}
-      </Notice>
+      </ProNotice>
     </PanelBody>
   );
 };

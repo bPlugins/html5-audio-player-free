@@ -7,7 +7,7 @@ import '../../../../../bpl-tools/Components/style.scss';
 import BButtonGroup from '../../../../../bpl-tools/Components/BButtonGroup/BButtonGroup';
 import { InlineMediaUpload } from '../../../../../bpl-tools/Components/MediaControl/MediaControl';
 import Label from '../../../../../bpl-tools/Components/Label/Label';
-import Notice from '../../../../../bpl-tools/Components/Notice';
+import ProNotice from '../../components/ProNotice';
 import Style from './Tabs/Style.js';
 
 import compactSkin from './../skins/CompactHorizontal.png';
@@ -18,7 +18,7 @@ import dashboardSkin from './../skins/DashboardStyle.png';
 import NewBadge from '../../components/NewBadge/NewBadge.js';
 import LabelWithHelp from '../../components/LabelWithHelp/LabelWithHelp.js';
 
-const Settings = ({ attributes, setAttributes }) => {
+const Settings = ({ attributes, rawAttributes, setAttributes }) => {
   const { source, sourceType, statusText, skin, alignment, isSticky, title, subtitle, lazyLoad, autoplay } = attributes;
 
   // Built by PHP with admin_url() (Help & Demos for administrators, bplugins.com for other users).
@@ -154,9 +154,9 @@ const Settings = ({ attributes, setAttributes }) => {
                         onChange={() => setAttributes({ autoplay: !autoplay })}
                       />
 
-                      <Notice status='premium' isIcon={true} className="mt15">
+                      <ProNotice className="mt15">
                         {__("Multiple Radio Stations (Playlist), Fallback Stream URL, Recently Played Track History, Track History Limit, and more features are available in the Pro version.", "html5-audio-player")}
-                      </Notice>
+                      </ProNotice>
 
                     </PanelBody>
                   </Panel>
@@ -184,7 +184,7 @@ const Settings = ({ attributes, setAttributes }) => {
                 </Panel>
               )}
               {tab.name == "style" && (
-                <Style {...{ attributes, setAttributes }} />
+                <Style {...{ attributes, rawAttributes, setAttributes }} />
               )}
             </span>
           );

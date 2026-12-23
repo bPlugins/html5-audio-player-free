@@ -10,9 +10,8 @@ use H5APPlayer\Helper\LocalizeScript;
 
 $attributes = h5ap_clean_style_attributes($attributes);
 
-// Without the site owner's own SoundCloud client ID (Settings > SoundCloud), a SoundCloud track plays in
-// SoundCloud's official embed player.
-if (isset($attributes['source']) && h5ap_is_soundcloud_page_url($attributes['source']) && '' === h5ap_get_soundcloud_client_id()) {
+// A SoundCloud track plays in SoundCloud's official embed player, which shows SoundCloud's own credit and links.
+if (isset($attributes['source']) && h5ap_is_soundcloud_page_url($attributes['source'])) {
     $h5ap_sc_width = (isset($attributes['width']) && is_string($attributes['width'])) ? $attributes['width'] : '100%';
     echo wp_kses(h5ap_soundcloud_embed_html($attributes['source'], $h5ap_sc_width), h5ap_soundcloud_embed_allowed_html());
     return;
@@ -85,7 +84,7 @@ $h5ap_transcript_args = [
 ];
 unset($attributes['transcript'], $attributes['showTranscript'], $attributes['transcriptSearch'], $attributes['transcriptOpen'], $attributes['transcriptRadius'], $attributes['transcriptColors']);
 
-// Signatures for Google Drive / SoundCloud links, so the player script can use the audio proxy.
+// Signatures for Google Drive links, so the player script can use the audio proxy.
 $h5ap_proxy_sigs = h5ap_collect_proxy_sigs($attributes);
 // Track signatures for the listen counter (Analytics), printed once in the footer.
 \H5APPlayer\Analytics\Analytics::remember_sources($attributes);
@@ -111,8 +110,8 @@ $h5ap_group = !empty($h5ap_transcript) && empty($attributes['align']);
     <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
     <?php if ($loader) { ?>
         <div class='h5ap_lp'>
-            <div class='bar bar-1'></div>
-            <div class='bar bar-1'></div>
+            <div class='h5ap-bar h5ap-bar-1'></div>
+            <div class='h5ap-bar h5ap-bar-1'></div>
         </div>
     <?php } ?>
 </div><?php

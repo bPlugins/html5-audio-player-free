@@ -54,7 +54,7 @@ if (isset($attributes['audios'])) {
 }
 unset($attributes['showTranscript'], $attributes['transcriptSearch'], $attributes['transcriptOpen'], $attributes['transcriptRadius'], $attributes['transcriptColors']);
 
-// Signatures for Google Drive / SoundCloud links, so the player script can use the audio proxy.
+// Signatures for Google Drive links, so the player script can use the audio proxy.
 $h5ap_proxy_sigs = h5ap_collect_proxy_sigs($attributes);
 // Track signatures for the listen counter (Analytics), printed once in the footer.
 \H5APPlayer\Analytics\Analytics::remember_sources($attributes);

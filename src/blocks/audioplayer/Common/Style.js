@@ -29,21 +29,21 @@ const Style = ({ attributes, id }) => {
       width: ${width};
     }
    
-    #${id} .skin_fusion,#${id} .h5ap-sticky,#${id} .skin_wave,#${id} .skin_stamp
+    #${id} .h5ap-skin_fusion,#${id} .h5ap-sticky,#${id} .h5ap-skin_wave,#${id} .h5ap-skin_stamp
      {
       min-width: 500px;
       max-width: 100% !important;
     }
     @media only screen and (max-width: 767px) {
-      #${id} .skin_fusion, #${id} .h5ap-sticky,#${id} .skin_wave,#${id} .skin_stamp
+      #${id} .h5ap-skin_fusion, #${id} .h5ap-sticky,#${id} .h5ap-skin_wave,#${id} .h5ap-skin_stamp
       {
         min-width: auto;
         max-width: 100% !important;
       }
       #${id} .h5ap-sticky,
-      #${id} .skin_fusion .plyr,
-      #${id} .skin_wave .plyr,
-      #${id} .skin_stamp .plyr
+      #${id} .h5ap-skin_fusion .plyr,
+      #${id} .h5ap-skin_wave .plyr,
+      #${id} .h5ap-skin_stamp .plyr
       {
         min-width: auto;
         max-width: 100%;
@@ -54,10 +54,10 @@ const Style = ({ attributes, id }) => {
       background: ${bgColor || '#eaeaea'};
       border-radius:${radius}
     }
-    #${id} .radius{
+    #${id} .h5ap-radius{
       border-radius: ${radius}
     }
-    #${id} .skin_default .plyr__control,#${id}{
+    #${id} .h5ap-skin_default .plyr__control,#${id}{
       --theme-skin-wave-color: ${primaryColor};
     }
     `.replace(/\s+/g, " ").trim();

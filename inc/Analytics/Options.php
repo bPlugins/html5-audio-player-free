@@ -27,9 +27,22 @@ class Options
 		return $value === true || $value === 1 || $value === '1';
 	}
 
+	// Counting runs only when the switch is on and the admin has chosen it (Guideline 7: opt-in only).
 	public static function enabled()
 	{
+		return self::switched_on() && !self::waiting_for_consent();
+	}
+
+	public static function switched_on()
+	{
 		return self::flag('analytics_enable', false);
+	}
+
+	// A site where an earlier version turned Analytics on by default, and the admin has not chosen yet.
+	public static function waiting_for_consent()
+	{
+		$legacy = get_option(Installer::LEGACY_DAYS_OPTION);
+		return $legacy !== false && $legacy !== '0' && get_option(Consent::OPTION) === false;
 	}
 
 	public static function exclude_admins()

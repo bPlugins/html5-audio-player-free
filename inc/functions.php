@@ -349,7 +349,11 @@ function h5ap_clean_style_attributes($attributes)
 function h5ap_print_player_data($id, $data)
 {
     $flags = JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS;
-    $script = 'window.h5apPlayers=window.h5apPlayers||{};window.h5apPlayers[' . wp_json_encode((string) $id, $flags) . ']=' . wp_json_encode($data, $flags) . ';'
+    // WordPress runs shortcodes over post content after blocks render, so this script must contain no [ or ]:
+    // the data goes in as one JSON string literal with every bracket written as \u005B / \u005D.
+    $json = wp_json_encode((object) array((string) $id => $data), $flags);
+    $literal = str_replace(array('[', ']'), array('\u005B', '\u005D'), (string) wp_json_encode((string) $json, $flags));
+    $script = 'window.h5apPlayers=Object.assign(window.h5apPlayers||{},JSON.parse(' . $literal . '));'
         // A script optimiser may run this after the player scripts: start the player then.
         . 'if(window.h5apInit){window.h5apInit();}';
     wp_print_inline_script_tag($script, ['id' => sanitize_key($id) . '-data']);

@@ -7,9 +7,9 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * Versions before 2.11 turned Audio Analytics on by default. On a site where it is still on and the admin has not
- * chosen, a notice on the plugin's screens asks once whether to keep it. Counting goes on until the admin answers,
- * and "Turn it off" keeps the recorded data.
+ * Versions before 2.11.2 turned Audio Analytics on by default. On such a site counting is paused until the admin
+ * chooses (Options::enabled()), and a notice on the plugin's screens asks once whether to turn it on. The data
+ * recorded so far is kept either way.
  */
 class Consent
 {
@@ -25,24 +25,29 @@ class Consent
 
 	public static function saved($data)
 	{
-		if (get_option(self::OPTION) === false && Options::enabled()) {
+		if (get_option(self::OPTION) === false && Options::switched_on()) {
 			update_option(self::OPTION, 'on', false);
 		}
 	}
 
 	public static function handle()
 	{
-		if (!isset($_GET['h5ap_analytics_consent']) || !is_string($_GET['h5ap_analytics_consent']) || !current_user_can('manage_options')) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked below.
-			return;
-		}
-		check_admin_referer('h5ap_analytics_consent');
-		$choice = sanitize_key(wp_unslash($_GET['h5ap_analytics_consent'])) === 'off' ? 'off' : 'on';
-		if ($choice === 'off') {
+		// 2.11.1 saved the switch as on for these sites: show it as off until the admin turns it on.
+		if (Options::waiting_for_consent() && Options::switched_on()) {
 			$settings = get_option(Options::OPTION);
 			$settings = is_array($settings) ? $settings : array();
 			$settings['analytics_enable'] = '0';
 			update_option(Options::OPTION, $settings);
 		}
+		if (!isset($_GET['h5ap_analytics_consent']) || !is_string($_GET['h5ap_analytics_consent']) || !current_user_can('manage_options')) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked below.
+			return;
+		}
+		check_admin_referer('h5ap_analytics_consent');
+		$choice = sanitize_key(wp_unslash($_GET['h5ap_analytics_consent'])) === 'on' ? 'on' : 'off';
+		$settings = get_option(Options::OPTION);
+		$settings = is_array($settings) ? $settings : array();
+		$settings['analytics_enable'] = $choice === 'on' ? '1' : '0';
+		update_option(Options::OPTION, $settings);
 		update_option(self::OPTION, $choice, false);
 		wp_safe_redirect(remove_query_arg(array('h5ap_analytics_consent', '_wpnonce')));
 		exit;
@@ -50,7 +55,7 @@ class Consent
 
 	public static function notice()
 	{
-		if (!current_user_can('manage_options') || get_option(self::OPTION) !== false || !Options::enabled()) {
+		if (!current_user_can('manage_options') || !Options::waiting_for_consent()) {
 			return;
 		}
 		$screen = function_exists('get_current_screen') ? get_current_screen() : null;
@@ -58,15 +63,15 @@ class Consent
 		if (!$own_screen) {
 			return;
 		}
-		$keep = wp_nonce_url(add_query_arg('h5ap_analytics_consent', 'on'), 'h5ap_analytics_consent');
+		$on = wp_nonce_url(add_query_arg('h5ap_analytics_consent', 'on'), 'h5ap_analytics_consent');
 		$off = wp_nonce_url(add_query_arg('h5ap_analytics_consent', 'off'), 'h5ap_analytics_consent');
 		printf(
 			'<div class="notice notice-info"><p>%1$s</p><p><a class="button button-primary" href="%2$s">%3$s</a> <a class="button" href="%4$s">%5$s</a></p></div>',
-			esc_html__('Audio Analytics is on because an earlier version of HTML5 Audio Player turned it on by default. It counts plays and listening time on this site; no cookies are used and IP addresses are not stored.', 'html5-audio-player'),
-			esc_url($keep),
-			esc_html__('Keep it on', 'html5-audio-player'),
+			esc_html__('Audio Analytics is paused. An earlier version of HTML5 Audio Player turned it on by default; it now counts plays and listening time only after you turn it on. The data recorded so far is kept. No cookies are used and IP addresses are not stored. Turn it on?', 'html5-audio-player'),
+			esc_url($on),
+			esc_html__('Turn it on', 'html5-audio-player'),
 			esc_url($off),
-			esc_html__('Turn it off', 'html5-audio-player')
+			esc_html__('Keep it off', 'html5-audio-player')
 		);
 	}
 }

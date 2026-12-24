@@ -178,7 +178,7 @@ YouTube: Terms https://www.youtube.com/t/terms – Privacy https://policies.goog
 == Privacy ==
 
 * The plugin sets no cookies and does not store IP addresses.
-* Audio Analytics (off on new installs; turn it on in Settings > Analytics; sites where an earlier version turned it on are asked once whether to keep it) counts plays and listening time. It stores the page, the track and a daily-changing pseudonymous identifier in your own WordPress database. Listen records are removed after 90 days by default (30 to 730 days in Settings > Analytics); only daily totals are kept. The identifier is a one-way hash of the IP address and browser, made with a salt that is replaced every day; the IP address itself is not stored, and the same visitor gets a new identifier the next day. Nothing is sent to bPlugins or any outside service.
+* Audio Analytics (off on new installs; turn it on in Settings > Analytics; on sites where an earlier version turned it on, it is paused until an admin turns it on again, and the data recorded so far is kept) counts plays and listening time. It stores the page, the track and a daily-changing pseudonymous identifier in your own WordPress database. Listen records are removed after 90 days by default (30 to 730 days in Settings > Analytics); only daily totals are kept. The identifier is a one-way hash of the IP address and browser, made with a salt that is replaced every day; the IP address itself is not stored, and the same visitor gets a new identifier the next day. Nothing is sent to bPlugins or any outside service.
 * The plugin adds suggested text to Settings > Privacy > Policy Guide (Tools > Privacy in older WordPress).
 * Outside connections happen only in the situations listed under "External services" above.
 
@@ -259,11 +259,11 @@ This section describes how to install the plugin and get it working.
 = 2.11.2 - 23 December, 2026 =
 * **Security:** Settings and player screen values are sanitized as they are read, plugin and settings-framework markup is escaped where it is printed, and block colours and sizes accept only colour and size values, in the editor too.
 * **Security:** A podcast feed must be a public http(s) address. Failed feeds are retried only after an hour, and editor previews do not store feeds.
-* **Security:** Players start only with the settings the plugin prints, so markup typed into a post cannot start a player or change its settings. Rewind times, element ids and audio addresses are checked. Public requests with malformed fields get an error instead of a crash, and podcast and radio titles are stored as plain text.
-* **Privacy:** Sites where an earlier version turned Audio Analytics on are asked once whether to keep it.
+* **Security:** Players start only with the settings the plugin prints, so markup or shortcode text typed into a post cannot start a player or change its settings. Rewind times, element ids and audio addresses are checked. Public requests with malformed fields get an error instead of a crash, and podcast and radio titles are stored as plain text.
+* **Privacy:** Sites where an earlier version turned Audio Analytics on by default keep their data, but it counts only after an admin turns it on.
 * **Change:** SoundCloud page links play in SoundCloud's official embed player (Audio Player block, saved players and the Elementor widget). Playlists and the Radio Player do not play SoundCloud links. The plugin makes no SoundCloud API request.
 * **Fix:** The Freemius opt-in opens only on the first activation and does not return after Skip. Its notice shows only on the plugin's screens and the Plugins page.
-* **Fix:** The Radio Player block works in the Widgets editor, Duplicate keeps player content intact, the Help & Demos Settings tab opens, the analytics tables are created only once, and opening a post no longer marks it as changed.
+* **Fix:** The Radio Player block works in the Widgets editor, Duplicate keeps player content intact and gives no PHP warning without a player ID, the Help & Demos Settings tab opens, the analytics tables are created only once, and opening a post no longer marks it as changed.
 * **Change:** The plugin no longer clears other plugins' page caches; after an update, admins see a one-time notice instead.
 * **Improvement:** The classic editor's "HTML5 Audio Player" button is rewritten with the plugin's own code, and its texts can be translated.
 * **Improvement:** Radio titles are read only with the WordPress HTTP API (Shoutcast v1 servers show no title). Updated React Router to 7.18.8 and Immer to 11.2.26. The settings framework no longer ships Font Awesome, flatpickr or Chosen, and includes its GPL licence.

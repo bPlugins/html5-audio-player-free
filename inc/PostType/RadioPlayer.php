@@ -159,7 +159,7 @@ class RadioPlayer
     function duplicate_post_action()
     {
         global $wpdb;
-        if (!isset($_GET['post']) && is_string($_GET['post'])) {
+        if (!isset($_GET['post']) || !is_string($_GET['post'])) {
             wp_die(esc_html__('No post to duplicate has been supplied!', 'html5-audio-player'));
         }
 

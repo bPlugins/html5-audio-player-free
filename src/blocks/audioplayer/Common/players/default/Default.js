@@ -4,9 +4,12 @@ import CloseStickyIcon from "../../../Components/CloseStickyIcon";
 import fadeOut from "../../../../../utils/fadeOut";
 import PlyrExtend from "../../../../../utils/PlyrExtend";
 import { resolveAudioSrc } from "../../../../../utils/gDriveProxy";
+import safeSeconds from "../../../../../utils/safeSeconds";
 
 export default ({ attributes, containerRef, playerRef, className }) => {
-    const { source: rawSource, controls, preload, repeat, autoplay, muted, seekTime, startTime, i18n, speed, uniqueId } = attributes;
+    const { source: rawSource, controls, preload, repeat, autoplay, muted, i18n, speed, uniqueId } = attributes;
+    const seekTime = safeSeconds(attributes.seekTime, 10);
+    const startTime = safeSeconds(attributes.startTime, 0, 86400);
     const source = resolveAudioSrc(rawSource);
     const isMuted = Boolean(muted === true || muted === 'true');
     // Autoplay starts muted, so browsers allow it. The editor shows Muted as on whenever AutoPlay is on.

@@ -23,12 +23,12 @@ class GlobalAction
         }
 
         $css = '
-            .mejs-container:has(.plyr) {
+            :where(.wp-block-h5ap-audioplayer, .h5ap_player, .h5ap_standard_player) .mejs-container:has(.plyr) {
                 height: auto;
                 background: transparent
             }
 
-            .mejs-container:has(.plyr) .mejs-controls {
+            :where(.wp-block-h5ap-audioplayer, .h5ap_player, .h5ap_standard_player) .mejs-container:has(.plyr) .mejs-controls {
                 display: none
             }';
 

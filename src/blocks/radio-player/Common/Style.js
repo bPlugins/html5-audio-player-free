@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { isSafeId } from '../../../utils/playerData';
 
 import { getBorderCSS, getColorsCSS, isValidCSS } from './../../../../../bpl-tools/utils/getCSS';
 import { typoCSS } from './typoCSS';
@@ -60,7 +61,8 @@ const Style = ({ attributes, id }) => {
 
   }, [width, background, radius, id, secondaryBackground, primaryColor, align, alignment, radioIconColor, styles]);
 
-  return <style>{CSS}</style>;
+  // The id goes into a CSS selector: an id with any other characters gets no CSS.
+  return isSafeId(id) ? <style>{CSS}</style> : null;
 };
 
 export default Style;

@@ -159,21 +159,21 @@ class RadioPlayer
     function duplicate_post_action()
     {
         global $wpdb;
-        if (!isset($_GET['post'])) {
+        if (!isset($_GET['post']) && is_string($_GET['post'])) {
             wp_die(esc_html__('No post to duplicate has been supplied!', 'html5-audio-player'));
         }
 
         /*
         * Nonce verification
         */
-        $duplicate_nonce = isset($_GET['duplicate_nonce']) ? sanitize_text_field(wp_unslash($_GET['duplicate_nonce'])) : '';
+        $duplicate_nonce = isset($_GET['duplicate_nonce']) && is_string($_GET['duplicate_nonce']) ? sanitize_text_field(wp_unslash($_GET['duplicate_nonce'])) : '';
         if (empty($duplicate_nonce) || !wp_verify_nonce($duplicate_nonce, basename(__FILE__)))
             return;
 
         /*
         * get the original post id
         */
-        $post_id = isset($_GET['post']) ? absint(wp_unslash($_GET['post'])) : 0;
+        $post_id = isset($_GET['post']) && is_string($_GET['post']) ? absint(wp_unslash($_GET['post'])) : 0;
 
         if (!$post_id) {
             return;

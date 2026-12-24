@@ -1,11 +1,12 @@
 import { createRoot } from '@wordpress/element';
 import { registerProxySigs } from '../../utils/gDriveProxy';
+import { getPlayerData, markStarted } from '../../utils/playerData';
 
 import './styles.scss'
 import RadioPlayer from './Common/RadioPlayer';
 
 function initRadioPlayer() {
-    const blocks = document.querySelectorAll('.wp-block-h5ap-radio-player[data-attributes]');
+    const blocks = document.querySelectorAll('.wp-block-h5ap-radio-player[id]');
 
     blocks.forEach((block) => {
         // Elementor runs this again for every element on the page: start each player only once,
@@ -13,15 +14,17 @@ function initRadioPlayer() {
         if (block.dataset.h5apStarted) {
             return;
         }
+        const attributers = getPlayerData(block);
+        if (!attributers) {
+            return;
+        }
         block.dataset.h5apStarted = '1';
+        markStarted(block);
 
-        const attributers = JSON.parse(block.dataset.attributes);
         registerProxySigs(attributers.proxySigs);
-        const id = block.dataset.id;
+        const id = block.id;
         const nonce = block.dataset.nonce;
         const renderPlayer = () => {
-            block.removeAttribute('data-attributes');
-            block.removeAttribute('data-id');
             block.removeAttribute('data-nonce');
             createRoot(block).render(<RadioPlayer attributes={attributers} id={id} nonce={nonce} />);
         };

@@ -126,7 +126,7 @@ class AudioPlayer
             return $data;
         }
         // Only two values are read, and neither is saved here: the player type and the audio source.
-        $type = isset($_POST['_h5ap_plyr']['h5ap_player_type']) ? sanitize_key(wp_unslash($_POST['_h5ap_plyr']['h5ap_player_type'])) : 'opt-1';
+        $type = isset($_POST['_h5ap_plyr']['h5ap_player_type']) && is_string($_POST['_h5ap_plyr']['h5ap_player_type']) ? sanitize_key(wp_unslash($_POST['_h5ap_plyr']['h5ap_player_type'])) : 'opt-1';
         $audio = isset($_POST['_h5ap_plyr']['h5vp_default_audio']) ? map_deep(wp_unslash($_POST['_h5ap_plyr']['h5vp_default_audio']), 'sanitize_text_field') : '';
         // phpcs:enable WordPress.Security.NonceVerification.Missing
         if (!in_array($type, ['opt-1', 'opt-3'], true)) {
@@ -180,21 +180,21 @@ class AudioPlayer
     function duplicate_post_action()
     {
         global $wpdb;
-        if (!isset($_GET['post'])) {
+        if (!isset($_GET['post']) && is_string($_GET['post'])) {
             wp_die(esc_html__('No post to duplicate has been supplied!', 'html5-audio-player'));
         }
 
         /*
         * Nonce verification
         */
-        $duplicate_nonce = isset($_GET['duplicate_nonce']) ? sanitize_text_field(wp_unslash($_GET['duplicate_nonce'])) : '';
+        $duplicate_nonce = isset($_GET['duplicate_nonce']) && is_string($_GET['duplicate_nonce']) ? sanitize_text_field(wp_unslash($_GET['duplicate_nonce'])) : '';
         if (empty($duplicate_nonce) || !wp_verify_nonce($duplicate_nonce, basename(__FILE__)))
             return;
 
         /*
         * get the original post id
         */
-        $post_id = isset($_GET['post']) ? absint(wp_unslash($_GET['post'])) : 0;
+        $post_id = isset($_GET['post']) && is_string($_GET['post']) ? absint(wp_unslash($_GET['post'])) : 0;
 
         if (!$post_id) {
             return;

@@ -1,12 +1,13 @@
 import { createRoot } from '@wordpress/element';
 import { registerProxySigs } from '../../utils/gDriveProxy';
+import { getPlayerData, markStarted } from '../../utils/playerData';
 
 import './styles.scss'
 import AudioPlayer from './Common/AudioPlayer';
 import './../tailwind.scss'
 
 function initAudioPlayers() {
-    const blocks = document.querySelectorAll('.wp-block-h5ap-audioplayer[data-attributes]');
+    const blocks = document.querySelectorAll('.wp-block-h5ap-audioplayer[id]');
 
     blocks.forEach((block) => {
         // Elementor runs this again for every element on the page: start each player only once,
@@ -14,17 +15,19 @@ function initAudioPlayers() {
         if (block.dataset.h5apStarted) {
             return;
         }
+        const attributers = getPlayerData(block);
+        if (!attributers) {
+            return;
+        }
         block.dataset.h5apStarted = '1';
+        markStarted(block);
 
-        const attributers = JSON.parse(block.dataset.attributes);
         registerProxySigs(attributers.proxySigs);
-        const id = block.dataset.id;
+        const id = block.id;
 
         const renderPlayer = () => {
             // console.log(`[H5AP LazyLoad] Mounting Standard Player: ${id}`);
             createRoot(block).render(<AudioPlayer attributes={attributers} id={id} />);
-            block.removeAttribute('data-attributes');
-            block.removeAttribute('data-id');
         };
 
         const isLazyLoad = attributers.lazyLoad !== undefined ? attributers.lazyLoad : (window.h5apPlayer?.lazyLoad === true);

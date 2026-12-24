@@ -51,6 +51,14 @@ $h5ap_transcript_args = [
 ];
 if (isset($attributes['audios'])) {
     $attributes['audios'] = \H5APPlayer\Helper\Transcript::strip_track_transcripts($attributes['audios']);
+    // Only http(s) and relative audio addresses are kept (the download button links to the address).
+    if (is_array($attributes['audios'])) {
+        foreach ($attributes['audios'] as $h5ap_i => $h5ap_track) {
+            if (is_array($h5ap_track) && isset($h5ap_track['source'])) {
+                $attributes['audios'][$h5ap_i]['source'] = h5ap_safe_media_url($h5ap_track['source']);
+            }
+        }
+    }
 }
 unset($attributes['showTranscript'], $attributes['transcriptSearch'], $attributes['transcriptOpen'], $attributes['transcriptRadius'], $attributes['transcriptColors']);
 
@@ -62,7 +70,6 @@ if (!empty($h5ap_proxy_sigs)) {
     $attributes['proxySigs'] = $h5ap_proxy_sigs;
 }
 
-$encoded_attributes = esc_attr(wp_json_encode($attributes, JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS));
 $wrapper_attributes = get_block_wrapper_attributes(['class' => 'wp-block-h5ap-tailwind']);
 
 // With a transcript, the player and its transcript share one wrapper, so the box is as wide as the player's column.
@@ -72,12 +79,12 @@ $h5ap_group = !empty($h5ap_transcript_tracks) && !in_array($attributes['align'] 
 <?php if ($h5ap_group) { ?><div class="h5ap-transcript-group"><?php } ?>
 <div
     id="<?php echo esc_attr($uniqueId); ?>"
-    data-id="<?php echo esc_attr($uniqueId); ?>"
-    data-attributes="<?php echo esc_attr($encoded_attributes); ?>"
     <?php $h5ap_ref = class_exists('\H5APPlayer\Analytics\Analytics') ? \H5APPlayer\Analytics\Analytics::ref_id($attributes) : 0; if ($h5ap_ref) { ?>data-h5ap-ref="<?php echo esc_attr($h5ap_ref); ?>"<?php } ?>
     <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 </div>
 <?php
+// The player script reads the settings from here, not from the markup (see h5ap_print_player_data()).
+h5ap_print_player_data($uniqueId, $attributes);
 if ($h5ap_transcript_tracks) {
     echo wp_kses(\H5APPlayer\Helper\Transcript::render_playlist($h5ap_transcript_tracks, $uniqueId, $h5ap_transcript_args), \H5APPlayer\Helper\Kses::allowed());
 }

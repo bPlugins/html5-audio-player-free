@@ -27,9 +27,9 @@ class Ajax
 
     public function getStreamData()  {
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked right below.
-        $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        $nonce = isset($_POST['nonce']) && is_string($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked right below.
-        $streamUrl = isset($_POST['url']) ? sanitize_url(wp_unslash($_POST['url'])) : '';
+        $streamUrl = isset($_POST['url']) && is_string($_POST['url']) ? sanitize_url(wp_unslash($_POST['url'])) : '';
 
         // The player sends a signature of its stream URL. Unlike a nonce it does not expire, so players on cached pages
         // keep working. Editors are allowed for the block preview.
@@ -113,7 +113,7 @@ class Ajax
     public function saveUninstallOption() {
         // Verify nonce.
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is retrieved below and verified via wp_verify_nonce.
-        $nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
+        $nonce = isset($_POST['nonce']) && is_string($_POST['nonce']) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
         if ( ! wp_verify_nonce( $nonce, 'h5ap_uninstall_nonce' ) ) {
             wp_send_json_error( 'Invalid nonce.' );
         }
@@ -124,7 +124,7 @@ class Ajax
         }
 
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce was verified above.
-        $enabled = isset( $_POST['enabled'] ) && sanitize_text_field( wp_unslash( $_POST['enabled'] ) ) === 'true';
+        $enabled = isset($_POST['enabled']) && is_string($_POST['enabled']) && sanitize_text_field( wp_unslash( $_POST['enabled'] ) ) === 'true';
 
         update_option( 'h5ap_delete_data_on_uninstall', $enabled );
 
@@ -203,7 +203,7 @@ class Ajax
      */
     public function gDriveProxy() {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        $url = isset($_GET['url']) ? esc_url_raw(wp_unslash($_GET['url'])) : '';
+        $url = isset($_GET['url']) && is_string($_GET['url']) ? esc_url_raw(wp_unslash($_GET['url'])) : '';
         $url = html_entity_decode($url); // Fix user pasted &amp; instead of &
 
         if (empty($url)) {
@@ -303,12 +303,12 @@ class Ajax
             wp_send_json_error('You are not allowed to do this.', 403);
         }
 
-        $url = isset($_POST['url']) ? esc_url_raw(wp_unslash($_POST['url'])) : '';
+        $url = isset($_POST['url']) && is_string($_POST['url']) ? esc_url_raw(wp_unslash($_POST['url'])) : '';
         if (empty($url) || !wp_http_validate_url($url)) {
             wp_send_json_error('URL is empty');
         }
 
-        $limit = isset($_POST['limit']) ? min(200, max(0, intval($_POST['limit']))) : 0;
+        $limit = isset($_POST['limit']) && is_string($_POST['limit']) ? min(200, max(0, intval($_POST['limit']))) : 0;
 
         // Editor preview: the feed is not cached in the database, so a URL typed in the editor adds no options row.
         $tracks = Podcast::parse_feed($url, $limit, false);

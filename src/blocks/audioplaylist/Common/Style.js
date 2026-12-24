@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { isSafeId } from '../../../utils/playerData';
 
 const Style = ({ attributes, id }) => {
   const { primaryColor, hoverColor, textColor, bgColor, radius, width, alignment } = attributes;
@@ -84,7 +85,8 @@ const Style = ({ attributes, id }) => {
     setCSS(CSS);
   }, [width, bgColor, radius, id, hoverColor, primaryColor, alignment, textColor]);
 
-  return <style>{CSS}</style>;
+  // The id goes into a CSS selector: an id with any other characters gets no CSS.
+  return isSafeId(id) ? <style>{CSS}</style> : null;
 };
 
 export default Style;

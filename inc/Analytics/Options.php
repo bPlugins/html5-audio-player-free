@@ -73,7 +73,7 @@ class Options
 					'id'      => 'analytics_enable',
 					'type'    => 'switcher',
 					'title'   => __('Enable Analytics', 'html5-audio-player'),
-					'desc'    => __('Count plays and listening time for every player. No cookies are used and IP addresses are never stored. Off until you turn it on.', 'html5-audio-player'),
+					'desc'    => __('Count plays and listening time for every player. No cookies are used and IP addresses are never stored. Off on new installs. Sites that used version 2.10 or older keep their earlier choice.', 'html5-audio-player'),
 					'default' => false,
 				),
 				array(

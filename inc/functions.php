@@ -179,7 +179,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     function h5ap_proxy_request_signed($url)
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a signature of the URL is checked below instead of a nonce (the URL sits in cached pages, where a nonce would expire).
-        $sig = isset($_GET['sig']) ? sanitize_text_field(wp_unslash($_GET['sig'])) : '';
+        $sig = isset($_GET['sig']) && is_string($_GET['sig']) ? sanitize_text_field(wp_unslash($_GET['sig'])) : '';
         return $sig !== '' && hash_equals(h5ap_proxy_sig($url), $sig);
     }
 
@@ -334,4 +334,41 @@ function h5ap_clean_style_attributes($attributes)
         }
     }
     return $attributes;
+}
+
+/**
+ * Prints a player's settings as an inline script, keyed by the player's element id.
+ *
+ * The player scripts start only players listed here, so markup typed into a post (for example a Custom HTML block
+ * with the player's class and its own data attributes) does not start a player and cannot pass it settings.
+ * The data is printed next to the player, so it works on cached pages and in markup that is added later (Elementor).
+ *
+ * @param string $id   The player's element id.
+ * @param array  $data The player's settings.
+ */
+function h5ap_print_player_data($id, $data)
+{
+    $flags = JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS;
+    $script = 'window.h5apPlayers=window.h5apPlayers||{};window.h5apPlayers[' . wp_json_encode((string) $id, $flags) . ']=' . wp_json_encode($data, $flags) . ';'
+        // A script optimiser may run this after the player scripts: start the player then.
+        . 'if(window.h5apInit){window.h5apInit();}';
+    wp_print_inline_script_tag($script, ['id' => sanitize_key($id) . '-data']);
+}
+
+/**
+ * An audio address for the player: an http(s) or relative URL. Any other scheme (javascript:, data: …) gives ''.
+ *
+ * @param mixed $url The saved address.
+ * @return string
+ */
+function h5ap_safe_media_url($url)
+{
+    if (!is_string($url)) {
+        return '';
+    }
+    $url = trim($url);
+    if (preg_match('#^([a-z][a-z0-9+.\-]*):#i', $url, $m) && !in_array(strtolower($m[1]), array('http', 'https'), true)) {
+        return '';
+    }
+    return $url;
 }

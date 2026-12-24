@@ -51,7 +51,7 @@ class AudioPlayer
   public function configure($prefix) {
 
     // Badge markup stays outside the translated text, so a translation cannot add HTML.
-    $h5ap_new_badge = ' <span class="h5ap-new-badge" style="background:#04a504;color:#fff;font-size:10px;padding:2px 6px;border-radius:0;margin-left:6px;font-weight:600;">NEW</span>';
+    $h5ap_new_badge = ' <span class="h5ap-new-badge" style="background:#04a504;color:#fff;font-size:10px;padding:2px 6px;border-radius:0;margin-left:6px;font-weight:600;">' . esc_html__('NEW', 'html5-audio-player') . '</span>';
 
 
      \CSF::createSection($prefix, array(

@@ -76,7 +76,7 @@ class SelectFile extends \Elementor\Base_Data_Control {
 		<div class="elementor-control-field">
 			<label for="<?php echo esc_attr( $control_uid ); ?>" class="elementor-control-title">{{{ data.label }}}</label>
 			<div class="elementor-control-input-wrapper">
-				<a href="#" class="h5ap-select-file-button elementor-button elementor-button-default elementor-button-go-pro" style="padding: 10px 15px; display: block;text-align: center;" id="select-file-<?php echo esc_attr( $control_uid ); ?>" >{{ data.label }}</a> <br />
+				<a href="#" class="h5ap-select-file-button elementor-button elementor-button-default" style="padding: 10px 15px; display: block;text-align: center;" id="select-file-<?php echo esc_attr( $control_uid ); ?>" >{{ data.label }}</a> <br />
 
 				<input type="text" class="h5ap-selected-file-url" id="<?php echo esc_attr( $control_uid ); ?>" data-setting="{{ data.name }}" placeholder="{{ data.placeholder }}">
 			</div>

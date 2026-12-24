@@ -7,10 +7,11 @@ add_action('init', function () {
     wp_register_script(
         'h5ap-existing-editor',
         plugins_url('existing.js', __FILE__),
-        array('wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-data', 'wp-i18n', 'wp-server-side-render'),
+        array('wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-core-data', 'wp-data', 'wp-i18n', 'wp-server-side-render'),
         H5AP_VERSION,
         true
     );
+    wp_set_script_translations('h5ap-existing-editor', 'html5-audio-player');
     register_block_type('h5ap/existing', [
         'api_version'     => 3,
         'attributes'      => [

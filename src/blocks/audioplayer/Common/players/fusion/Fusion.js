@@ -7,11 +7,14 @@ import CloseStickyIcon from "../../../Components/CloseStickyIcon";
 import fadeOut from "../../../../../utils/fadeOut";
 import PlyrExtend from "../../../../../utils/PlyrExtend";
 import { resolveAudioSrc } from "../../../../../utils/gDriveProxy";
+import safeSeconds from "../../../../../utils/safeSeconds";
 
 
 function Fusion(props) {
     const { attributes, containerRef, className } = props;
-    const { source: rawSource, title, poster, hideThumbnail, download, repeat, autoplay, muted, seekTime, startTime, preload, options = {} } = attributes;
+    const { source: rawSource, title, poster, hideThumbnail, download, repeat, autoplay, muted, preload, options = {} } = attributes;
+    const seekTime = safeSeconds(attributes.seekTime, 10);
+    const startTime = safeSeconds(attributes.startTime, 0, 86400);
     const { volume } = options;
     const source = resolveAudioSrc(rawSource);
     const isMuted = Boolean(muted === true || muted === 'true');

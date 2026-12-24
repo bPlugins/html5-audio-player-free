@@ -9,7 +9,7 @@ Requires PHP: 7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Maximize your WordPress site's potential with our versatile HTML5 Audio Player plugin. Seamlessly play .mp3, .wav, .ogg, and more audio files. 
+Maximize your WordPress site's potential with our versatile HTML5 Audio Player plugin. Seamlessly play .mp3, .wav, .ogg, .flac and more audio files. 
 
 == Description ==
 
@@ -33,7 +33,7 @@ https://www.youtube.com/watch?v=jR1IS1OLmIA
 * **Podcast RSS Feed Import**: Easily import podcast channels from any RSS feed URL (fetch and play unlimited episodes with custom fetch limits).
 * **Modern Player Skins**: Select from Default, Fusion, Stamp, and Wave skins (Wave skin includes real-time jumping bars visualizer and SoundCloud-style static waveform).
 * **Google Drive & SoundCloud Support**: Play shared files from Google Drive, and SoundCloud tracks in SoundCloud's own embed player (Audio Player block, saved players and the Elementor widget; playlists and the Radio Player do not play SoundCloud tracks).
-* **Formats**: MP3, OGG and FLAC files from the WordPress Media Library.
+* **Formats**: MP3, WAV, OGG and FLAC files from the WordPress Media Library or any URL.
 * **Gutenberg & Widget Ready**: Embed players instantly using the custom Gutenberg block or versatile shortcodes on posts, pages, and sidebar widgets.
 * **Autoplay & Browser Compliance**: Smart fallback rules to start streams muted if modern browsers block autoplay audio playback.
 * **Custom Styling & Metadata**: Easily customize player width, border radius, poster thumbnails, audio titles, and artist details.
@@ -123,7 +123,7 @@ This plugin bundles the following third-party libraries. All are GPL-compatible.
 * License: MIT – https://github.com/remix-run/react-router/blob/main/LICENSE.md
 * Purpose: Page navigation inside the plugin dashboard.
 
-= Immer 11.2.16 =
+= Immer 11.2.26 =
 * Source: https://github.com/immerjs/immer
 * License: MIT – https://github.com/immerjs/immer/blob/main/LICENSE
 * Purpose: Updates block settings in the editor controls.
@@ -178,7 +178,7 @@ YouTube: Terms https://www.youtube.com/t/terms – Privacy https://policies.goog
 == Privacy ==
 
 * The plugin sets no cookies and does not store IP addresses.
-* Audio Analytics (off on new installs; turn it on in Settings > Analytics) counts plays and listening time. It stores the page, the track and a daily-changing pseudonymous identifier in your own WordPress database. Listen records are removed after 90 days by default (30 to 730 days in Settings > Analytics); only daily totals are kept. The identifier is a one-way hash of the IP address and browser, made with a salt that is replaced every day; the IP address itself is not stored, and the same visitor gets a new identifier the next day. Nothing is sent to bPlugins or any outside service.
+* Audio Analytics (off on new installs; turn it on in Settings > Analytics; sites where an earlier version turned it on are asked once whether to keep it) counts plays and listening time. It stores the page, the track and a daily-changing pseudonymous identifier in your own WordPress database. Listen records are removed after 90 days by default (30 to 730 days in Settings > Analytics); only daily totals are kept. The identifier is a one-way hash of the IP address and browser, made with a salt that is replaced every day; the IP address itself is not stored, and the same visitor gets a new identifier the next day. Nothing is sent to bPlugins or any outside service.
 * The plugin adds suggested text to Settings > Privacy > Policy Guide (Tools > Privacy in older WordPress).
 * Outside connections happen only in the situations listed under "External services" above.
 
@@ -192,7 +192,7 @@ You can install the plugin directly from your WordPress dashboard. Go to Plugins
 No, but you can try our “[**HTML5 Video Player**](https://bplugins.com/products/html5-video-player/)” plugin.
 
 = What type of audio can I play? =
-You can play .mp3, .ogg, and .wav audio files.
+You can play .mp3, .wav, .ogg and .flac audio files (any format the visitor's browser supports).
 
 = Does the player work on mobile devices? =
 Yes, audio players are fully responsive and work on smartphones and tablets, including iOS and Android.
@@ -259,14 +259,16 @@ This section describes how to install the plugin and get it working.
 = 2.11.2 - 23 December, 2026 =
 * **Security:** Settings and player screen values are sanitized as they are read, plugin and settings-framework markup is escaped where it is printed, and block colours and sizes accept only colour and size values, in the editor too.
 * **Security:** A podcast feed must be a public http(s) address. Failed feeds are retried only after an hour, and editor previews do not store feeds.
+* **Security:** Players start only with the settings the plugin prints, so markup typed into a post cannot start a player or change its settings. Rewind times, element ids and audio addresses are checked. Public requests with malformed fields get an error instead of a crash, and podcast and radio titles are stored as plain text.
+* **Privacy:** Sites where an earlier version turned Audio Analytics on are asked once whether to keep it.
 * **Change:** SoundCloud page links play in SoundCloud's official embed player (Audio Player block, saved players and the Elementor widget). Playlists and the Radio Player do not play SoundCloud links. The plugin makes no SoundCloud API request.
 * **Fix:** The Freemius opt-in opens only on the first activation and does not return after Skip. Its notice shows only on the plugin's screens and the Plugins page.
 * **Fix:** The Radio Player block works in the Widgets editor, Duplicate keeps player content intact, the Help & Demos Settings tab opens, the analytics tables are created only once, and opening a post no longer marks it as changed.
 * **Change:** The plugin no longer clears other plugins' page caches; after an update, admins see a one-time notice instead.
 * **Improvement:** The classic editor's "HTML5 Audio Player" button is rewritten with the plugin's own code, and its texts can be translated.
-* **Improvement:** Radio titles are read only with the WordPress HTTP API (Shoutcast v1 servers show no title). Updated React Router to 7.18.8 and Immer to 11.2.16. The settings framework no longer ships Font Awesome, flatpickr or Chosen, and includes its GPL licence.
-* **Improvement:** Player files load only on pages that show a player. Plugin styles, class names and Plyr rules apply only to this plugin's players.
-* **Tweak:** Free and Pro lists name only what Pro adds, Pro notices use a neutral icon, Pro demos are marked, and the screenshots show the free screens.
+* **Improvement:** Radio titles are read only with the WordPress HTTP API (Shoutcast v1 servers show no title). Updated React Router to 7.18.8 and Immer to 11.2.26. The settings framework no longer ships Font Awesome, flatpickr or Chosen, and includes its GPL licence.
+* **Improvement:** Player files load only on pages that show a player. Plugin styles and class names apply only to this plugin's players, and the shared editor class names have the plugin's prefix.
+* **Tweak:** Free and Pro lists name only what Pro adds, Pro notices use a neutral icon, no crown or padlock icons ship, Pro demos are marked, and screenshots 1, 2 and 10-13 are retaken from the free plugin.
 * **Tweak:** The plugin name is "HTML5 Audio Player - The Ultimate No-Code Podcast, MP3 & Audio Player" again, and the Help & Demos link is highlighted again.
 * **Removed:** Unused code, styles and files. Changelog entries before 2.10.0 are in changelog.txt.
 

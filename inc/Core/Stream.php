@@ -14,7 +14,8 @@ class Stream
     {
         $data =  $this->getIcyMetadata($streamUrl, $allowed_domains);
 
-        return ['trackTitle' => $data];
+        // The stream's title is cached and shown as plain text: keep only text, at most 300 characters.
+        return ['trackTitle' => is_string($data) ? mb_substr(sanitize_text_field($data), 0, 300) : ''];
     }
 
 

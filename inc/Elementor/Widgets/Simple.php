@@ -292,13 +292,15 @@ class Simple extends Widget_Base
 ?>
 
 		<?php // "skin_simple" stays: Elementor stores the CSS it builds from this widget's selectors on each page. ?>
-		<div id="<?php echo esc_attr('h5ap-el-' . $this->get_id()); ?>" class="skin_simple h5ap_standard_player" data-options='<?php echo esc_attr(wp_json_encode($options)) ?>'>
+		<div id="<?php echo esc_attr('h5ap-el-' . $this->get_id()); ?>" class="skin_simple h5ap_standard_player">
 			<audio controls id="<?php echo esc_attr('h5ap-el-audio-' . $this->get_id()); ?>" src="<?php echo esc_url($audio_src); ?>" preload="<?php echo esc_attr($preload); ?>" <?php echo esc_attr($arm); ?>>
 				<source src="<?php echo esc_url($audio_src); ?>" type="<?php echo esc_attr(h5ap_get_audio_type($settings['baudio_url'])) ?>">
 			</audio>
 		</div>
 
 <?php
+		// The player script reads the options from here, not from the markup (see h5ap_print_player_data()).
+		h5ap_print_player_data('h5ap-el-' . $this->get_id(), $options);
 		if (class_exists('\\H5APPlayer\\Helper\\Transcript')) {
 			echo wp_kses(\H5APPlayer\Helper\Transcript::render_elementor($settings, 'h5ap-el-' . $this->get_id(), $this), \H5APPlayer\Helper\Kses::allowed());
 		}

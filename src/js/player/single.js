@@ -4,6 +4,11 @@ import handleWave from "../../blocks/audioplayer/Common/players/wave/handleWave"
 import bindExtraSeekButtons from "../../utils/bindExtraSeekButtons";
 import trackPlayer from "../../utils/h5apAnalytics";
 import { escHTML, escURL } from "../../utils/escape";
+import safeSeconds from "../../utils/safeSeconds";
+
+// Control names Plyr builds itself; anything else in a saved list is dropped.
+const PLYR_CONTROLS = ["play-large", "restart", "rewind", "play", "fast-forward", "progress", "current-time", "duration", "mute", "volume", "captions", "settings", "pip", "airplay", "download", "fullscreen"];
+const DEFAULT_CONTROLS = ["play", "progress", "current-time", "duration", "mute", "volume", "settings"];
 
 class H5AP {
   audioPlayer(audioPlayer, options) {
@@ -15,7 +20,11 @@ class H5AP {
     if (typeof h5ap_i18n != "undefined") {
       options.i18n = h5ap_i18n;
     }
-    let { controls, seekTime, i18n, title, artist, poster, muted, autoplay, startTime, source, skin, disableDownload, fusionDownload, color, background, repeat, primaryColor, waveType, preload } = options;
+    let { controls, i18n, title, artist, poster, muted, autoplay, source, skin, disableDownload, fusionDownload, color, background, repeat, primaryColor, waveType, preload } = options;
+    const seekTime = safeSeconds(options.seekTime, 10);
+    const startTime = safeSeconds(options.startTime, 0, 86400);
+    // A list of control names only: Plyr would insert a string of HTML as it is. The skins below build their own.
+    controls = Array.isArray(controls) ? controls.filter((name) => PLYR_CONTROLS.includes(name)) : DEFAULT_CONTROLS;
 
     // Google Drive proxy: googleapis.com/drive, drive.google.com, docs.google.com URLs cannot be streamed directly in the browser
     // due to CORS/Range-request limitations. Route them through the WordPress proxy endpoint.
@@ -89,6 +98,10 @@ class H5AP {
     }
 
     const audioDOM = $(audioPlayer).find("audio")[0];
+    // Plyr merges options from this attribute (icon sprite URL, controls HTML); use only the options set here.
+    if (audioDOM) {
+      audioDOM.removeAttribute("data-plyr-config");
+    }
     const effectivePreload = preload || (audioDOM ? audioDOM.getAttribute("preload") : null) || "metadata";
 
     const player = new Plyr($(audioPlayer).find("audio"), {

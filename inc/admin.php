@@ -159,7 +159,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			global $pagenow;
 			if ($pagenow === 'edit-tags.php') {
 				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
-				if (isset($_GET['taxonomy'])) {
+				if (isset($_GET['taxonomy']) && is_string($_GET['taxonomy'])) {
 					// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
 					$taxonomy = sanitize_text_field(wp_unslash($_GET['taxonomy']));
 					if (in_array($taxonomy, array('audio-player-category', 'audio-player-tags', 'radioplayer-category', 'radioplayer-tags'), true)) {
@@ -175,7 +175,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			if ($parent_file === 'html5-audio-player') {
 				if ($pagenow === 'post-new.php') {
 					// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
-					if (isset($_GET['post_type'])) {
+					if (isset($_GET['post_type']) && is_string($_GET['post_type'])) {
 						// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
 						$post_type = sanitize_text_field(wp_unslash($_GET['post_type']));
 						if ($post_type === 'audioplayer') {
@@ -186,7 +186,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					}
 				} elseif ($pagenow === 'edit-tags.php') {
 					// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
-					if (isset($_GET['taxonomy'])) {
+					if (isset($_GET['taxonomy']) && is_string($_GET['taxonomy'])) {
 						// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
 						$taxonomy = sanitize_text_field(wp_unslash($_GET['taxonomy']));
 						// WP core's edit-tags.php hardcodes $submenu_file with "&amp;" instead of a
@@ -274,7 +274,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				return;
 			}
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check for rendering admin tab bar
-			$taxonomy = isset($_GET['taxonomy']) ? sanitize_text_field(wp_unslash($_GET['taxonomy'])) : '';
+			$taxonomy = isset($_GET['taxonomy']) && is_string($_GET['taxonomy']) ? sanitize_text_field(wp_unslash($_GET['taxonomy'])) : '';
 
 			if (in_array($taxonomy, ['audio-player-category', 'radioplayer-category'], true)) {
 				$audio_url = admin_url('edit-tags.php?taxonomy=audio-player-category&post_type=audioplayer');

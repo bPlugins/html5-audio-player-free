@@ -15,6 +15,9 @@ foreach (['title', 'subtitle', 'artist', 'statusText'] as $h5ap_text_key) {
 
 // Only the value this file needs is read from the block attributes (copying all saved attributes into variables is not safe).
 $attributes = h5ap_clean_style_attributes($attributes);
+if (isset($attributes['source'])) {
+    $attributes['source'] = h5ap_safe_media_url($attributes['source']);
+}
 $loader = !empty($attributes['loader']);
 
 $uniqueId = wp_unique_id('h5ap-player-');
@@ -37,14 +40,11 @@ if (!empty($h5ap_proxy_sigs)) {
     $attributes['proxySigs'] = $h5ap_proxy_sigs;
 }
 
-$encoded_attributes = esc_attr(wp_json_encode($attributes, JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS));
 $wrapper_attributes = get_block_wrapper_attributes();
 
 ?>
 <div
     id="<?php echo esc_attr($uniqueId); ?>"
-    data-id="<?php echo esc_attr($uniqueId); ?>"
-    data-attributes="<?php echo esc_attr($encoded_attributes); ?>"
     <?php $h5ap_ref = class_exists('\H5APPlayer\Analytics\Analytics') ? \H5APPlayer\Analytics\Analytics::ref_id($attributes) : 0; if ($h5ap_ref) { ?>data-h5ap-ref="<?php echo esc_attr($h5ap_ref); ?>"<?php } ?>
     data-nonce="<?php echo esc_attr(isset($attributes['source']) && is_string($attributes['source']) ? h5ap_proxy_sig(sanitize_url($attributes['source'])) : ''); ?>"
     <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
@@ -54,4 +54,6 @@ $wrapper_attributes = get_block_wrapper_attributes();
             <div class='h5ap-bar h5ap-bar-1'></div>
         </div>
     <?php } ?>
-</div>
+</div><?php
+// The player script reads the settings from here, not from the markup (see h5ap_print_player_data()).
+h5ap_print_player_data($uniqueId, $attributes);

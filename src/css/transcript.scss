@@ -247,40 +247,6 @@
         min-width: 0;
     }
 
-    &__download {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 16px;
-        border-top: 1px solid var(--h5ap-tr-line);
-        font-size: 13px;
-
-        span {
-            opacity: 0.75;
-        }
-    }
-
-    & &__file {
-        margin: 0;
-        padding: 3px 12px;
-        border: 1px solid rgba(127, 127, 127, 0.4);
-        border-radius: 999px;
-        background: transparent;
-        box-shadow: none;
-        color: inherit;
-        font: inherit;
-        font-size: 12px;
-        text-transform: none;
-        cursor: pointer;
-
-        &:hover,
-        &:focus {
-            background: rgba(127, 127, 127, 0.12);
-            color: inherit;
-        }
-    }
-
     mark {
         padding: 0 2px;
         border-radius: 2px;

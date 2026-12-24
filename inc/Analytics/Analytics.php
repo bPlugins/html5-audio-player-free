@@ -23,6 +23,7 @@ class Analytics
 		add_action('admin_init', [Installer::class, 'maybe_install']);
 		add_action('admin_init', [$this, 'privacy_policy']);
 		add_action('init', [Options::class, 'register_settings_section'], 1);
+		Consent::register();
 		add_action('rest_api_init', [Rest::class, 'register_routes']);
 		add_action('wp_enqueue_scripts', [$this, 'front_config'], 99);
 		add_action('wp_footer', [__CLASS__, 'print_track_sigs'], 5);

@@ -1,4 +1,4 @@
-=== HTML5 Audio Player - The Ultimate No-Code Podcast, MP3 & Audio Player ===
+=== HTML5 Audio Player - Podcast & MP3 Player ===
 Contributors: bplugins, abuhayat, shamim10, farazi1
 Tags: mp3 player, audio, audio player, player, podcast
 Donate link: https://www.buymeacoffee.com/abuhayat/  
@@ -13,7 +13,7 @@ Maximize your WordPress site's potential with our versatile HTML5 Audio Player p
 
 == Description ==
 
-**The Ultimate No-Code Podcast, MP3 & Audio Player Plugin for WordPress**
+**A no-code podcast, MP3 & audio player plugin for WordPress**
 
 [**HTML5 Audio Player**](https://bplugins.com/products/html5-audio-player/) | [**Documentation**](https://bplugins.com/docs/html5-audio-player/) | [**Pricing**](https://bplugins.com/products/html5-audio-player/pricing) | [**Support**](https://bplugins.com/support/) | [**Demo**](https://bplugins.com/products/html5-audio-player/#demos)
 
@@ -269,7 +269,7 @@ This section describes how to install the plugin and get it working.
 * **Improvement:** Radio titles are read only with the WordPress HTTP API (Shoutcast v1 servers show no title). Updated React Router to 7.18.8 and Immer to 11.2.26. The settings framework no longer ships Font Awesome, flatpickr or Chosen, and includes its GPL licence.
 * **Improvement:** Player files load only on pages that show a player. Plugin styles and class names apply only to this plugin's players, and the shared editor class names have the plugin's prefix.
 * **Tweak:** Free and Pro lists name only what Pro adds, Pro notices use a neutral icon, no crown or padlock icons ship, Pro demos are marked, and screenshots 1, 2 and 10-13 are retaken from the free plugin.
-* **Tweak:** The plugin name is "HTML5 Audio Player - The Ultimate No-Code Podcast, MP3 & Audio Player" again, and the Help & Demos link is highlighted again.
+* **Tweak:** The Help & Demos link is highlighted again.
 * **Removed:** Unused code, styles and files. Changelog entries before 2.10.0 are in changelog.txt.
 
 = 2.11.1 - 14 December, 2026 =

@@ -1,6 +1,6 @@
 <?php
 /*
- * Plugin Name: HTML5 Audio Player - The Ultimate No-Code Podcast, MP3 & Audio Player
+ * Plugin Name: HTML5 Audio Player - Podcast & MP3 Player
  * Plugin URI:  https://bplugins.com/products/html5-audio-player/
  * Description: You can easily integrate html5 audio player in your WordPress website using this plugin.
  * Version: 2.11.2

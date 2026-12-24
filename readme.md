@@ -1,4 +1,4 @@
-# HTML5 Audio Player — The Ultimate No-Code Podcast, MP3 & Audio Player
+# HTML5 Audio Player — Podcast & MP3 Player
 
 ![HTML5 Audio Player Banner](https://ps.w.org/html5-audio-player/assets/banner-772x250.png)
 

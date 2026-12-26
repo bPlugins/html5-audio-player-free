@@ -328,5 +328,3 @@ This section describes how to install the plugin and get it working.
 * **Improvement:** Clearer focus color for the Categories and Tags tabs in the admin menu.
 * **Fix:** Updated the Freemius SDK to fix the "Undefined array key HTTP_HOST" PHP warning when using WP-CLI.
 * **Fix:** In the Elementor editor, a player added with the Shortcode widget kept showing the loader and did not start until the page was reloaded.
-
-Changelog entries for 2.9.0 and older versions are in [changelog.txt](https://plugins.svn.wordpress.org/html5-audio-player/trunk/changelog.txt).

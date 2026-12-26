@@ -256,21 +256,18 @@ This section describes how to install the plugin and get it working.
 
 == Changelog ==
 
-= 2.11.2 - 23 December, 2026 =
-* **Security:** Settings and player screen values are sanitized as they are read, plugin and settings-framework markup is escaped where it is printed, and block colours and sizes accept only colour and size values, in the editor too.
-* **Security:** A podcast feed must be a public http(s) address. Failed feeds are retried only after an hour, and editor previews do not store feeds.
-* **Security:** Players start only with the settings the plugin prints, so markup or shortcode text typed into a post cannot start a player or change its settings. Rewind times, element ids and audio addresses are checked. Public requests with malformed fields get an error instead of a crash, and podcast and radio titles are stored as plain text.
-* **Privacy:** Sites where an earlier version turned Audio Analytics on by default keep their data, but it counts only after an admin turns it on.
-* **Change:** SoundCloud page links play in SoundCloud's official embed player (Audio Player block, saved players and the Elementor widget). Playlists and the Radio Player do not play SoundCloud links. The plugin makes no SoundCloud API request.
-* **Fix:** The Freemius opt-in opens only on the first activation and does not return after Skip. Its notice shows only on the plugin's screens and the Plugins page.
-* **Fix:** The Radio Player block works in the Widgets editor, Duplicate keeps player content intact and gives no PHP warning without a player ID, the Help & Demos Settings tab opens, the analytics tables are created only once, and opening a post no longer marks it as changed.
-* **Change:** The plugin no longer clears other plugins' page caches; after an update, admins see a one-time notice instead.
-* **Improvement:** The classic editor's "HTML5 Audio Player" button is rewritten with the plugin's own code, and its texts can be translated.
-* **Improvement:** Radio titles are read only with the WordPress HTTP API (Shoutcast v1 servers show no title). Updated React Router to 7.18.8 and Immer to 11.2.26. The settings framework no longer ships Font Awesome, flatpickr or Chosen, and includes its GPL licence.
-* **Improvement:** Player files load only on pages that show a player. Plugin styles and class names apply only to this plugin's players, and the shared editor class names have the plugin's prefix.
-* **Tweak:** Free and Pro lists name only what Pro adds, Pro notices use a neutral icon, no crown or padlock icons ship, Pro demos are marked, and screenshots 1, 2 and 10-13 are retaken from the free plugin.
-* **Tweak:** The Help & Demos link is highlighted again.
-* **Removed:** Unused code, styles and files. Changelog entries before 2.10.0 are in changelog.txt.
+= 2.11.2 - 26 December, 2026 =
+* **Security:** Settings, player options and block styles are sanitized, and output is escaped.
+* **Security:** Podcast feeds accept only public http(s) URLs.
+* **Security:** Players use only the settings the plugin prints, and bad request fields return an error.
+* **Privacy:** Audio Analytics counts only after an admin turns it on.
+* **Change:** SoundCloud links play in SoundCloud's official embed player.
+* **Change:** The plugin no longer clears other plugins' page caches.
+* **Fix:** The Freemius opt-in shows only once, and only on plugin screens.
+* **Fix:** Fixed the Radio Player in the Widgets editor, Duplicate, the Help & Demos tab and analytics tables.
+* **Improvement:** Rewrote the classic editor button and updated libraries.
+* **Improvement:** Player files and styles load only where a player is shown.
+* **Tweak:** Clearer Free and Pro lists, and new screenshots.
 
 = 2.11.1 - 14 December, 2026 =
 * **Security:** The settings framework saves options only for users who can manage them and searches only its own option types. Admin text, links and saved player fields are escaped or sanitized.

@@ -317,17 +317,18 @@ function h5ap_sanitize_media_value($value)
  * must not be able to end the rule and add its own CSS, or make visitors' browsers load an outside file. Values with
  * a semicolon, braces, angle brackets, a backslash, a comment, or a CSS function that loads a resource (url(),
  * image-set() and the like) are emptied, which makes the block use its default. Normal values (colours, gradients,
- * units, var()) are not changed.
+ * units, var()) are not changed. Values inside a style key (a list, or an object such as a border) are checked too.
  */
-function h5ap_clean_style_attributes($attributes)
+function h5ap_clean_style_attributes($attributes, $in_style = false)
 {
     if (!is_array($attributes)) {
         return $attributes;
     }
     foreach ($attributes as $key => $value) {
+        $is_style = $in_style || preg_match('/color|background|^bg$|gradient|width|radius|height|padding|margin|size|border|align|font|letter|lineHeight|textTransform|textDecoration/i', (string) $key);
         if (is_array($value)) {
-            $attributes[$key] = h5ap_clean_style_attributes($value);
-        } elseif (is_string($value) && is_string($key) && preg_match('/color|background|^bg$|gradient|width|radius|height|padding|margin|size|border|align|font|letter|lineHeight|textTransform|textDecoration/i', $key)) {
+            $attributes[$key] = h5ap_clean_style_attributes($value, $is_style);
+        } elseif (is_string($value) && $is_style) {
             if (preg_match('#[;{}<>\\\\]|/\*|@import#i', $value) || preg_match('/(?:url|image|image-set|cross-fade|element|expression|paint|src)\s*\(|javascript:/i', $value)) {
                 $attributes[$key] = '';
             }

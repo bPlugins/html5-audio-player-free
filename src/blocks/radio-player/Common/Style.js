@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { isSafeId } from '../../../utils/playerData';
+import { cssValue } from '../../../utils/cleanStyle';
 
 import { getBorderCSS, getColorsCSS, isValidCSS } from './../../../../../bpl-tools/utils/getCSS';
 import { typoCSS } from './typoCSS';
@@ -18,11 +19,11 @@ const Style = ({ attributes, id }) => {
     ${typoCSS(`#${id} [data-plyr=current-track]`, track?.typography || {})}
     #${id}{
       display: flex;
-      justify-content: ${alignment};
-      --h5ap-radio-primary-color: ${primaryColor};
-      --h5ap-radio-icon-color: ${radioIconColor};
-      --h5ap-radio-progress-color: ${progressbarColor};
-      --h5ap-radio-icons-color: ${iconColor};
+      justify-content: ${cssValue(alignment)};
+      --h5ap-radio-primary-color: ${cssValue(primaryColor)};
+      --h5ap-radio-icon-color: ${cssValue(radioIconColor)};
+      --h5ap-radio-progress-color: ${cssValue(progressbarColor)};
+      --h5ap-radio-icons-color: ${cssValue(iconColor)};
     }
     #${id} .h5ap-play-icon {
       ${getColorsCSS(playIcon)}
@@ -32,7 +33,7 @@ const Style = ({ attributes, id }) => {
     }
 
     #${id} .h5ap-title, #${id} .h5ap-subtitle  {
-      color: ${title?.color}
+      color: ${cssValue(title?.color)}
     }
     
     #${id} [data-plyr=current-track] {
@@ -40,7 +41,7 @@ const Style = ({ attributes, id }) => {
     }
    
     #${id} .h5ap-radio-wrapper{
-      width: ${width};
+      width: ${cssValue(width)};
     }
     #${id} .h5ap-secondary-container {
       ${isValidCSS('background', secondaryBackground)}
@@ -52,7 +53,7 @@ const Style = ({ attributes, id }) => {
     }
      
     #${id} .h5ap-radius{
-      border-radius: ${radius}
+      border-radius: ${cssValue(radius)}
     }
     
     `.replace(/\s+/g, " ").trim();

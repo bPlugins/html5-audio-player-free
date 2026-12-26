@@ -14,9 +14,9 @@ const isObject = (value) => value !== null && typeof value === 'object';
 
 /**
  * A copy of the attributes in which every unsafe style value is ''. Returns the same object when nothing changes,
- * so React sees no new props.
+ * so React sees no new props. Values inside a style key (a list, or an object such as a border) are checked too.
  */
-export const cleanStyleAttributes = (attributes) => {
+export const cleanStyleAttributes = (attributes, inStyle = false) => {
   if (!isObject(attributes)) {
     return attributes;
   }
@@ -24,18 +24,29 @@ export const cleanStyleAttributes = (attributes) => {
   const copy = Array.isArray(attributes) ? [...attributes] : { ...attributes };
   Object.keys(copy).forEach((key) => {
     const value = copy[key];
+    const isStyle = inStyle || STYLE_KEY.test(key);
     if (isObject(value)) {
-      const cleaned = cleanStyleAttributes(value);
+      const cleaned = cleanStyleAttributes(value, isStyle);
       if (cleaned !== value) {
         copy[key] = cleaned;
         changed = true;
       }
-    } else if (!Array.isArray(attributes) && STYLE_KEY.test(key) && isUnsafeCSSValue(value)) {
+    } else if (isStyle && isUnsafeCSSValue(value)) {
       copy[key] = '';
       changed = true;
     }
   });
   return changed ? copy : attributes;
+};
+
+/**
+ * One value for a CSS declaration: a number or a safe string, otherwise ''.
+ */
+export const cssValue = (value) => {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? String(value) : '';
+  }
+  return typeof value === 'string' && !isUnsafeCSSValue(value) ? value : '';
 };
 
 /**

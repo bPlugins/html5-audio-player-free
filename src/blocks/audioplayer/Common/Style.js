@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { isSafeId } from '../../../utils/playerData';
+import { cssValue } from '../../../utils/cleanStyle';
 
 const Style = ({ attributes, id }) => {
   const { primaryColor, hoverColor, bgColor, controlColor, radius, width, align, alignment, textColor } = attributes;
@@ -9,25 +10,25 @@ const Style = ({ attributes, id }) => {
     const CSS = `
     #${id}{
       display: flex;
-      justify-content: ${alignment};
+      justify-content: ${cssValue(alignment)};
     }
     #${id} .plyr__progress input{
-      color: ${controlColor};
+      color: ${cssValue(controlColor)};
     }
     #${id} .plyr__controls__item.plyr__volume input{
-      color: ${controlColor};
+      color: ${cssValue(controlColor)};
     }
     #${id} .plyr{
-      --plyr-color-main: ${primaryColor};
-      --plyr-color-bg: ${bgColor};
-      --theme-skin-wave-color: ${controlColor};
-      --plyr-color-text: ${textColor};
-      --plyr-color-control: ${controlColor};
-      --plyr-color-background: ${bgColor};
+      --plyr-color-main: ${cssValue(primaryColor)};
+      --plyr-color-bg: ${cssValue(bgColor)};
+      --theme-skin-wave-color: ${cssValue(controlColor)};
+      --plyr-color-text: ${cssValue(textColor)};
+      --plyr-color-control: ${cssValue(controlColor)};
+      --plyr-color-background: ${cssValue(bgColor)};
     }
     #${id} .h5ap_standard_player,#${id} .h5ap-sticky,#${id} .h5ap_skin
      {
-      width: ${width};
+      width: ${cssValue(width)};
     }
    
     #${id} .h5ap-skin_fusion,#${id} .h5ap-sticky,#${id} .h5ap-skin_wave,#${id} .h5ap-skin_stamp
@@ -51,15 +52,15 @@ const Style = ({ attributes, id }) => {
       }
     }
     #${id} .plyr__controls {
-      --plyr-audio-control-color: ${controlColor};
-      background: ${bgColor || '#eaeaea'};
-      border-radius:${radius}
+      --plyr-audio-control-color: ${cssValue(controlColor)};
+      background: ${cssValue(bgColor) || '#eaeaea'};
+      border-radius:${cssValue(radius)}
     }
     #${id} .h5ap-radius{
-      border-radius: ${radius}
+      border-radius: ${cssValue(radius)}
     }
     #${id} .h5ap-skin_default .plyr__control,#${id}{
-      --theme-skin-wave-color: ${primaryColor};
+      --theme-skin-wave-color: ${cssValue(primaryColor)};
     }
     `.replace(/\s+/g, " ").trim();
 

@@ -30,7 +30,7 @@ class Options
 	// Counting runs only when the switch is on and the admin has chosen it (Guideline 7: opt-in only).
 	public static function enabled()
 	{
-		return self::switched_on() && !self::waiting_for_consent();
+		return self::switched_on() && get_option(Consent::OPTION) === 'on';
 	}
 
 	public static function switched_on()
@@ -38,11 +38,15 @@ class Options
 		return self::flag('analytics_enable', false);
 	}
 
-	// A site where an earlier version turned Analytics on by default, and the admin has not chosen yet.
+	// A site where an earlier version turned Analytics on (by default, or by storing that default as the saved
+	// setting), and no choice of the admin is recorded yet.
 	public static function waiting_for_consent()
 	{
+		if (get_option(Consent::OPTION) !== false) {
+			return false;
+		}
 		$legacy = get_option(Installer::LEGACY_DAYS_OPTION);
-		return $legacy !== false && $legacy !== '0' && get_option(Consent::OPTION) === false;
+		return self::switched_on() || ($legacy !== false && $legacy !== '0');
 	}
 
 	public static function exclude_admins()
@@ -86,7 +90,7 @@ class Options
 					'id'      => 'analytics_enable',
 					'type'    => 'switcher',
 					'title'   => __('Enable Analytics', 'html5-audio-player'),
-					'desc'    => __('Count plays and listening time for every player. No cookies are used and IP addresses are never stored. Off on new installs. Sites that used version 2.10 or older keep their earlier choice.', 'html5-audio-player'),
+					'desc'    => __('Count plays and listening time for every player. No cookies are used and IP addresses are never stored. Off on new installs. Paused on sites updated from an older version until an admin turns it on.', 'html5-audio-player'),
 					'default' => false,
 				),
 				array(

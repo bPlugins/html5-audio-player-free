@@ -19,23 +19,23 @@ class Consent
 	{
 		add_action('admin_init', [__CLASS__, 'handle']);
 		add_action('admin_notices', [__CLASS__, 'notice']);
-		// An admin who saves the settings with Analytics on has chosen it.
+		// Saving the settings records the admin's choice.
 		add_action('csf_' . Options::OPTION . '_save_after', [__CLASS__, 'saved']);
 	}
 
 	public static function saved($data)
 	{
-		if (get_option(self::OPTION) === false && Options::switched_on()) {
-			update_option(self::OPTION, 'on', false);
-		}
+		update_option(self::OPTION, Options::switched_on() ? 'on' : 'off');
 	}
 
 	public static function handle()
 	{
-		// 2.11.1 saved the switch as on for these sites: show it as off until the admin turns it on.
+		// Earlier versions saved the switch as on without asking: show it as off until the admin turns it on.
 		if (Options::waiting_for_consent() && Options::switched_on()) {
 			$settings = get_option(Options::OPTION);
 			$settings = is_array($settings) ? $settings : array();
+			// Marks the site as updated from an older version, so the notice stays after the switch is off.
+			update_option(Installer::LEGACY_DAYS_OPTION, (string) Options::retention_days(), false);
 			$settings['analytics_enable'] = '0';
 			update_option(Options::OPTION, $settings);
 		}
@@ -48,7 +48,7 @@ class Consent
 		$settings = is_array($settings) ? $settings : array();
 		$settings['analytics_enable'] = $choice === 'on' ? '1' : '0';
 		update_option(Options::OPTION, $settings);
-		update_option(self::OPTION, $choice, false);
+		update_option(self::OPTION, $choice);
 		wp_safe_redirect(remove_query_arg(array('h5ap_analytics_consent', '_wpnonce')));
 		exit;
 	}
